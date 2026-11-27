@@ -1,0 +1,2 @@
+-- Synthetic cybersecurity-awareness quiz seed data only.
+-- Do not insert real personal data or credentials.

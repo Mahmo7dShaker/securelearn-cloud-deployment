@@ -1,0 +1,2 @@
+"""SecureLearn Flask application factory."""
+

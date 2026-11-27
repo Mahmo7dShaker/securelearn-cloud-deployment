@@ -1,0 +1,2 @@
+-- SecureLearn PostgreSQL schema placeholder.
+-- Application Developer: define categories, questions/options, attempts, answers and scoring.

@@ -1,0 +1,2 @@
+# Stage 2: Flask application and PostgreSQL as separate services on one network.
+# Add a named PostgreSQL volume to preserve data across container recreation.
