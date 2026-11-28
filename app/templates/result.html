@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}SecureLearn | Quiz Result{% endblock %}
+{% block content %}
+<section class="result-hero">
+  <div class="eyebrow">QUIZ COMPLETED</div>
+  <h1>Result for {{ result.participant_name }}</h1>
+  <div class="score">{{ result.score_percent }}<span>/100</span></div>
+  <div class="summary-stats">
+    <div><strong>{{ result.total_questions }}</strong><span>Total questions</span></div>
+    <div><strong>{{ result.correct_answers }}</strong><span>Correct</span></div>
+    <div><strong>{{ incorrect_count }}</strong><span>Incorrect</span></div>
+  </div>
+  <p class="muted">Attempt #{{ result.id }} · {{ result.submitted_at }}</p>
+</section>
+<section class="section-heading"><h2>Answer review</h2><p>Review the correct answer and the reason behind it.</p></section>
+{% for answer in answers %}
+  <article class="review-card">
+    <div class="question-meta">{{ answer.category_name }} · {{ 'Scenario' if answer.question_type == 'scenario' else 'Knowledge check' }}</div>
+    <h3>{{ loop.index }}. {{ answer.question_text }}</h3>
+    {% if answer.scenario_context %}<p class="scenario-context">{{ answer.scenario_context }}</p>{% endif %}
+    <p class="{{ 'correct' if answer.is_correct else 'incorrect' }}">
+      {{ 'Correct' if answer.is_correct else 'Incorrect' }}
+    </p>
+    <p><strong>Your answer:</strong>
+      {% if answer.selected_option >= 0 and answer.selected_option < answer.options|length %}
+        {{ answer.options[answer.selected_option] }}
+      {% else %}No valid answer submitted{% endif %}
+    </p>
+    <p><strong>Correct answer:</strong> {{ answer.options[answer.correct_option] }}</p>
+    <p class="explanation">{{ answer.explanation }}</p>
+  </article>
+{% endfor %}
+<a class="button" href="{{ url_for('main.quiz') }}">Try another quiz</a>
+<a class="button button-secondary" href="{{ url_for('main.history') }}">View previous attempts</a>
+{% endblock %}

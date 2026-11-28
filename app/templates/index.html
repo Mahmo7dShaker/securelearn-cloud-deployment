@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}SecureLearn | Cybersecurity Awareness{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow">CYBERSECURITY AWARENESS</div>
+  <h1>Build safer digital habits.</h1>
+  <p>Practice recognizing common online risks, make safer decisions, and learn from clear explanations.</p>
+  <a class="button" href="{{ url_for('main.quiz') }}">Start the awareness quiz</a>
+</section>
+<section class="section-heading">
+  <h2>Learning topics</h2>
+  <p>Introductory topics covered by the current question bank.</p>
+</section>
+<section class="category-grid">
+  {% for category in categories %}
+    <article class="card">
+      <h3>{{ category.name }}</h3>
+      <p>{{ category.question_count }} question(s)</p>
+    </article>
+  {% endfor %}
+</section>
+<div class="notice">
+  This educational demonstration uses synthetic quiz content. Submitted attempts are stored in PostgreSQL.
+</div>
+{% endblock %}

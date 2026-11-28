@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}SecureLearn | Previous Attempts{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div class="eyebrow">RESULT HISTORY</div>
+  <h1>Previous quiz attempts</h1>
+  <p>Most recent 100 stored attempts.</p>
+</header>
+{% if attempts %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Attempt</th><th>Name</th><th>Score</th><th>Correct</th><th>Submitted</th><th></th></tr></thead>
+      <tbody>
+      {% for attempt in attempts %}
+        <tr>
+          <td>#{{ attempt.id }}</td>
+          <td>{{ attempt.participant_name }}</td>
+          <td>{{ attempt.score_percent }}/100</td>
+          <td>{{ attempt.correct_answers }}/{{ attempt.total_questions }}</td>
+          <td>{{ attempt.submitted_at }}</td>
+          <td><a href="{{ url_for('main.result', result_id=attempt.id) }}">Review</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="notice">No quiz attempts have been submitted yet.</div>
+{% endif %}
+<a class="button" href="{{ url_for('main.quiz') }}">Take a quiz</a>
+{% endblock %}
