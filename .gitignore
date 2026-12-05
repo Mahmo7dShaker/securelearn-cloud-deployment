@@ -228,3 +228,5 @@ __marimo__/
 *.log
 evidence/**/local-*
 
+
+.env

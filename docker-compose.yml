@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: securelearn_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: securelearn_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U securelearn_app -d securelearn_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [securelearn-net]
+
+  web:
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile
+    image: securelearn-web:stage2
+    environment:
+      DATABASE_URL: postgresql://securelearn_app:${POSTGRES_PASSWORD}@db:5432/securelearn_db
+      SECRET_KEY: ${SECRET_KEY}
+      APP_ENV: ${APP_ENV}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [securelearn-net]
+
+volumes:
+  pgdata:
+
+networks:
+  securelearn-net:
