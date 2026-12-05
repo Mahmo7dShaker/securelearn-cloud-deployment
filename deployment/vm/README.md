@@ -1,9 +1,10 @@
-﻿# Stage 1 – Virtual Machine Workstream
+# Stage 1 — Virtual Machine Workstream
 
-Owner: VM Engineer
+**Status:** In Progress; deployment acceptance is not yet evidenced.
+**Owner:** VM Engineer workstream.
 
-Prepare Ubuntu Server in VirtualBox, configure reproducible networking, install PostgreSQL and Nginx, and document setup. This infrastructure preparation can begin before the application is ready.
+Prepare Ubuntu Server in VirtualBox, configure reproducible networking, install PostgreSQL and Nginx, and document the setup. Infrastructure preparation may proceed before the application handoff.
 
-Final application deployment waits for the Application Developer handoff: source commit, dependencies, schema/seed data, environment variables, port, start command and health endpoint.
+Final application deployment depends on the accepted Application Developer handoff: source revision, dependencies, schema/seed/content initialization, environment-variable contract, port, start command, and health endpoint.
 
-Required evidence: VM IP/network mode, PostgreSQL status and connectivity, Nginx reverse proxy, host-browser access, stored/retrieved quiz attempt, repeatable setup steps.
+Required evidence: VM IP/network mode, actual VM resources, PostgreSQL status/connectivity, Nginx reverse proxy, host-browser access, stored/retrieved quiz attempt, restart behavior, repeatable setup steps, and receiver acceptance.
