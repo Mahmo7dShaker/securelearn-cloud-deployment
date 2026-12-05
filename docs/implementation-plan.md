@@ -1,3 +1,3 @@
 # SecureLearn Implementation Plan
 
-The approved detailed implementation plan is maintained at the repository root as `SecureLearn_CET322_Implementation_Plan.md`. This is the documentation entry point; keep the detailed plan synchronized when it changes.
+The maintained detailed implementation plan is implementation-plan-full.md. Update that canonical document when the project plan changes; keep this file as a short entry point.

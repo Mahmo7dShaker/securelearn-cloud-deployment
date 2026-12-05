@@ -1,20 +1,40 @@
 # SecureLearn Project Scope
 
 ## Purpose
-SecureLearn is a cybersecurity-awareness quiz platform used to demonstrate four cloud deployment models for CET 322.
+SecureLearn is a cybersecurity-awareness web application backed by PostgreSQL. The project develops and verifies the application first, then carries the same application/data contract through Docker, Kubernetes and Hybrid deployment.
 
-## In-scope functionality
-- Awareness categories: Phishing, Password Security, MFA, Social Engineering, Safe Browsing, Malware/Ransomware Awareness, Data Privacy and AI-related Scams.
-- Multiple-choice and short scenario-based questions.
-- Automatic score out of 100.
-- Correct/incorrect feedback with the correct answer and a concise educational explanation.
-- Simple results summary: score, correct count and incorrect count.
-- Persist quiz attempts/results and retrieve them through a basic results view.
+## Stage 1 - Application-only scope
+- Security Academy with 15 structured awareness modules.
+- Ten quiz categories represented in the 32-question bank: 18 MCQ and 14 scenario-style questions.
+- Topic selection and short category quizzes.
+- Server-side answer validation and score out of 100.
+- Correct/incorrect feedback, correct answer, and concise explanation.
+- Anonymous saved attempts and retrieval of the latest 100 results.
+- Immutable question/answer snapshots for stable historical review.
+- PostgreSQL persistence for modules, categories, questions, attempts and answer snapshots.
+- Unit/integrity tests, disposable-database verification and application handoff.
 
-## Deployment scope
-The same two-component service (Flask application and PostgreSQL datastore) is deployed as a VM, two Docker containers, Kubernetes workload, and hybrid architecture.
+Stage 1 does not include Ubuntu deployment, VM provisioning, Nginx deployment, Docker, Kubernetes or Hybrid integration.
 
-## Explicit exclusions
-No threat-intelligence feeds, IOC lookup, threat-actor tracking, SIEM/SOC monitoring, alert correlation, vulnerability prioritization, MITRE ATT&CK workflows, external scanning, penetration testing, advanced analytics, recommendation engine, authentication or personal profiles.
+## Explicitly out of scope
+No authentication or personal profiles, advanced analytics/charts, recommendations, awareness-level classifications, threat-intelligence ingestion, IOC investigation, threat-actor tracking, SIEM/SOC operations, alert correlation, vulnerability prioritization, MITRE ATT&CK workflows, external scanning, penetration testing, or unrelated security tools.
 
-Use synthetic quiz content and test records only.
+Quiz history is anonymous and shared by users of the same demonstration instance. It is not a private per-user dashboard. Do not submit personal data.
+
+## Deployment stages after application delivery
+- **Stage 2 - Docker:** Flask and PostgreSQL as separate containers on a shared Docker network, with persistent database volume.
+- **Stage 3 - Kubernetes:** Flask Deployment/Service, two replicas, separate in-cluster PostgreSQL workload/service, self-healing and scale from two to four replicas.
+- **Stage 4 - Hybrid:** Flask hosted on the Stage 3 Kubernetes cluster connects to PostgreSQL on a separately prepared Ubuntu VM.
+
+## VM database foundation prerequisite for Stage 4
+The Ubuntu/PostgreSQL VM needed by Hybrid is a separate infrastructure prerequisite, not Stage 1. Its setup, network access, database identity and evidence are documented in `docs/stages/vm-foundation.md` and `deployment/vm/`. It is not part of the application-only Stage 1 deliverable.
+
+A planned topology or configuration file is not evidence of completed deployment. Each deployment stage requires its own acceptance evidence.
+
+## Content provenance
+Awareness modules and questions are adapted from:
+https://github.com/Ksnaik1702/Cybersecurity-Awareness-Threat-Intelligence-Dashboard
+
+The project team reports contributor permission. The inspected source repository did not expose a root LICENSE file; retain attribution and the separate permission record. Selected wording was checked against official NIST/CISA guidance; see `awareness-content-sources.md`.
+
+Use educational content and synthetic test records only.
