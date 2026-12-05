@@ -4,7 +4,7 @@
 **Team size:** 7 contributors
 **Core workstreams:** Team Lead, Application Developer, VM Engineer, Container Engineer, Kubernetes Engineer, Integration & Measurement Lead
 **Kubernetes support:** one supporting contributor working with the Kubernetes primary owner
-**Technology baseline:** Python Flask, PostgreSQL, Ubuntu Server, VirtualBox, Nginx, Docker, Minikube, kubectl, Git, and GitHub
+**Technology baseline:** Python Flask, PostgreSQL, Docker, Minikube, kubectl, Git, and GitHub. Ubuntu Server/VirtualBox are used only for the separate Hybrid VM database foundation prerequisite.
 
 ---
 
@@ -71,10 +71,9 @@ The current proposal lists seven contributors and six core workstreams. The Kube
 ### 3.3 VM Engineer — owner to be confirmed
 - Prepare Ubuntu Server in VirtualBox.
 - Configure networking and record actual VM IP/resource allocation.
-- Install the runtime, PostgreSQL, and Nginx for Stage 1.
-- Configure Nginx as reverse proxy to the Flask service.
-- Document repeatable installation and startup steps.
-- Preserve the Stage 1 VM PostgreSQL service for Stage 4, subject to verified network controls.
+- Install/configure PostgreSQL for the separate Hybrid VM database foundation; this is not Stage 1 application work.
+- Restrict PostgreSQL network access to the intended Hybrid source path and record the connection contract.
+- Document repeatable PostgreSQL foundation setup and verification steps.
 
 ### 3.4 Container Engineer — owner to be confirmed
 - Review application dependencies, start command, and environment contract.
@@ -106,7 +105,7 @@ Sama works directly with Amr; she is not a second independent owner of Stage 3:
 ### 3.7 Integration & Measurement Lead — owner to be confirmed
 - Prepare the cross-stage test matrix and measurement methodology.
 - Verify Minikube-to-VM reachability before Hybrid integration.
-- Integrate the Kubernetes-hosted Flask application with PostgreSQL on the Stage 1 VM after required handoffs are accepted.
+- Integrate the Kubernetes-hosted Flask application with PostgreSQL on the Hybrid VM database foundation after required handoffs are accepted.
 - Verify stored quiz data remains available after application Pod deletion/recreation.
 - Record proposal-defined measurements and the evidence-based deployment comparison.
 
@@ -132,23 +131,24 @@ A branch name is not a substitute for a commit SHA. An uncommitted working tree 
 
 ## 5. Deployment Roadmap
 
-### Application delivery — application-only workstream
-Build and verify the Flask/PostgreSQL application, content, schema, importer, security controls, and local tests. This workstream does not include infrastructure provisioning, Ubuntu, Nginx, VM, Docker, Kubernetes, or Hybrid deployment.
+### Stage 1 - Application (application-only)
+Implement and verify Flask/PostgreSQL application behavior, 15 Academy modules, 32 quiz questions, schema/seed/importer, submission security, result snapshots, unit/integrity tests and application handoff. Stage 1 excludes Ubuntu, VM provisioning, Nginx deployment, Docker, Kubernetes and Hybrid.
 
-### Stage 1 — Virtual Machine deployment
-Prepare an Ubuntu Server VM using VirtualBox. Run Flask behind Nginx so the service opens from the host browser. Run PostgreSQL on the VM. Record repeatable setup steps and actual deployment evidence. See docs/stages/stage-1-vm.md.
+### Stage 2 - Docker
+Build a Docker image for Flask. Run Flask and PostgreSQL as two containers on the same Docker network. Use a volume to preserve database data across container restarts. See `docs/stages/stage-2-docker.md`.
 
-### Stage 2 — Containers
-Build a Docker image for Flask. Run Flask and PostgreSQL as two containers on the same Docker network. Use a volume to preserve database data across container restarts. See docs/stages/stage-2-docker.md.
+### Stage 3 - Kubernetes
+Use Minikube. Run Flask as a Deployment with two replicas and expose it through a Kubernetes Service. PostgreSQL must be a separate in-cluster workload with an internal Service. Demonstrate Pod self-healing and scale Flask from two to four replicas with one command. Amr is primary owner; Sama supports assigned implementation and tests. See `docs/stages/stage-3-kubernetes.md`.
 
-### Stage 3 — Kubernetes
-Use Minikube. Run Flask as a Deployment with two replicas and expose it through a Kubernetes Service. PostgreSQL must be a separate in-cluster workload with an internal Service. Demonstrate Pod self-healing and scale Flask from two to four replicas with one command. Amr is primary owner; Sama supports assigned implementation and tests. See docs/stages/stage-3-kubernetes.md.
+### Hybrid VM database foundation prerequisite
+Prepare and verify the Ubuntu/PostgreSQL VM that Stage 4 needs. This infrastructure workstream is separate from Stage 1 application delivery and is documented in `docs/stages/vm-foundation.md` and `docs/vm-foundation-plan.md`.
 
-### Stage 4 — Hybrid
-Run PostgreSQL on the Ubuntu VM prepared in Stage 1. Run the containerized Flask application as a Deployment on the Stage 3 Kubernetes cluster and connect to the database using the VM's reachable IP address. Verify stored quiz data remains available after application Pods are deleted. Stage 4 uses the Stage 1 VM database, not the separate in-cluster PostgreSQL workload used in Stage 3. See docs/stages/stage-4-hybrid.md.
+### Stage 4 - Hybrid
+Run the containerized Flask application as a Deployment on the Stage 3 Kubernetes cluster and connect it to PostgreSQL on the separately prepared Hybrid VM database foundation using the VM's reachable IP address. Verify stored quiz data remains available after application Pods are deleted. Stage 4 does not use the Stage 3 in-cluster PostgreSQL workload. See `docs/stages/stage-4-hybrid.md`.
+
 ## 6. Testing and Acceptance
 
-Use the proposal's four deployment descriptions as the source for stage-specific acceptance criteria. Each criterion must have a reproducible verification procedure and retained evidence. Separate developer-local tests from deployment acceptance.
+Use the agreed application-only Stage 1 scope and the proposal's deployment descriptions for Stages 2-4 acceptance criteria. Each criterion must have a reproducible verification procedure and retained evidence. Separate developer-local tests from deployment acceptance.
 
 A deployment stage is Accepted only when:
 - Its target topology is implemented in the named environment.
@@ -195,8 +195,8 @@ Do not create duplicate documentation or empty placeholder files. Keep credentia
 
 ## 10. Current Status and Open Work
 
-- Application: implemented and locally tested; see TEST_RESULTS.md.
-- Stage 1 VM: In Progress; VM/Nginx acceptance not evidenced.
+- Stage 1 Application: implemented and locally tested; receiver acceptance pending; see TEST_RESULTS.md.
+- Hybrid VM database foundation: Planned prerequisite; PostgreSQL/network acceptance not evidenced.
 - Stage 2 Docker: Planned; current files are placeholders.
 - Stage 3 Kubernetes: Planned; current manifests are placeholders.
 - Stage 4 Hybrid: Planned; current files are placeholders.

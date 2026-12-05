@@ -53,7 +53,7 @@ Amr approves and integrates all changes. Sama is a supporting contributor, not a
 - PostgreSQL is configured as a separate workload and internal Service.
 - Document the selected Stage 3 database storage arrangement and limitations. The proposal does not explicitly require a separate database-persistence demonstration in Stage 3.
 - Credentials are supplied through Kubernetes Secret references; do not commit secret values.
-- Stage 3 PostgreSQL is for this deployment stage only. Stage 4 changes the Flask database endpoint to PostgreSQL on the Stage 1 VM.
+- Stage 3 PostgreSQL is for this deployment stage only. Stage 4 changes the Flask database endpoint to PostgreSQL on the Hybrid VM database foundation.
 
 ## Proposal acceptance criteria and evidence
 
@@ -84,7 +84,7 @@ Amr, with Sama's support, hands the Integration & Measurement Lead:
 - Reviewed manifest paths and exact revision.
 - Minikube context, namespace, resource names, and Service access details.
 - Exact tested Flask image tag/digest.
-- Stage 3 PostgreSQL internal Service name/port and explicit statement that Stage 4 must switch the Flask database endpoint to the Stage 1 VM.
+- Stage 3 PostgreSQL internal Service name/port and explicit statement that Stage 4 must switch the Flask database endpoint to the Hybrid VM database foundation.
 - Replica, Service, self-healing, scaling, and application workflow evidence.
 - Known issues and cleanup/recovery instructions.
 

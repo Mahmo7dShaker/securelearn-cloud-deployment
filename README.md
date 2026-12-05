@@ -1,56 +1,38 @@
-# SecureLearn — Cybersecurity Awareness and Cloud Deployment
+# SecureLearn - Cybersecurity Awareness Application and Cloud Deployment
 
 ## Overview
+SecureLearn is a cybersecurity-awareness application built with Flask and PostgreSQL. It provides a Security Academy, topic-based quizzes, server-side scoring, educational feedback, and anonymous saved results.
 
-SecureLearn is a cybersecurity-awareness web application backed by PostgreSQL. It combines a Security Academy with 15 learning modules, topic-based quizzes, server-side scoring, educational answer explanations, and anonymous saved results.
+## Stage 1 - Application (application-only)
+- 15 Academy modules.
+- 32 quiz questions across 10 categories: 18 MCQ and 14 scenario-style questions.
+- Topic-based quizzes, server-side validation and score out of 100.
+- Result review with immutable question/answer snapshots.
+- PostgreSQL schema/seed, content importer, and application security checks.
 
-The project focuses on deploying and operating the same application and its data service across four deployment models: Virtual Machine, Docker containers, Kubernetes, and Hybrid. Deployment status is tracked separately from application implementation; a configuration file alone is not evidence of a completed deployment.
+**Stage 1 explicitly excludes** Ubuntu/VM provisioning, Nginx deployment, Docker, Kubernetes and Hybrid integration.
 
-## Application workflow
+## Application stack and routes
+- Backend: Python, Flask, psycopg.
+- Frontend: Jinja templates, HTML/CSS and vanilla JavaScript.
+- Data store: PostgreSQL.
+- Routes: `/`, `/academy`, `/academy/<module_id>`, `/quiz`, `/quiz-category=<slug>`, `/submit`, `/results/<id>`, `/history`, `/health`; `/dashboard` redirects to `/history`.
 
-1. Browse the Security Academy and its 15 awareness modules.
-2. Open Quiz Center and select one of the 10 available quiz topics.
-3. Answer the short topic quiz (currently 3–4 questions per category).
-4. Submit answers for server-side validation and scoring out of 100.
-5. Review correct/incorrect answers, the correct answer, and its explanation.
-6. Revisit the latest 100 anonymous attempts from Saved Results.
+## Local development setup
+Requirements: Python 3.10+ and a local/disposable PostgreSQL database.
 
-The question bank contains 32 questions: 14 scenario-style questions and 18 direct knowledge MCQs. A category quiz displays only the selected topic rather than all questions in one long form.
-
-## Components
-
-- **Web application:** Python, Flask, Jinja templates, HTML, CSS, and vanilla JavaScript for Academy search/filter.
-- **Data store:** PostgreSQL, accessed with psycopg.
-
-## Routes
-
-- / — landing page.
-- /academy — searchable/filterable learning modules.
-- /academy/<module_id> — module detail.
-- /quiz — quiz topic selection.
-- /quiz?category=<slug> — short quiz for one topic.
-- /submit — server-side validation, scoring, and persistence.
-- /results/<id> — saved score summary and answer review.
-- /history — latest 100 anonymous attempts.
-- /dashboard — legacy URL redirect to /history.
-- /health — application and database connectivity check.
-
-## Local setup
-
-Requirements: Python 3.10+ and PostgreSQL 14+.
-
-1. Create a PostgreSQL role and database using deployment/vm/postgresql-setup.md.
-2. Copy .env.example to .env; set a private SECRET_KEY and DATABASE_URL.
-3. Create a virtual environment and install dependencies:
+1. Create a PostgreSQL role/database in your local development/test environment.
+2. Copy `.env.example` to `.env`; configure `SECRET_KEY` and `DATABASE_URL`. Never commit `.env`.
+3. Create and activate a virtual environment, then install dependencies:
 
 ```bash
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# Ubuntu/macOS: source .venv/bin/activate
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-4. Initialize the database and import awareness content:
+4. Apply schema, seed and content importer to the intended database:
 
 ```bash
 psql -h 127.0.0.1 -U securelearn_app -d securelearn_db -v ON_ERROR_STOP=1 -f database/schema.sql
@@ -58,62 +40,44 @@ psql -h 127.0.0.1 -U securelearn_app -d securelearn_db -v ON_ERROR_STOP=1 -f dat
 python scripts/import_awareness_content.py
 ```
 
-Run the content importer only against the intended database. It activates the 32 approved awareness questions and deactivates old demonstration questions without deleting historical records.
-
-5. Start the app:
+5. Start the local application:
 
 ```bash
 python -m flask --app app run --host 127.0.0.1 --port 5000
 ```
 
-Open http://127.0.0.1:5000/. Health endpoint: /health.
-
-For the planned Stage 1 Nginx topology, Gunicorn is intended to bind to loopback:
-
-```bash
-gunicorn --workers 2 --bind 127.0.0.1:5000 'app:create_app()'
-```
-
-This command documents the runtime configuration; it does not establish VM deployment acceptance.
+The importer changes the active content bank. Verify `DATABASE_URL` carefully and never use a production/primary database for disposable tests.
 
 ## Verification
 
 ```bash
+python -m compileall -q app scripts tests
+node --check app/static/academy.js
 python -m unittest discover -s tests -v
-# Use only a disposable database:
-python tests/integration_smoke.py
-# Uses SEED_TEST_DATABASE_URL to create/drop an isolated temporary schema:
-python tests/validate_seed.py
 ```
 
-Use a disposable test database for integration and seed-validation commands. Do not point validation scripts at a primary or production database.
+PostgreSQL integration and seed validation scripts require explicitly configured disposable databases. See `TEST_RESULTS.md` and `docs/testing.md`.
 
-## Scope boundaries
+## Deployment roadmap
 
-SecureLearn is an educational awareness quiz, not an operational threat-intelligence or SOC platform. It does not ingest threat feeds, investigate IOCs, correlate alerts, prioritize vulnerabilities, integrate MITRE ATT&CK, perform scanning, or provide user authentication/profiles.
+| Stage | Scope | Current status |
+|---|---|---|
+| Stage 1 | Application development and local verification only | Implemented and locally tested; receiver acceptance pending PR review |
+| Stage 2 | Flask + PostgreSQL Docker containers and persistent volume | Planned; configuration requires implementation and runtime testing |
+| Stage 3 | Minikube/Kubernetes Flask replicas, Service, in-cluster PostgreSQL, self-healing and scaling | Planned; manifests require implementation and testing |
+| Stage 4 | Kubernetes-hosted Flask connected to the Hybrid VM PostgreSQL database | Planned; cross-environment integration and persistence acceptance not evidenced |
 
-Quiz attempts are anonymous. Saved Results is shared by users of the same demonstration instance; it is not a private personal dashboard. Do not submit personal data.
+**Hybrid VM prerequisite:** Stage 4 requires a separately prepared Ubuntu/PostgreSQL VM. This is a VM database foundation workstream, not Stage 1. See `docs/stages/vm-foundation.md`.
 
-## Content attribution and review
+## Scope and security
+SecureLearn is an educational awareness application, not an operational threat-intelligence or SOC platform. It does not ingest threat feeds, investigate IOCs, correlate alerts, prioritize vulnerabilities, integrate MITRE ATT&CK, perform scanning, or provide user authentication/profiles.
 
-The original awareness modules and question bank were adapted from:
+Quiz attempts are anonymous and shared on the demonstration instance. Do not submit personal data. Never commit `.env`, database passwords, secret keys, tokens, private keys, or local logs. Commit only `.env.example`.
+
+## Documentation and content attribution
+See `docs/index.md` for architecture, scope, stage plans, traceability, test evidence and handoffs.
+
+The awareness content is adapted from:
 https://github.com/Ksnaik1702/Cybersecurity-Awareness-Threat-Intelligence-Dashboard
 
-The project team reports that a contributor gave permission to use the material. The inspected source repository did not expose a root LICENSE file, so the project retains attribution and the separate permission record rather than claiming an open-source license.
-
-Selected question wording was clarified against official NIST/CISA guidance. See docs/awareness-content-sources.md.
-
-## Deployment status
-
-| Stage | Target | Current status |
-|---|---|---|
-| Stage 1 | Ubuntu VM, Flask/Gunicorn, PostgreSQL, Nginx | In Progress — deployment acceptance not evidenced |
-| Stage 2 | Flask and PostgreSQL containers with persistent storage | Planned — configuration files are placeholders |
-| Stage 3 | Kubernetes Flask Deployment (2 replicas), Flask Service, separate in-cluster PostgreSQL workload/internal Service, self-healing and scaling (2 to 4) | Planned — manifests are placeholders |
-| Stage 4 | Kubernetes application connected to Stage 1 VM PostgreSQL | Planned — hybrid configuration is a placeholder |
-
-See docs/index.md for the documentation map and current evidence.
-
-## Secrets and data
-
-Never commit .env, database passwords, production secret keys, or local logs. Commit only .env.example. Use synthetic test records only. The application does not request a participant name or other identity fields.
+The project team reports contributor permission. The inspected source repository did not expose a root LICENSE file; attribution and the separate permission record are retained. See `docs/awareness-content-sources.md`.

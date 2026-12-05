@@ -1,57 +1,29 @@
-# SecureLearn — Stage 1 Deployment Execution Plan: Virtual Machine
+# Stage 1 Execution Plan - Application Only
 
-**Stage boundary:** This document covers the separate VM deployment workstream only. It is not the application-development stage. Application handoff must be received as a separately reviewed application revision before VM deployment begins.
+**Boundary:** No Ubuntu, VM provisioning, Nginx deployment, Docker, Kubernetes, or Hybrid integration.
 
-## Objective and acceptance target
+## Work sequence
+1. Implement Flask application factory, routes, templates, frontend assets, and runtime configuration.
+2. Add 15 Academy modules and 32 quiz questions (18 MCQ, 14 scenario-style) across 10 categories.
+3. Add PostgreSQL schema/seed and the idempotent content importer.
+4. Implement topic selection, quiz rendering, server-side validation/scoring, feedback, anonymous persistence and immutable result snapshots.
+5. Apply application controls: CSRF validation, signed time-limited quiz snapshots, strict form validation and parameterized SQL.
+6. Run unit/integrity checks and disposable-database integration/schema checks.
+7. Publish an application handoff with revision, setup instructions, environment contract, test output and known limitations.
 
-Prepare an Ubuntu Server virtual machine using VirtualBox. Run PostgreSQL on the VM and serve the Flask application through Nginx so the application is reachable from the host browser. The selected topology is host browser → Nginx → Gunicorn/Flask → PostgreSQL on the VM.
+## Acceptance criteria
+| ID | Criterion | Verification | Evidence | State |
+|---|---|---|---|---|
+| APP-01 | Flask app and documented routes work | Local route/smoke checks | `TEST_RESULTS.md` | Tested |
+| APP-02 | Academy contains 15 modules | Validate JSON/importer output | `TEST_RESULTS.md` | Tested |
+| APP-03 | Quiz bank is 32 questions: 18 MCQ and 14 scenarios across 10 categories | Validate JSON/importer/database counts | `TEST_RESULTS.md` | Tested |
+| APP-04 | Topic quiz validates and scores server-side | Unit/integrity and disposable DB tests | `TEST_RESULTS.md` | Tested |
+| APP-05 | Historical result uses its submitted question snapshot | Integrity tests and DB integration | `TEST_RESULTS.md` | Tested |
+| APP-06 | Schema, seed and importer are repeatable | Disposable PostgreSQL validation | `TEST_RESULTS.md` | Tested |
+| APP-07 | Runtime contract and handoff are documented | Review app handoff | `docs/application-handoff.md` | Implemented |
+| APP-08 | Receiver accepts application revision | Receiver reproduces checks and records decision | `docs/handoff_log.md` | Pending |
 
-This deployment plan does not change the application-only scope. It describes infrastructure execution after the application package has been handed off and accepted by the VM receiver.
+Full manual WCAG 2.2 AA and verified screen-reader acceptance remain open. No VM or infrastructure acceptance is claimed by Stage 1.
 
-## Preconditions
-
-- Application handoff is accepted and identifies an immutable commit/revision.
-- The application revision, dependencies, schema/seed/import commands, environment contract, startup command, and health endpoint are verified.
-- VM Engineer records VirtualBox version, Ubuntu release, CPU/RAM/disk allocation, network mode, VM IP, and package versions.
-- Credentials are provisioned securely and never committed.
-
-## Responsibilities
-
-**Application Developer:** supplies the application package, DB contract, tests, and known issues; does not own VM deployment.
-
-**VM Engineer:** provisions Ubuntu/VirtualBox, PostgreSQL, Gunicorn service, Nginx, network access, restart behavior, runbook, and VM evidence.
-
-**Team Lead:** tracks dependencies and receiver acceptance; does not mark deployment accepted without the full evidence gate.
-
-## Target request and data flow
-
-```text
-Host browser → Ubuntu VM / Nginx → Gunicorn / Flask → PostgreSQL
-```
-
-Host-browser access must pass through Nginx. A direct request to Flask's port is not proof of reverse-proxy acceptance.
-
-## Application contract
-
-The delivered application currently records 15 Academy modules and 32 active questions (18 MCQ, 14 scenario-style) across 10 quiz categories. Confirm the exact transferred revision and its test results rather than relying on these counts alone.
-
-## Required acceptance evidence
-
-| ID | Acceptance criterion | Evidence |
-|---|---|---|
-| VM-01 | Ubuntu VM boots and its allocated resources are recorded | VM-01 boot and settings evidence |
-| VM-02 | Host can reach the VM over the selected network | VM-02 network command output |
-| VM-03 | PostgreSQL is running and accepts a local DB connection | VM-03 service/version output |
-| VM-04 | Flask service runs and `/health` confirms DB connectivity | VM-04 health output and redacted logs |
-| VM-05 | Nginx serves the app to the host browser | VM-05 `nginx -t`, listener, browser screenshot |
-| VM-06 | Quiz submission works through Nginx | VM-06 workflow evidence |
-| VM-07 | Stored result is retrievable after submission | VM-07 persistence evidence |
-| VM-08 | Another contributor reproduces the runbook | VM-08 reproduction record |
-| VM-09 | Service/VM restart behavior is verified | VM-09 restart evidence |
-| VM-10 | Actual environment and resource baseline is recorded | VM-10 environment record |
-
-Store evidence under `evidence/stage-1-vm/`. For every test record date/operator, revision, environment, command/action, expected and actual result, pass/fail, and redacted evidence.
-
-## Acceptance gate
-
-Stage 1 VM deployment is Accepted only when all mandatory criteria pass, the runbook is reproducible, known issues are recorded, and the receiver decision is entered in `docs/handoff_log.md`. Application-local test results alone do not satisfy this gate.
+## Handoff
+The current proposed application revision is PR #2 (`feature/application-reconciled`). The receiver must verify the immutable commit and record a decision in `docs/handoff_log.md`.

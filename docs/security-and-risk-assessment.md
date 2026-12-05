@@ -29,8 +29,8 @@ This document records observed application controls and deployment risks. It is 
 
 ## Trust boundaries and attack surface
 
-- Browser to web entry point (planned Nginx/HTTP or HTTPS).
-- Nginx to Gunicorn/Flask over loopback in Stage 1.
+- Browser to the application endpoint defined by the relevant deployment stage.
+- Stage 1 is application-only and does not define a VM/Nginx deployment boundary.
 - Flask to PostgreSQL using DATABASE_URL.
 - Kubernetes workload to VM-hosted PostgreSQL in Hybrid.
 - Repository and build pipeline to deployment environments.
@@ -41,7 +41,7 @@ This document records observed application controls and deployment risks. It is 
 |---|---|---|---|
 | Shared anonymous history and result URLs | Attempts are not private per user | Keep disclosure visible; do not collect sensitive data; do not describe result IDs as access control | Known design limitation |
 | Secret leakage through .env, logs, screenshots, or Git | Unauthorized access | Keep secrets outside Git; use .env.example; redact evidence; run secret scanning before release | Ongoing hygiene |
-| PostgreSQL exposed beyond required network | Database compromise | Bind to loopback for Stage 1; for Hybrid restrict source IPs and traffic to the required node/network | Deployment verification pending |
+| PostgreSQL exposed beyond required network | Database compromise | For local development use loopback; for the Hybrid VM database foundation restrict source IPs and traffic to the required node/network | Deployment verification pending |
 | Missing TLS at public entry point | Traffic interception | Configure HTTPS and secure session cookies before public deployment | Not verified |
 | Container runs with excessive privileges or mutable images | Container compromise | Use least privilege, pinned images, minimal base, non-root user where compatible, and image scanning | Planned |
 | Kubernetes RBAC/Secrets/network policies incomplete | Cluster compromise or secret exposure | Define least-privilege RBAC, Secret handling, network restrictions, and workload security context | Planned |

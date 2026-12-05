@@ -1,3 +1,3 @@
-# Stage 1 VM Deployment
+# Stage 1 - Application Development
 
-See [the VM deployment execution plan](stage-1-execution-plan-full.md). Application development is a separate application-only workstream.
+Stage 1 is application-only. See [the Stage 1 application execution plan](stage-1-execution-plan-full.md) The application handoff document is delivered with the Stage 1 application workstream (PR #2). VM, Ubuntu and Nginx deployment are explicitly outside this stage.

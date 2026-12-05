@@ -4,64 +4,68 @@ Record each formal transfer. A handoff is not accepted based only on a verbal no
 
 ## Required entry fields
 
-- Date.
-- Workstream/stage.
-- Sender and role.
-- Receiver and role.
+- Date; workstream/stage; sender; receiver.
 - Deliverables and repository paths.
-- Commit, version, or image tag.
+- Immutable commit, version, or image tag.
 - Configuration contract and execution commands.
 - Tests executed and actual results.
-- Evidence paths.
-- Known issues and limitations.
+- Evidence paths; known issues and limitations.
 - Receiver decision: Accepted, Rejected, Accepted with issues, or Pending.
 - Next owner and action.
 
-## Recorded application-only delivery (deployment receiver acceptance pending)
+## Stage 1 - Application handoff
 
-- **Date:** 2026-12-05 (integration state recorded in the current working tree).
-- **Stage/workstream:** Application workstream; application-only delivery, separate from VM deployment.
-- **Sender:** Application Developer workstream.
-- **Receiver:** VM Engineer workstream.
-- **Deliverables:** app/, content/, database/schema.sql, database/seed.sql, requirements.txt, .env.example, scripts/import_awareness_content.py, tests/, deployment/vm/, and docs/application-handoff.md.
-- **Revision:** No commit or image tag identifies the current uncommitted working-tree state. Current branch: feature/stage-1-app-handoff; do not treat the branch name as a content hash.
-- **Runtime contract:** Flask application factory app:create_app(); Gunicorn target app:create_app(); default VM bind target 127.0.0.1:5000; database connection via DATABASE_URL; application secret via SECRET_KEY.
-- **Verification:** 12/12 unit/integrity tests; PostgreSQL integration smoke and schema/seed compatibility checks passed against disposable test databases; importer verified 15 modules, 32 active questions, 10 categories, and 14 scenario-style questions. See TEST_RESULTS.md and docs/application-handoff.md.
-- **Evidence:** evidence/stage-1-vm/application-local-smoke-test.md is historical workstation evidence; current integrated results are summarized in TEST_RESULTS.md.
-- **Open issues:** Ubuntu VM deployment, Nginx host-browser access, service/VM restart, reproducibility by another contributor, and VM measurements remain unverified.
-- **Receiver decision:** Pending receiver review. No acceptance is recorded.
-- **Next action:** The receiving deployment workstream verifies the delivered application revision, records the exact commit after it is committed through the normal workflow, performs VM deployment tests, and records evidence.
+- **Date:** 2026-12-05.
+- **Workstream:** Stage 1 - Application-only.
+- **Sender:** Application workstream.
+- **Receiver:** Application reviewer/receiving workstream; receiver decision is pending.
+- **Revision:** `9d645a3e1033d24eb20b93cbe189c2c9d6a0e8b1` on `feature/application-reconciled`.
+- **Review:** [PR #2 - Application delivery](https://github.com/Mahmo7dShaker/securelearn-cloud-deployment/pull/2).
+- **Deliverables:** Flask source/routes/templates/static assets; 15 modules; 32 questions (18 MCQ, 14 scenarios); 10 categories; PostgreSQL schema/seed; importer; tests; app handoff and test results.
+- **Runtime contract:** Flask application factory `app:create_app()`; database connection via `DATABASE_URL`; application secret via `SECRET_KEY`.
+- **Verification:** 12/12 unit/integrity tests, compileall, Academy JavaScript syntax, and diff-check passed. Disposable PostgreSQL integration and seed checks are recorded in `TEST_RESULTS.md`.
+- **Evidence:** `TEST_RESULTS.md`, `evidence/application/`, and `docs/application-handoff.md`.
+- **Boundary:** No Ubuntu/VM provisioning, Nginx, Docker, Kubernetes or Hybrid deployment is included in this handoff.
+- **Open items:** receiver reproduction/acceptance; full manual WCAG 2.2 AA and verified screen-reader review.
+- **Receiver decision:** Pending.
+- **Next action:** receiver reviews PR #2, reproduces the application checks and records the decision here.
 
-## Planned Stage 2 → Stage 3 handoff (not yet executed)
+## Hybrid VM database foundation prerequisite (not Stage 1)
+
+- **Status:** Planned; no VM/PostgreSQL deployment acceptance is recorded.
+- **Purpose:** provide the PostgreSQL endpoint required by Stage 4 Hybrid.
+- **Runbooks:** `deployment/vm/ubuntu-setup.md`, `deployment/vm/postgresql-setup.md`, and `docs/vm-foundation-plan.md`.
+- **Evidence:** reserve `evidence/vm-foundation/` for actual VM, database, network-reachability and reproducibility results.
+- **Receiver decision:** Pending; no VM foundation handoff or acceptance is claimed.
+
+## Planned Stage 2 - Stage 3 handoff (not yet executed)
 
 - **Sender:** Container Engineer.
-- **Receiver:** Amr Ayman — Primary Kubernetes Engineer.
-- **Supporting contributor:** Sama Seraj — Kubernetes Assistant.
-- **Deliverables:** Flask image, Dockerfile/build instructions, immutable image tag/digest, source revision, Minikube image-loading method, container port, startup command, environment contract, health endpoint, and Stage 2 evidence.
-- **Tests required before transfer:** image build, container startup, Flask/PostgreSQL connectivity in Docker, and database volume persistence across container restarts.
-- **Receiver decision:** Pending; this is a planned handoff, not an acceptance record.
-- **Next action:** Container Engineer completes Stage 2 acceptance; Amr verifies the image/runtime contract and records the exact received revision.
+- **Receiver:** Amr Ayman - Primary Kubernetes Engineer.
+- **Supporting contributor:** Sama Seraj - Kubernetes Assistant.
+- **Deliverables:** tested Flask image tag/digest, source revision, Minikube image-loading method, port, startup command, environment contract, health endpoint and Docker evidence.
+- **Tests required:** image build, two-container runtime, Flask/PostgreSQL connectivity and database-volume persistence.
+- **Receiver decision:** Pending.
 
-## Planned Stage 3 → Stage 4 handoff (not yet executed)
+## Planned Stage 3 - Stage 4 handoff (not yet executed)
 
-- **Sender:** Amr Ayman — Primary Kubernetes Engineer, supported by Sama Seraj.
+- **Sender:** Amr Ayman - Primary Kubernetes Engineer, supported by Sama Seraj.
 - **Receiver:** Integration & Measurement Lead.
-- **Deliverables:** reviewed Kubernetes manifest revision, Minikube context, namespace, Flask Deployment/Service names, image tag/digest, in-cluster PostgreSQL Service endpoint, application connectivity results, self-healing and scaling evidence, and known issues.
-- **Critical database distinction:** Stage 3 uses PostgreSQL as a separate in-cluster workload with an internal Service. Stage 4 must change the Flask database endpoint to PostgreSQL on the Stage 1 Ubuntu VM using its reachable IP.
-- **Receiver decision:** Pending; this is a planned handoff, not an acceptance record.
-- **Next action:** Amr completes Stage 3 acceptance and supplies the reviewed artifacts; Integration Lead validates the Stage 1 VM database/network handoff before Hybrid configuration.
+- **Deliverables:** reviewed Kubernetes manifests, context/namespace, image tag, Flask Service, in-cluster PostgreSQL endpoint, replica/self-healing/scaling evidence and known issues.
+- **Critical database distinction:** Stage 3 uses in-cluster PostgreSQL. Stage 4 switches the Flask database endpoint to the separate Hybrid VM database foundation.
+- **Receiver decision:** Pending.
 
 ## Future handoff template
 
 - **Date:**
-- **Stage/workstream:**
+- **Workstream/stage:**
 - **Sender / role:**
 - **Receiver / role:**
-- **Deliverables and repository paths:**
+- **Deliverables and paths:**
 - **Commit / version / image tag:**
 - **Configuration contract and commands:**
-- **Tests executed and actual results:**
+- **Tests and actual results:**
 - **Evidence paths:**
-- **Known issues / limitations:**
+- **Known issues:**
 - **Receiver decision:**
 - **Next owner / action:**

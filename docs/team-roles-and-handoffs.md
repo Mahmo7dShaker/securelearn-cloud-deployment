@@ -23,10 +23,10 @@ The current approved proposal lists seven contributors. The work is organized in
 
 ## VM Engineer — role owner to be confirmed
 
-- Handles Stage 1 by preparing and configuring the VirtualBox Ubuntu Server VM.
-- Installs/configures PostgreSQL and Nginx for the Stage 1 topology.
+- Prepares the separate Hybrid VM database foundation; this workstream is not Stage 1.
+- Installs/configures PostgreSQL and restricts network access for the Hybrid VM database foundation.
 - Records actual VM resources, network mode, and reachable address.
-- Manages the database VM used again in Stage 4.
+- Maintains the separate database VM required by Stage 4 Hybrid.
 - Supplies a verified database connectivity contract to the Integration Lead.
 
 ## Container Engineer — role owner to be confirmed
@@ -71,7 +71,7 @@ Sama works directly with Amr within the Kubernetes workstream. She is not a seco
 - Handles Stage 4 Hybrid integration.
 - Prepares the cross-stage test matrix and measurement sheet early.
 - Verifies Minikube-to-VM reachability with the VM Engineer.
-- Connects the Stage 3 Kubernetes-hosted Flask application to PostgreSQL on the Stage 1 VM.
+- Connects the Stage 3 Kubernetes-hosted Flask application to PostgreSQL on the Hybrid VM database foundation.
 - Verifies stored quiz data remains available after application Pods are deleted/recreated.
 - Collects the proposal-defined comparison measurements across all four deployment models.
 - Produces the evidence-based comparison and documents environmental limitations.
@@ -84,7 +84,7 @@ All seven contributors participate in architecture review, end-to-end testing, e
 
 Preparation can proceed in parallel when it does not require an unaccepted artifact:
 
-- VM Engineer can prepare the Ubuntu VM and PostgreSQL/Nginx environment while the application is being completed.
+- VM Engineer can prepare the separate Hybrid VM database foundation in parallel; this is not Stage 1 and does not change the application-only scope.
 - Container Engineer can prepare Docker tooling and draft configuration while waiting for the application handoff.
 - Amr can prepare Minikube and generic Kubernetes templates while waiting for the tested image.
 - Sama can work on assigned Kubernetes manifests, validation scripts/commands, and evidence templates in coordination with Amr.

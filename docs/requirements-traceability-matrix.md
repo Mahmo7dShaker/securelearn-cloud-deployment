@@ -21,21 +21,32 @@ The stage requirements below follow the latest two-page SecureLearn proposal. Ev
 | APP-005 | Store quiz results for later retrieval | PostgreSQL schema and result routes | Disposable DB integration test | TEST_RESULTS.md | Tested |
 | APP-006 | Use synthetic quiz content and test records only | content/ and test data | Content/repository review | docs/application-review-and-reference.md | Implemented |
 
-## Stage 1 — Virtual Machine
+## Stage 1 - Application Development
 
-| ID | Proposal criterion | Verification | Evidence | Status |
+| ID | Application criterion | Verification | Evidence | Status |
 |---|---|---|---|---|
-| VM-01 | Create Ubuntu Server VM using VirtualBox | Boot/reboot VM and inspect console/settings | evidence/stage-1-vm/VM-01-boot.png | In Progress |
-| VM-02 | VM reachable from host | Record VM IP and test host-to-VM reachability | evidence/stage-1-vm/VM-02-network.txt | Not Verified |
-| VM-03 | PostgreSQL runs on VM (same VM selected) | Service status, local SQL connection, version | evidence/stage-1-vm/VM-03-postgresql.txt | Not Verified |
-| VM-04 | Flask runs and connects to PostgreSQL | Service status, /health and DB-backed request | evidence/stage-1-vm/VM-04-app-health.txt | Not Verified |
-| VM-05 | Nginx serves application to host browser | nginx -t, listener inspection, host browser via VM IP | evidence/stage-1-vm/VM-05-nginx.txt and screenshot | Not Verified |
-| VM-06 | Quiz workflow works through Nginx | Submit quiz through host browser and inspect score/feedback | evidence/stage-1-vm/VM-06-quiz.png | Not Verified |
-| VM-07 | Result stored and retrievable | Verify /history and matching DB record | evidence/stage-1-vm/VM-07-persistence.txt | Not Verified |
-| VM-08 | Installation steps are repeatable | Another contributor reproduces from runbook | evidence/stage-1-vm/VM-08-reproduction.md | Not Verified |
-| VM-09 | Service and VM restart behaviour verified | Restart Flask/Nginx and reboot VM; repeat checks | evidence/stage-1-vm/VM-09-restart.txt | Not Verified |
-| VM-10 | Environment/resource baseline recorded | Capture VM allocation, OS and software versions | evidence/stage-1-vm/VM-10-environment.md | Not Verified |
+| APP-01 | Flask application and documented routes work | Local route and unit/integrity tests | `TEST_RESULTS.md` | Tested |
+| APP-02 | Academy contains 15 modules | Validate source JSON and importer output | `TEST_RESULTS.md` | Tested |
+| APP-03 | Quiz bank has 32 questions: 18 MCQ and 14 scenarios across 10 categories | Validate JSON, importer and active database counts | `TEST_RESULTS.md` | Tested |
+| APP-04 | Topic quiz validates answers and scores server-side | Unit/integrity and disposable PostgreSQL integration tests | `TEST_RESULTS.md` | Tested |
+| APP-05 | Historical result uses immutable submission snapshots | Snapshot integrity tests and database integration | `TEST_RESULTS.md` | Tested |
+| APP-06 | Schema, seed and importer are repeatable | Disposable PostgreSQL validation | `TEST_RESULTS.md` | Tested |
+| APP-07 | Runtime contract and application handoff are documented | Review application handoff | `docs/application-handoff.md` | Implemented |
+| APP-08 | Receiver accepts application revision | Receiver reproduces checks and records decision | `docs/handoff_log.md` | Pending |
 
+Stage 1 is application-only. VM/Ubuntu/Nginx configuration and deployment acceptance are not Stage 1 requirements.
+
+## VM Database Foundation - Hybrid Prerequisite (Not a Numbered Stage)
+
+| ID | Prerequisite | Verification | Evidence | Status |
+|---|---|---|---|---|
+| VMF-01 | Ubuntu VM boots and resources are recorded | Boot/reboot VM and inspect console/settings | `evidence/vm-foundation/VMF-01-boot.png` | Planned |
+| VMF-02 | VM is reachable from intended Hybrid network | Record VM IP and test reachability | `evidence/vm-foundation/VMF-02-network.txt` | Planned |
+| VMF-03 | PostgreSQL runs on the VM | Service status, local SQL connection and version | `evidence/vm-foundation/VMF-03-postgresql.txt` | Planned |
+| VMF-04 | Database/user connection contract is recorded | Verify identity/settings; redact secrets | `evidence/vm-foundation/VMF-04-database-contract.md` | Planned |
+| VMF-05 | Database access is restricted to required source/network | Inspect firewall and PostgreSQL access policy | `evidence/vm-foundation/VMF-05-network-policy.txt` | Planned |
+| VMF-06 | Hybrid network can connect to PostgreSQL | Remote connectivity test from app network | `evidence/vm-foundation/VMF-06-connectivity.txt` | Planned |
+| VMF-07 | Setup is reproducible | Another contributor follows VM foundation runbook | `evidence/vm-foundation/VMF-07-reproduction.md` | Planned |
 ## Stage 2 — Docker Containers
 
 | ID | Proposal criterion | Verification | Evidence | Status |
@@ -69,7 +80,7 @@ The stage requirements below follow the latest two-page SecureLearn proposal. Ev
 
 | ID | Proposal criterion | Verification | Evidence | Status |
 |---|---|---|---|---|
-| HYB-01 | PostgreSQL runs on Ubuntu VM prepared in Stage 1 | Verify Stage 1 DB service and database identity | evidence/stage-4-hybrid/HYB-01-vm-database.txt | Planned |
+| HYB-01 | PostgreSQL runs on the separate Hybrid VM database foundation | Verify Hybrid VM database foundation service and database identity | evidence/stage-4-hybrid/HYB-01-vm-database.txt | Planned |
 | HYB-02 | Containerized Flask runs as Deployment on Stage 3 Kubernetes cluster | Inspect Deployment, image tag and Pod readiness | evidence/stage-4-hybrid/HYB-02-flask-deployment.txt | Planned |
 | HYB-03 | Flask connects to PostgreSQL using VM reachable IP | Verify route/connectivity and confirm DB endpoint is VM IP, not Stage 3 internal DB Service | evidence/stage-4-hybrid/HYB-03-network.txt | Planned |
 | HYB-04 | Stored quiz data remains after application Pods are deleted | Create test result, delete Flask Pods, wait for replacements, retrieve same result and query VM DB | evidence/stage-4-hybrid/HYB-04-pod-recreation-persistence.txt | Planned |

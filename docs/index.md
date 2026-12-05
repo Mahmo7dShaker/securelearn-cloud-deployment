@@ -1,54 +1,48 @@
 # SecureLearn Documentation Index
 
 ## Current project status
+SecureLearn is a Flask/PostgreSQL awareness application followed by a three-stage deployment roadmap.
 
-SecureLearn is a Flask/PostgreSQL cybersecurity-awareness application with a four-stage cloud deployment roadmap and seven contributors.
-
-- Application implementation: implemented and locally tested; see ../TEST_RESULTS.md.
-- Stage 1 VM: In Progress; VM/Nginx deployment acceptance is not evidenced.
-- Stage 2 Docker: Planned; current files are placeholders.
-- Stage 3 Kubernetes: Planned; current manifests are placeholders.
-- Stage 4 Hybrid: Planned; current configuration is a placeholder.
-- Deployment performance comparison: Not measured; the five proposal-defined dimensions are listed in docs/measurements.md.
+- **Stage 1 - Application:** implemented and locally tested; receiver acceptance is pending PR #2 review.
+- **Stage 2 - Docker:** planned; configuration requires implementation and runtime verification.
+- **Stage 3 - Kubernetes:** planned; manifests and in-cluster database workload require implementation and Minikube verification.
+- **Stage 4 - Hybrid:** planned; cross-environment connectivity and persistence acceptance remain open.
+- **Hybrid VM database foundation:** separate infrastructure prerequisite for Stage 4; not Stage 1.
+- **Deployment measurements:** Not measured; see `measurements.md`.
+- **Accessibility:** full manual WCAG 2.2 AA and verified screen-reader acceptance remain open.
 
 ## Recommended reading order
-
-1. project-scope.md
-2. architecture.md
-3. requirements-traceability-matrix.md
-4. implementation-plan-full.md
-5. stage-1-execution-plan-full.md
-6. testing.md
-7. security-and-risk-assessment.md
-8. team-roles-and-handoffs.md and handoff_log.md
-9. measurements.md
-10. Stage-specific documents under stages/
+1. `project-scope.md`
+2. `architecture.md`
+3. `requirements-traceability-matrix.md`
+4. `implementation-plan-full.md`
+5. `stage-1-execution-plan-full.md`
+6. `testing.md`
+7. `security-and-risk-assessment.md`
+8. `team-roles-and-handoffs.md` and `handoff_log.md`
+9. `measurements.md`
+10. Stage documents under `stages/`
 
 ## Document map
-
-- project-scope.md — approved scope and exclusions.
-- architecture.md — application architecture and deployment target designs.
-- requirements-traceability-matrix.md — requirements, implementation, verification, evidence, and status.
-- implementation-plan-full.md — project-wide execution plan.
-- stage-1-execution-plan-full.md — detailed VM execution plan and acceptance gate.
-- team-roles-and-handoffs.md — workstream responsibilities and dependencies.
-- handoff_log.md — actual transfers and receiver decisions.
-- testing.md — testing approach and current verification status.
-- measurements.md — five proposal-defined comparison dimensions.
-- deployment-readiness-review.md — final plan alignment and readiness blockers.
-- security-and-risk-assessment.md — security controls, risks, and evidence status.
-- glossary.md — terminology.
-- documentation-standards.md — documentation methodology and quality rules.
-- awareness-content-sources.md — content attribution and editorial references.
-- adr/ — architecture decision records.
-- stages/ — stage-specific status and acceptance summaries.
+- `project-scope.md` - Stage 1 application-only boundary and deployment stages.
+- `architecture.md` - application architecture and target deployment designs.
+- `requirements-traceability-matrix.md` - Stage 1 application criteria, VM foundation prerequisite, and Stage 2-4 requirements.
+- `implementation-plan-full.md` - project-wide execution plan.
+- `stage-1-execution-plan-full.md` - Stage 1 application plan and acceptance gate.
+- `vm-foundation-plan.md` - separate VM/PostgreSQL prerequisite needed for Hybrid.
+- `team-roles-and-handoffs.md` - workstream responsibilities and dependencies.
+- `handoff_log.md` - actual transfers and receiver decisions.
+- `testing.md` - test strategy and current verification status.
+- `measurements.md` - five evaluation dimensions.
+- `deployment-readiness-review.md` - stage readiness and blockers.
+- `security-and-risk-assessment.md` - controls, risks and evidence status.
+- `stages/` - Stage 1 application, VM foundation prerequisite, and Stage 2-4 status/acceptance.
+- `adr/` - architecture decision records.
 
 ## Evidence locations
+- `../TEST_RESULTS.md` - current application verification summary.
+- `../evidence/application/` - application-local smoke-test evidence.
+- `../evidence/vm-foundation/` - reserved for actual Hybrid VM prerequisite evidence.
+- Other deployment evidence belongs under `../evidence/stage-2-docker/`, `../evidence/stage-3-kubernetes/`, and `../evidence/stage-4-hybrid/`.
 
-- ../TEST_RESULTS.md — current application verification summary.
-- ../evidence/stage-1-vm/ — currently contains historical developer-workstation smoke-test evidence, not VM acceptance.
-- Future deployment evidence belongs under the corresponding evidence/stage-* directory.
-
-## Documentation rules
-
-Use Planned, In Progress, Implemented, Tested, Accepted, Blocked, and Deprecated precisely. Distinguish local tests from deployment acceptance. Every material claim must link to implementation, test output, configuration, or evidence. Never add credentials or invented measurements.
+Use Planned, In Progress, Implemented, Tested, Accepted, Blocked and Deprecated precisely. Evidence paths are not evidence until actual results are retained and reviewed.
