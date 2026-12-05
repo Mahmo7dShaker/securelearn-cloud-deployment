@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Security Academy | SecureLearn{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div class="eyebrow">SECURITY ACADEMY</div>
+  <h1>Learn safer digital habits.</h1>
+  <p>Explore practical cybersecurity awareness topics, warning signs, and safe practices.</p>
+</header>
+<div class="academy-tools">
+  <input id="moduleSearch" type="search" placeholder="Search topics or content…" aria-label="Search learning modules">
+  <select id="categoryFilter" aria-label="Filter by category">
+    <option value="">All topics</option>
+    {% for category in modules|map(attribute='category')|unique|sort %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+  </select>
+  <span class="muted" id="moduleCount" role="status" aria-live="polite" aria-atomic="true">{{ modules|length }} modules</span>
+</div>
+<section class="module-grid" id="moduleGrid">
+{% for module in modules %}
+  <article class="module-card" data-category="{{ module.category|lower }}" data-search="{{ (module.title ~ ' ' ~ module.summary ~ ' ' ~ module.category)|lower }}">
+    <span class="question-meta">MODULE {{ "%02d"|format(module.id) }} · {{ module.category }}</span>
+    <h2>{{ module.title }}</h2>
+    <p>{{ module.summary }}</p>
+    <a class="text-link" href="{{ url_for('main.module_detail',module_id=module.id) }}">Explore module →</a>
+  </article>
+{% endfor %}
+</section>
+<p id="emptyModules" class="notice" hidden>No modules match your search.</p>
+<script src="{{ url_for('static', filename='academy.js') }}" defer></script>
+{% endblock %}

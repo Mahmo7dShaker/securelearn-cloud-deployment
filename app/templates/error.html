@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}SecureLearn | Service unavailable{% endblock %}
+{% block content %}
+<section class="error-card">
+  <div class="eyebrow">SERVICE UNAVAILABLE</div>
+  <h1>SecureLearn is temporarily unavailable.</h1>
+  <p>{{ message or 'The application could not complete the request. Check the PostgreSQL service and DATABASE_URL, then retry.' }}</p>
+  <a class="button" href="{{ url_for('main.index') }}">Retry</a>
+</section>
+{% endblock %}
