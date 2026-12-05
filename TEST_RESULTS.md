@@ -64,3 +64,25 @@
 - Automated axe WCAG 2.2 A/AA scan on 7 routes × 2 viewports: PASS, zero violations.
 - Full manual WCAG 2.2 AA conformance and screen-reader acceptance: OPEN.
 - Deployment acceptance: OPEN.
+
+## Linux receiver verification — 2026-12-05
+
+Environment: Ubuntu 26.04.1 LTS, Linux x86_64, Python 3.12.3, isolated checkout updated to PR #2 head `99a57562870b17fb761594d8dd05da5eaabef0b1`. The Windows working tree was not modified. Runtime dependencies were installed from `requirements.txt` in the Linux `.venv`. A local `.env` was created with mode `0600` and is ignored by Git; no secret values are recorded here.
+
+- `pip install -r requirements.txt`: PASS (isolated virtual environment).
+- `python -m compileall -q app tests`: PASS.
+- `node --check app/static/academy.js`: PASS.
+- `python -m unittest discover -s tests -v`: **14/14 PASS**.
+- `git diff --check`: PASS.
+- PostgreSQL 18.6 service and cluster `18/main` on port 5432: active/online; `pg_isready`: accepting connections.
+- `database/schema.sql` and `database/seed.sql`: applied successfully to the local receiver database.
+- `tests/validate_seed.py`: PASS in a uniquely named isolated PostgreSQL schema; additive migration preserved a legacy attempt and answer, and repeated schema/seed execution was idempotent. Validation confirmed 8 seed categories and 12 seed questions (9 MCQ / 3 scenarios) before the full content importer ran.
+- `scripts/import_awareness_content.py`: PASS; verified **15 modules, 32 active questions, 10 categories, 14 scenario questions** (therefore 18 MCQ).
+- `tests/integration_smoke.py`: PASS against the local disposable receiver database; exercised health, home, Academy, module detail, category quiz, submission, anonymous persistence, answer snapshots, history, CSRF/tampered snapshot/unexpected-field rejection, and legacy dashboard redirect.
+- Gunicorn 23.0.0 factory startup using `gunicorn --bind 0.0.0.0:5000 "app:create_app()"`: PASS.
+- `tests/smoke_test.py http://127.0.0.1:5000`: PASS for health, home, category quiz, scenario content, and history routes.
+- Live `GET /health`: **HTTP 200**, `{"application":"ok","database":"connected"}`; live home route: HTTP 200.
+- Database-unavailable `/health` response: HTTP 503 behavior covered by the dedicated unit test; an earlier isolated receiver check also exercised the unavailable-database path.
+- Production configuration without `SECRET_KEY`: correctly rejected by the existing unit test.
+
+The receiver PostgreSQL database is a local test instance, not a production/primary database. The content importer deactivates old demo questions but preserves historical attempt records. Do not point the schema, seed, importer, or integration tests at a production or shared database. Full manual WCAG 2.2 AA review and verified screen-reader acceptance remain open. Ubuntu VM/Nginx, Docker, Kubernetes, and Hybrid deployment acceptance remain outside this application-only PR.

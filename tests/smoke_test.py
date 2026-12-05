@@ -19,7 +19,7 @@ home_status, home_body = get("/")
 assert home_status == 200
 assert "SecureLearn" in home_body
 
-quiz_status, quiz_body = get("/quiz")
+quiz_status, quiz_body = get("/quiz?category=phishing")
 assert quiz_status == 200
 assert 'name="_csrf_token"' in quiz_body
 assert "Scenario" in quiz_body

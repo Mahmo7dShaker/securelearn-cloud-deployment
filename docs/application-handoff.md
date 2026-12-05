@@ -51,8 +51,21 @@ python -m venv .venv
 # Windows: .\.venv\Scripts\Activate.ps1
 # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-python -m flask --app app run --host 127.0.0.1 --port 5000
+
+# Set DATABASE_URL, SECRET_KEY and APP_ENV in the process environment
+# or copy .env.example to .env and replace its placeholders.
+# Production must set APP_ENV=production and a strong SECRET_KEY.
+gunicorn --bind 0.0.0.0:5000 "app:create_app()"
 ```
+
+Gunicorn listens on TCP port **5000**. The health endpoint is `GET /health`:
+- HTTP 200 with `{"application":"ok","database":"connected"}` only after `SELECT 1` succeeds.
+- HTTP 503 with `{"application":"ok","database":"unavailable"}` when the database connection or query fails.
+
+Required environment variables:
+- `DATABASE_URL`: PostgreSQL connection URI, e.g. `postgresql://securelearn_app:<password>@127.0.0.1:5432/securelearn_db`.
+- `SECRET_KEY`: long, random, private signing key; mandatory when `APP_ENV=production`.
+- `APP_ENV`: `development` or `production` (defaults to `development`).
 
 ```bash
 python -m compileall -q app scripts tests
@@ -64,12 +77,15 @@ PostgreSQL integration and seed-validation scripts require explicitly configured
 
 ## Verification state
 
-Latest checks in the isolated application worktree:
-- Unit/integrity tests: 12/12 passed.
-- Python compile: passed.
-- Academy JavaScript syntax: passed.
-- `git diff --check`: passed.
-- Content inventory: 15 modules, 32 questions, 18 MCQ, 14 scenarios, 10 quiz categories.
+Latest Linux receiver verification (2026-12-05, PR head `99a57562870b17fb761594d8dd05da5eaabef0b1`):
+- Unit/integrity suite: **14/14 passed**.
+- PostgreSQL 18.6 schema/seed validation: passed in an isolated schema, including additive migration, legacy-attempt preservation, and repeated-run idempotence.
+- Content importer: **15 modules, 32 active questions, 18 MCQ, 14 scenarios, 10 categories**.
+- PostgreSQL-backed application integration: passed across health, home, Academy, module, quiz, result persistence, history, and invalid-submission checks.
+- HTTP smoke script: PASS for live health, home, category quiz, scenario content, and history routes (the script targets a category quiz because the quiz landing page is a topic selector and does not issue a signed quiz token).
+- Gunicorn factory startup on `0.0.0.0:5000`: passed; live `/health` returned HTTP 200 with database connected.
+- `/health` HTTP 503 behavior: covered by the database-unavailable unit test; the earlier isolated receiver check also exercised unavailable-database behavior.
+- Python compile, JavaScript syntax, and `git diff --check`: passed.
 
 The repository's TEST_RESULTS.md records additional previously performed disposable PostgreSQL, responsive, keyboard, and automated axe checks. Full manual WCAG 2.2 AA and verified screen-reader acceptance remain open.
 
