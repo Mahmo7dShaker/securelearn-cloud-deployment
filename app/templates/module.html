@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} | SecureLearn{% endblock %}
+{% block content %}
+<a class="text-link" href="{{ url_for('main.academy') }}">← Back to Security Academy</a>
+<header class="page-heading module-heading">
+  <div class="eyebrow">MODULE {{ "%02d"|format(module.id) }} · {{ module.category }}</div>
+  <h1>{{ module.title }}</h1>
+  <p>{{ module.summary }}</p>
+</header>
+<section class="content-panel">
+  <h2>What is it?</h2><p>{{ module.what_is_it }}</p>
+  <h2>Why does it matter?</h2><p>{{ module.why_it_matters }}</p>
+  <div class="content-columns">
+    <section class="content-panel soft"><h2>Warning signs</h2><ul>{% for item in module.warning_signs %}<li>{{ item }}</li>{% endfor %}</ul></section>
+    <section class="content-panel soft"><h2>Safe practices</h2><ul>{% for item in module.safe_practices %}<li>{{ item }}</li>{% endfor %}</ul></section>
+  </div>
+  <h2>What to do</h2><p>{{ module.what_to_do }}</p>
+</section>
+<a class="button" href="{{ url_for('main.quiz') }}">Practice with the Quiz Center</a>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}SecureLearn | Security Awareness{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow">SECURITY AWARENESS PLATFORM</div>
+  <h1>Build safer digital habits.</h1>
+  <p>Learn to recognize cyber risks and practice safer everyday decisions.</p>
+  <div class="hero-actions"><a class="button" href="{{ url_for('main.academy') }}">Explore Security Academy</a><a class="button button-secondary" href="{{ url_for('main.quiz') }}">Start assessment</a></div>
+</section>
+<section class="section-heading"><h2>Your learning platform</h2><p>Choose a topic, answer a short quiz, and review your score and explanations. No threat-intelligence or SOC operations.</p></section>
+<section class="feature-grid">
+  <a class="feature-card" href="{{ url_for('main.academy') }}"><span class="feature-kicker">01 · LEARN</span><h2>Security Academy</h2><p>{{ module_count }} structured learning modules with warning signs and safe practices.</p><span class="text-link">Browse modules →</span></a>
+  <a class="feature-card" href="{{ url_for('main.quiz') }}"><span class="feature-kicker">02 · PRACTICE</span><h2>Quiz Center</h2><p>{{ question_count }} introductory knowledge and scenario questions, organized by topic.</p><span class="text-link">Take the quiz →</span></a>
+  <a class="feature-card" href="{{ url_for('main.history') }}"><span class="feature-kicker">03 · REVIEW</span><h2>Saved Results</h2><p>Review anonymous quiz attempts and their saved answer explanations.</p><span class="text-link">View results →</span></a>
+</section>
+<section class="section-heading"><h2>Assessment topics</h2><p>Choose from the ten available quiz topics.</p></section>
+<section class="category-grid">
+{% for category in categories %}<article class="card"><h3>{{ category.name }}</h3><p>{{ category.question_count }} questions</p></article>{% endfor %}
+</section>
+<div class="notice">Educational awareness assessment only. Results are intended to guide learning and are not an employment or disciplinary assessment.</div>
+{% endblock %}
