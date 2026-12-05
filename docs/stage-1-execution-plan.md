@@ -1,3 +1,3 @@
-# Stage 1 Execution Plan
+# Stage 1 VM Deployment
 
-The detailed Stage 1 execution plan is maintained at the repository root as `SecureLearn_Stage_1_Execution_Plan.md`. Keep this reference synchronized with the approved source document.
+See [the VM deployment execution plan](stage-1-execution-plan-full.md). Application development is a separate application-only workstream.
