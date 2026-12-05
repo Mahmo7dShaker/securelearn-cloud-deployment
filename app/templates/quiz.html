@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}SecureLearn | Awareness Quiz{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div class="eyebrow">KNOWLEDGE CHECK</div>
+  <h1>Cybersecurity awareness quiz</h1>
+  <p>Choose one topic. Each quiz contains up to 10 questions from that topic.</p>
+</header>
+{% if not questions %}
+<section class="category-grid">
+{% for category in categories %}
+  <article class="card">
+    <h2>{{ category.name }}</h2>
+    <p>{{ category.question_count }} questions</p>
+    <a class="button" href="{{ url_for('main.quiz', category=category.slug) }}">Start topic quiz</a>
+  </article>
+{% endfor %}
+</section>
+{% else %}
+<p class="muted"><a href="{{ url_for('main.quiz') }}">← All topics</a> · {{ selected_category.name }} · {{ questions|length }} questions</p>
+<form action="{{ url_for('main.submit') }}" method="post" class="quiz-form">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="quiz_snapshot" value="{{ snapshot_token }}">
+  {% for q in questions %}
+    <fieldset class="question">
+      <legend>
+        <span class="question-meta">{{ q.category_name }} · {{ 'Scenario' if q.question_type == 'scenario' else 'Knowledge check' }}</span>
+        <span>{{ loop.index }}. {{ q.question_text }}</span>
+      </legend>
+      {% if q.scenario_context %}<p class="scenario-context">{{ q.scenario_context }}</p>{% endif %}
+      {% for option in q.options %}
+        <label class="option">
+          <input type="radio" name="question_{{ q.id }}" value="{{ loop.index0 }}" required>
+          <span>{{ option }}</span>
+        </label>
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+  <button class="button" type="submit">Submit answers</button>
+</form>
+{% endif %}
+{% endblock %}

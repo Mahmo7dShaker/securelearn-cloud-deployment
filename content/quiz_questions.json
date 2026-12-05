@@ -1,0 +1,482 @@
+[
+  {
+    "id": 1,
+    "category": "Phishing",
+    "question": "You receive an email appearing to come from IT Support stating your password will expire in 1 hour with a button labeled 'Verify Password Now'. What is the most appropriate defensive action?",
+    "options": [
+      "Click the button immediately to avoid losing access to your workstation",
+      "Reply to the email with your current password so IT can extend it manually",
+      "Inspect the sender address and link destination, and verify through an official IT channel",
+      "Forward the email to all coworkers to check if their passwords are also expiring"
+    ],
+    "correct_index": 2,
+    "explanation": "Phishing attacks use artificial urgency to induce panic. Legitimate IT departments will never ask you to verify a password via an email link. Always check the sender address and confirm through an established internal support channel.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 2,
+    "category": "Phishing",
+    "question": "When hovering your mouse cursor over a hyperlink in an email from 'secure-bank.example.org', you see the destination is 'http://login.auth-verify.invalid/account'. What does this indicate?",
+    "options": [
+      "It is safe because the display text mentions your bank",
+      "The hyperlink destination does not match the purported sender, signaling potential phishing",
+      "The link is automatically verified because it has http protocol",
+      "It is a normal third-party authentication proxy used by all financial institutions"
+    ],
+    "correct_index": 1,
+    "explanation": "Attackers disguise link text to look legitimate while the underlying URL redirects to an attacker-controlled domain. The destination domain 'auth-verify.invalid' does not match the authentic organization.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 3,
+    "category": "Phishing",
+    "question": "You receive an invoice notification email containing a password-protected ZIP archive from an unfamiliar supplier. Why do attackers frequently use password-protected attachments?",
+    "options": [
+      "To comply with international data privacy laws",
+      "To prevent corporate email security gateways from scanning the file contents for malware",
+      "Because password-protected files take less bandwidth to transmit",
+      "To ensure only the authorized recipient can execute the macro scripts"
+    ],
+    "correct_index": 1,
+    "explanation": "Password-protected archives prevent automated email security gateways and sandboxes from inspecting the enclosed payload, allowing malicious files to bypass perimeter filters.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 4,
+    "category": "Passwords",
+    "question": "Which of the following password practices provides the strongest resilience against modern offline cracking attacks?",
+    "options": [
+      "An 8-character password with letters, numbers, and symbols like 'P@ssw0rd'",
+      "A 16+ character passphrase consisting of multiple unrelated words like 'correct-horse-battery-staple'",
+      "Reusing a 12-character complex password across both personal and business accounts",
+      "Writing complex passwords on a sticky note attached beneath your keyboard"
+    ],
+    "correct_index": 1,
+    "explanation": "Entropy increases exponentially with length. A 16+ character multi-word passphrase is easy for humans to remember while being exponentially harder for automated brute-force attacks to crack.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 5,
+    "category": "Passwords",
+    "question": "Why is reusing the same password across multiple online platforms considered a critical security vulnerability?",
+    "options": [
+      "Because web browsers cannot store multiple entries of the same password",
+      "If any single platform experiences a data breach, attackers can use those credentials to access all your other accounts (Credential Stuffing)",
+      "It slows down internet connection speeds due to database lockups",
+      "Reused passwords automatically expire after 30 days"
+    ],
+    "correct_index": 1,
+    "explanation": "In credential stuffing attacks, adversaries take automated dumps of usernames and passwords leaked from compromised websites and test them against thousands of banking, email, and corporate systems.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 6,
+    "category": "Passwords",
+    "question": "What is the primary security advantage of using an enterprise-approved password manager?",
+    "options": [
+      "It shares your master password with network administrators automatically",
+      "It allows you to generate and securely store unique, complex passwords for every single site without having to memorize them",
+      "It eliminates the need to use Multi-Factor Authentication",
+      "It allows anyone on your local network to access your logins in emergencies"
+    ],
+    "correct_index": 1,
+    "explanation": "Password managers generate unique, cryptographically strong passwords for every service and auto-fill them, effectively defending against credential reuse and typosquatting phishing clones.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 7,
+    "category": "MFA",
+    "question": "You receive multiple unexpected authentication push notifications on your phone in the middle of the night. What is happening and how should you respond?",
+    "options": [
+      "It is a system update; approve the notification to make the prompts stop",
+      "You are likely being targeted with an MFA Fatigue (push bombing) attack; deny the request and notify the SOC immediately",
+      "Your phone is experiencing a cellular glitch; turn off your phone and go back to sleep",
+      "Approve once to see which application is trying to log in"
+    ],
+    "correct_index": 1,
+    "explanation": "In an MFA Fatigue attack, attackers with your stolen password flood your phone with push notifications hoping you will accidentally or frustratedly click 'Approve'. Deny the request and alert security.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 8,
+    "category": "MFA",
+    "question": "Which of the following Multi-Factor Authentication methods offers the highest resistance against modern adversary-in-the-middle (AiTM) phishing attacks?",
+    "options": [
+      "SMS text message containing a 6-digit code",
+      "Voice phone call asking you to press pound (#)",
+      "FIDO2 / WebAuthn hardware security keys (e.g., YubiKey)",
+      "An email containing a one-time login link"
+    ],
+    "correct_index": 2,
+    "explanation": "FIDO2/WebAuthn authenticators bind the login to the legitimate website origin, making ordinary credential-phishing proxy attacks substantially harder. Keep the browser address bar in view and use the service?s official sign-in page.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 9,
+    "category": "MFA",
+    "question": "An IT technician calls you asking for the 6-digit verification code sent to your phone to 'complete an urgent security patch'. What should you do?",
+    "options": [
+      "Read the code to them immediately so the patch succeeds",
+      "Refuse to provide the code; legitimate IT staff will never ask for your private one-time authentication passcodes",
+      "Send the code via email instead of reading it out loud",
+      "Give them only the first three digits of the code"
+    ],
+    "correct_index": 1,
+    "explanation": "One-time passcodes and MFA prompts are personal security secrets. Legitimate support staff have administrative access tools and will never solicit OTP codes from users.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 10,
+    "category": "Social Engineering",
+    "question": "You receive an urgent message from a person claiming to be your company's CEO asking you to immediately buy five $100 gift cards for a confidential client reward. What type of attack is this?",
+    "options": [
+      "Distributed Denial of Service (DDoS)",
+      "CEO Fraud / Business Email Compromise (BEC) social engineering lure",
+      "SQL Injection attack",
+      "DNS Cache Poisoning"
+    ],
+    "correct_index": 1,
+    "explanation": "Business Email Compromise (BEC) impersonates high-ranking executives to induce employees into bypassing financial controls through psychological authority and artificial urgency.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 11,
+    "category": "Social Engineering",
+    "question": "An individual holding coffee cups follows closely behind you through a secure badge-access enterprise door without scanning their badge. What is this security risk called?",
+    "options": [
+      "Tailgating / Piggybacking",
+      "Shoulder Surfing",
+      "Dumpster Diving",
+      "Eavesdropping"
+    ],
+    "correct_index": 0,
+    "explanation": "Tailgating or piggybacking is physical social engineering where unauthorized individuals exploit politeness to gain physical entry into restricted enterprise facilities.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 12,
+    "category": "Social Engineering",
+    "question": "A friendly caller claiming to be from the HR department asks you to confirm your Social Security Number and employee ID for a new wellness program. What is the safest response?",
+    "options": [
+      "Confirm the information since HR already has your file",
+      "Decline to provide sensitive information, hang up, and call HR directly using the verified corporate directory phone number",
+      "Ask them to confirm your supervisor's name first, and if correct, share the data",
+      "Give them a fictional number to see if they notice"
+    ],
+    "correct_index": 1,
+    "explanation": "Vishing (voice phishing) relies on pretexting to extract confidential PII. Always break the communication and independently verify the caller via an established internal phone directory.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 13,
+    "category": "Safe Browsing",
+    "question": "While searching online, your browser suddenly locks up with loud audio warnings and a pop-up saying 'VIRUS DETECTED! Call Microsoft Support immediately at 1-800-XXX-XXXX'. What is the correct response?",
+    "options": [
+      "Call the number immediately and grant the technician remote access to remove the virus",
+      "This is a fraudulent tech-support scam pop-up; terminate the browser via Task Manager and do not call the number",
+      "Enter your credit card number to buy the recommended antivirus cleanup tool",
+      "Restart the computer and call the phone number if the message reappears"
+    ],
+    "correct_index": 1,
+    "explanation": "Tech support scam pages use JavaScript loop scripts to simulate system lockups. Legitimate operating system security warnings never instruct users to call a toll-free phone number.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 14,
+    "category": "Safe Browsing",
+    "question": "Does seeing a padlock icon (HTTPS) in your browser address bar guarantee that a website is completely trustworthy and safe to use?",
+    "options": [
+      "Yes, HTTPS certificates are only granted to vetted, benign organizations",
+      "No, HTTPS only means communication between you and the server is encrypted; malicious phishing sites can also obtain valid TLS certificates",
+      "Yes, HTTPS scans all site pages for malware automatically",
+      "No, HTTPS means your computer is currently infected with spyware"
+    ],
+    "correct_index": 1,
+    "explanation": "HTTPS encrypts data in transit to prevent eavesdropping, but free automated certificate authorities issue valid TLS certs to anyone, including phishing and fraudulent websites.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 15,
+    "category": "Safe Browsing",
+    "question": "Why should employees exercise extreme caution before installing third-party browser extensions or add-ons?",
+    "options": [
+      "Browser extensions can read, modify, and transmit all web page data you interact with, including passwords and banking details",
+      "Extensions permanently disable operating system antivirus software",
+      "Extensions make the web browser strictly read-only",
+      "All extensions automatically download BitTorrent software"
+    ],
+    "correct_index": 0,
+    "explanation": "Many extensions request permission to 'Read and change all data on websites you visit'. Rogue or compromised extensions can log keystrokes, hijack active sessions, and steal sensitive business records.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 16,
+    "category": "Ransomware",
+    "question": "What is the primary objective of a ransomware attack?",
+    "options": [
+      "To improve operating system file compression efficiency",
+      "To encrypt victim data and demand extortion payments in exchange for decryption tools and non-disclosure of stolen data",
+      "To wipe computer memory and disable physical power supplies",
+      "To create automated cloud backups of enterprise documents"
+    ],
+    "correct_index": 1,
+    "explanation": "Ransomware encrypts critical systems and increasingly exfiltrates confidential corporate data beforehand (double extortion) to pressure organizations into paying ransom fees.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 17,
+    "category": "Ransomware",
+    "question": "Which defensive capability represents the most reliable safety net for recovering from a destructive ransomware outbreak without paying the attackers?",
+    "options": [
+      "Maintaining tested, isolated, offline or immutable backups (e.g., following the 3-2-1 backup rule)",
+      "Negotiating with the cybercriminals to lower the ransom amount",
+      "Running CCleaner on infected workstations",
+      "Renaming file extensions back to their original names"
+    ],
+    "correct_index": 0,
+    "explanation": "Immutable, offline backups that cannot be modified or deleted by network-level ransomware enable full restoration of clean systems without succumbing to criminal extortion.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 18,
+    "category": "Ransomware",
+    "question": "If you observe desktop files rapidly turning into unreadable files with unfamiliar extensions like '.locked' and ransom notes appearing, what should your immediate first step be?",
+    "options": [
+      "Attempt to rewrite the encrypted files by opening them in Notepad",
+      "Disconnect the device from all networks (unplug Ethernet cable and turn off Wi-Fi) and report to IR immediately",
+      "Pay the ransom using personal funds to resolve it quickly",
+      "Email copies of the locked files to your personal Gmail account"
+    ],
+    "correct_index": 1,
+    "explanation": "Disconnecting an affected device from wired and wireless networks can help limit spread. Use a separate trusted device or the organization?s approved channel to report the incident; do not attempt to recover files or negotiate with attackers yourself.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 19,
+    "category": "Privacy",
+    "question": "Under data privacy frameworks such as GDPR and HIPAA, which of the following is considered Personally Identifiable Information (PII) that requires safeguarding?",
+    "options": [
+      "A company's public headquarters address",
+      "Names, Social Security Numbers, personal email addresses, and medical history",
+      "Public Wikipedia articles",
+      "The official stock ticker symbol of a public enterprise"
+    ],
+    "correct_index": 1,
+    "explanation": "PII refers to any data that can directly or indirectly identify an individual. Mishandling PII leads to severe regulatory sanctions, legal exposure, and identity theft.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 20,
+    "category": "Privacy",
+    "question": "Why is it dangerous to paste proprietary corporate source code or confidential company strategy documents into public consumer AI chatbots?",
+    "options": [
+      "Depending on the service and account settings, prompts may be stored or used to improve services; confidential data should not be entered unless the organization has approved the tool and settings.",
+      "Public AI tools will automatically convert the text into executable malware",
+      "The browser will immediately crash and delete the original document",
+      "It violates international copyright laws to use artificial intelligence"
+    ],
+    "correct_index": 0,
+    "explanation": "Data handling differs between AI services, account types and privacy settings. Do not assume prompts are always used for training; follow your organization?s approved-tool and data-classification rules before entering confidential information.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 21,
+    "category": "Privacy",
+    "question": "You need to step away from your workstation in an open-plan office for 10 minutes to grab lunch. What is the proper security protocol?",
+    "options": [
+      "Turn off the computer monitor while leaving the computer unlocked",
+      "Lock your workstation screen immediately (e.g., press Windows Key + L or Command + Control + Q)",
+      "Ask an unfamiliar visitor standing nearby to watch your computer",
+      "Leave your email inbox open so coworkers can monitor urgent requests"
+    ],
+    "correct_index": 1,
+    "explanation": "Screen locking prevents unauthorized physical tampering, shoulder surfing, and malicious physical USB injections while a workstation is unattended.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 22,
+    "category": "Wi-Fi",
+    "question": "You are traveling and need to check corporate email at an airport. Why is connecting to an unencrypted public Wi-Fi network without a VPN risky?",
+    "options": [
+      "Attackers on the same network can intercept unencrypted data or set up rogue 'Evil Twin' access points to snoop traffic",
+      "Public Wi-Fi limits all downloads to 100 kilobytes per second",
+      "Using public Wi-Fi voids your laptop hardware warranty",
+      "Airport networks block all enterprise web domains"
+    ],
+    "correct_index": 0,
+    "explanation": "Open Wi-Fi may expose unencrypted traffic or connect users to rogue access points. HTTPS protects traffic to correctly authenticated websites, but users should still verify the network and avoid unexpected login prompts; use an organization-approved VPN when required.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 23,
+    "category": "Wi-Fi",
+    "question": "What is an 'Evil Twin' attack in wireless cybersecurity?",
+    "options": [
+      "A rogue Wi-Fi access point set up by an attacker that broadcasts the identical SSID name as a legitimate venue network to trick users into connecting",
+      "A router that has two administrative accounts with the same password",
+      "A virus that duplicates files across two different laptops simultaneously",
+      "A dual-band router operating on both 2.4 GHz and 5 GHz frequencies"
+    ],
+    "correct_index": 0,
+    "explanation": "An Evil Twin mimics a known legitimate Wi-Fi access point name. Victims connect automatically, allowing the attacker to monitor network traffic or display deceptive credential-harvesting captive portals.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 24,
+    "category": "Wi-Fi",
+    "question": "Which of the following wireless encryption standards provides the most robust cryptographic defense for modern enterprise and home networks?",
+    "options": [
+      "WEP (Wired Equivalent Privacy)",
+      "WPA (TKIP)",
+      "WPA3-Enterprise or WPA3-Personal",
+      "Open (Unsecured)"
+    ],
+    "correct_index": 2,
+    "explanation": "WPA3 improves wireless security. WPA3-Personal uses SAE; WPA3-Enterprise can support a 192-bit security mode when configured. The strongest option depends on the network mode and device support.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 25,
+    "category": "Mobile Security",
+    "question": "You receive an SMS text saying: 'USPS: Your parcel is delayed due to an incomplete address. Update now at https://bit.ly/3xSample'. What type of threat is this?",
+    "options": [
+      "Smishing (SMS Phishing)",
+      "Zero-Day Buffer Overflow",
+      "SIM Swapping",
+      "SQL Injection"
+    ],
+    "correct_index": 0,
+    "explanation": "Smishing uses deceptive SMS messages and URL shorteners to lure victims into entering payment card details or credentials on spoofed courier tracking portals.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 26,
+    "category": "Mobile Security",
+    "question": "Why does 'rooting' or 'jailbreaking' a mobile device significantly elevate cybersecurity risk?",
+    "options": [
+      "It circumvents built-in operating system security sandboxes, leaving apps able to spy on each other's data and preventing security updates",
+      "It halves the storage capacity of the device battery",
+      "It prevents the device from connecting to cellular towers",
+      "It forces the device to only run open-source software"
+    ],
+    "correct_index": 0,
+    "explanation": "OS sandboxing ensures apps cannot access memory or files belonging to other apps. Jailbreaking disables these fundamental integrity boundaries, making devices vulnerable to banking trojans.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 27,
+    "category": "Mobile Security",
+    "question": "Why is it critical to configure a strong device passcode and enable remote-wipe capabilities on mobile devices carrying corporate data?",
+    "options": [
+      "If the device is lost or stolen, enterprise data remains encrypted and can be erased remotely before adversaries extract local storage",
+      "Remote wipe makes the device boot twice as fast",
+      "Passcodes are required to install updates from the Google Play Store",
+      "It prevents the mobile device screen from scratching"
+    ],
+    "correct_index": 0,
+    "explanation": "Physical loss is one of the most common causes of mobile breaches. Remote wipe via MDM prevents unauthorized access to sensitive company files, cached tokens, and emails.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 28,
+    "category": "Incident Reporting",
+    "question": "You realize you accidentally entered your corporate credentials into a suspicious web page 5 minutes ago. What should you do?",
+    "options": [
+      "Keep quiet and hope nothing bad happens so you don't get in trouble",
+      "Report promptly using the organization?s approved IT/security channel, change the affected password from a trusted device, and follow the response instructions.",
+      "Wait 72 hours to see if any strange emails arrive in your inbox first",
+      "Delete your web browser history and pretend it didn't occur"
+    ],
+    "correct_index": 1,
+    "explanation": "Prompt reporting allows the responsible team to assess the account, revoke sessions if needed and guide credential resets. Do not hide the incident or wait for signs of misuse.",
+    "question_type": "scenario",
+    "scenario_context": null
+  },
+  {
+    "id": 29,
+    "category": "Incident Reporting",
+    "question": "When reporting a suspicious email, which information is most useful to provide?",
+    "options": [
+      "Only a guess about who sent it",
+      "The message or its original report details, sender, time received, suspicious links/attachments, and what action you took",
+      "Your account password so IT can investigate",
+      "A reply to the sender asking whether it is genuine"
+    ],
+    "correct_index": 1,
+    "explanation": "Provide the suspicious message through the approved reporting channel and include relevant factual details. Never send your password or interact with the suspected sender.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 30,
+    "category": "Incident Reporting",
+    "question": "Why do progressive cybersecurity organizations adopt a 'Blameless Security Culture' regarding employee incident reporting?",
+    "options": [
+      "To encourage employees to report suspected mistakes quickly without fear of punishment, enabling faster threat containment",
+      "Because security incidents have no real impact on corporate operations",
+      "To eliminate the need for technical firewalls and antivirus software",
+      "To comply with gaming industry standards"
+    ],
+    "correct_index": 0,
+    "explanation": "If employees fear retaliation, they hide mistakes, increasing attacker dwell time. A supportive, blameless culture fosters rapid reporting and collective defense.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 31,
+    "category": "Ransomware",
+    "question": "Why do modern ransomware groups increasingly employ 'Double Extortion' tactics?",
+    "options": [
+      "They exfiltrate sensitive files before encrypting systems, threatening to publish confidential company data even if the victim has offline backups",
+      "They charge the victim twice in two different cryptocurrencies",
+      "They encrypt both the computer and the computer's keyboard firmware",
+      "They send two separate emails to the CEO"
+    ],
+    "correct_index": 0,
+    "explanation": "Double extortion neutralizes the defense provided by clean backups: even if a company can restore operations from backups, the threat of leaking trade secrets or customer data provides extortion leverage.",
+    "question_type": "mcq",
+    "scenario_context": null
+  },
+  {
+    "id": 32,
+    "category": "Phishing",
+    "question": "What does QR-code phishing (quishing) attempt to do?",
+    "options": [
+      "Use a deceptive QR code to direct someone to a fraudulent website or harmful content",
+      "A fast type of SQL injection query",
+      "A quantum computing encryption algorithm",
+      "A physical lock picking technique used by red teams"
+    ],
+    "correct_index": 0,
+    "explanation": "A QR code can conceal its destination. Preview and verify the destination before opening it, and do not enter credentials on an unexpected page.",
+    "question_type": "mcq",
+    "scenario_context": null
+  }
+]
