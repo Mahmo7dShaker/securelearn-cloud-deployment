@@ -118,6 +118,18 @@ class ApplicationIntegrityTests(unittest.TestCase):
             "_csrf_token": "csrf", "quiz_snapshot": "tampered"
         }).status_code, 400)
 
+    def test_health_reports_database_connected_only_after_query_succeeds(self):
+        with patch("app.routes.main.get_db_connection", return_value=FakeConnection(FakeCursor())):
+            response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"application": "ok", "database": "connected"})
+
+    def test_health_reports_database_unavailable_when_connection_fails(self):
+        with patch("app.routes.main.get_db_connection", side_effect=RuntimeError("database offline")):
+            response = self.client.get("/health")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.get_json(), {"application": "ok", "database": "unavailable"})
+
     def test_dashboard_legacy_url_redirects_to_saved_results(self):
         response = self.client.get("/dashboard")
         self.assertEqual(response.status_code, 302)
