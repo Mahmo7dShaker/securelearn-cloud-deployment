@@ -1,0 +1,23 @@
+2026-12-06T10:37:45+02:00
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/mahmoudshaker/securelearn-cloud-deployment-stage2-check/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/mahmoudshaker/securelearn-cloud-deployment-stage2-check
+collecting ... collected 14 items
+
+tests/test_application_integrity.py::ApplicationIntegrityTests::test_dashboard_legacy_url_redirects_to_saved_results PASSED [  7%]
+tests/test_application_integrity.py::ApplicationIntegrityTests::test_health_reports_database_connected_only_after_query_succeeds PASSED [ 14%]
+tests/test_application_integrity.py::ApplicationIntegrityTests::test_health_reports_database_unavailable_when_connection_fails PASSED [ 21%]
+tests/test_application_integrity.py::ApplicationIntegrityTests::test_snapshot_requires_all_typed_fields PASSED [ 28%]
+tests/test_application_integrity.py::ApplicationIntegrityTests::test_submission_grades_signed_snapshot_and_persists_anonymous_answer PASSED [ 35%]
+tests/test_application_integrity.py::ApplicationIntegrityTests::test_submission_rejects_duplicate_form_fields PASSED [ 42%]
+tests/test_application_integrity.py::ApplicationIntegrityTests::test_submission_rejects_extra_fields_and_invalid_answer PASSED [ 50%]
+tests/test_application_integrity.py::ApplicationIntegrityTests::test_submission_rejects_invalid_csrf_and_tampered_snapshot PASSED [ 57%]
+tests/test_scoring.py::ScoringTests::test_empty_quiz_is_rejected PASSED  [ 64%]
+tests/test_scoring.py::ScoringTests::test_full_score PASSED              [ 71%]
+tests/test_scoring.py::ScoringTests::test_impossible_correct_count_is_rejected PASSED [ 78%]
+tests/test_scoring.py::ScoringTests::test_partial_score_rounds_to_nearest_integer PASSED [ 85%]
+tests/test_scoring.py::ScoringTests::test_production_requires_secret_key PASSED [ 92%]
+tests/test_scoring.py::ScoringTests::test_zero_correct_answers PASSED    [100%]
+
+============================== 14 passed in 0.27s ==============================
