@@ -74,6 +74,7 @@ Evidence is in `evidence/stage-2-docker/`:
 - `27-unit-tests.txt` – 14/14 unit tests passed.
 - `28-smoke-test.txt` – smoke test passed.
 - `29-integration-test.txt` – integration test passed, including route, quiz submission, persistence and security validation.
+- 2026-12-06 revalidation confirmed Compose config, healthy services, HTTP health, PostgreSQL readiness, 14 unit tests, application smoke test and integration smoke test. The production image does not bundle pytest or the `tests/` directory; unit and smoke tests run from the repository environment.
 - Earlier numbered artifacts document network, named volume, restart persistence and database-container recreation persistence.
 
 ## 6. Receiver acceptance checklist

@@ -197,11 +197,11 @@ To load the locally built image into Minikube (run on the machine hosting the Mi
 minikube image load securelearn-web:stage2
 ```
 
-Set the Deployment image to `securelearn-web:stage2` and `imagePullPolicy: IfNotPresent` when using the locally loaded image. Supply secrets through a Kubernetes Secret, not committed YAML literals. The dedicated receiver package and exact runtime contract are documented in [handoff/kubernetes-engineer/README.md](handoff/kubernetes-engineer/README.md).
+Set the Deployment image to `securelearn-web:stage2` and `imagePullPolicy: IfNotPresent` when using the locally loaded image. Supply secrets through a Kubernetes Secret, not committed YAML literals. The dedicated receiver package and exact runtime contract are documented in [handoff/container-engineer/README.md](handoff/container-engineer/README.md).
 
 ## Current verification boundary
 
-The evidence in this branch confirms Stage 2 Docker build/runtime checks, the 14 selected unit tests, smoke and integration tests, health checks and recorded persistence checks. It does not assert completion of the VM, Kubernetes or Hybrid deployment stages. The seed-validation script has not been verified against a separate disposable database and is not claimed as passed.
+The recorded Stage 2 evidence includes the Docker build/runtime checks and persistence demonstrations captured in the evidence set. The 2026-12-06 Linux revalidation reran Compose configuration, service health, the HTTP health endpoint, PostgreSQL readiness, all 14 selected unit tests, the application smoke test, and the integration smoke test successfully. The seed-validation script has not been verified against a separate disposable database and is not claimed as passed. These results do not assert completion of the VM, Kubernetes or Hybrid deployment stages.
 
 ## Further documentation
 

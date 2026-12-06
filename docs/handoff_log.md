@@ -39,6 +39,22 @@ Record every formal transfer between team members. A sender's completion note is
 - **Date:** 2026-12-06.
 - **Next owner / action:** Amr – implement Stage 3 manifests using the supplied runtime contract, then record the actual image digest used, deployment test results and acceptance.
 
+## Stage 2 – final verification refresh (2026-12-06)
+
+- **Stage:** Stage 2 – Docker verification refresh on the Linux checkout.
+- **Sender / role:** Team Lead / verification.
+- **Receiver / role:** Container Engineer and Kubernetes Engineer (runtime contract reference).
+- **Deliverable and repository path:** Root `README.md`, `evidence/stage-2-docker/README.md`, and `handoff/container-engineer/README.md`; no deployment manifest or application runtime code changed.
+- **Commit / image tag:** Image tag `securelearn-web:stage2`; observed image ID remains `sha256:b16e5da660c2d39f7930c742a561073dcd1de979cf7a7be54addfc6f03e48598`. The Dockerfile content already matches the committed version on `stage2-docker`; no duplicate Dockerfile commit was necessary.
+- **Configuration and commands supplied:** Existing `.env` retained locally with mode 664; no secret values copied into evidence. Compose configuration validated with `docker compose config --quiet`.
+- **Tests run and result (2026-12-06):** Both Compose services healthy; `/health` returned HTTP 200 with application and database connected; PostgreSQL `pg_isready` passed; 14 unit tests passed in existing `.venv` (Python 3.14.4 / pytest 9.2.0); repository smoke test passed; integration smoke test passed including route checks, submission, persistence and security rejection checks.
+- **Environment caveats:** Windows checkout was online but its Docker Desktop Linux Engine was unavailable, and no Windows `.env` was present; no Compose run was attempted there. The production web image does not include pytest or the `tests/` directory, so unit/smoke tests were run from the repository environment. An initial attempt to invoke pytest inside the image and smoke script inside `/app` was not counted as a passing test.
+- **Evidence path:** Existing text evidence `evidence/stage-2-docker/23-final-compose-ps.txt`–`29-integration-test.txt`; the prior transcript files were not overwritten because this revalidation did not capture fresh output files. Existing screenshots under `سكرينات/` are dated 2026-12-05; no new screenshot was captured in this session.
+- **Open issues:** `tests/validate_seed.py` remains unverified against a disposable database. Kubernetes receiver acceptance remains pending. No registry push is claimed.
+- **Receiver decision:** Pending Kubernetes Engineer validation.
+- **Date:** 2026-12-06.
+- **Next owner / action:** Kubernetes Engineer to load/rebuild the image on the Minikube host, validate probes and DB Service DNS, and record acceptance.
+
 ## Entry template
 
 - **Stage:**

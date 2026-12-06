@@ -21,7 +21,7 @@
 | Restart persistence | Previously captured result remained available | `13-after-restart-ps.txt`, `14-after-restart-health.txt`, `15-after-restart-result.txt` |
 | Database-container recreation persistence | Previously captured result remained available with named volume retained | `16-db-container-id-before.txt`, `17-db-container-id-after.txt`, `19-after-recreate-ps.txt`, `20-volume-after-recreate.txt`, `21-result-after-recreate.txt`, `22-health-after-recreate.txt` |
 
-The selected unit tests were re-run on 2026-12-06 with Python 3.14.4 / pytest 9.2.0 and all 14 passed. The Smoke and Integration tests were also re-run in the same session and passed. Full command output is retained in files 27–29.
+The selected unit tests were re-run on 2026-12-06 in the existing Linux `.venv` with Python 3.14.4 / pytest 9.2.0 and all 14 passed. The smoke test was re-run from the repository virtual environment and passed. The integration smoke test was re-run inside the running web container and passed. Live Compose configuration, service health, HTTP health and PostgreSQL readiness were also rechecked. Note: the production image does not contain the `tests/` directory or pytest; the smoke test therefore runs from the repository environment, while the integration script was already available in the container from the prior setup. The test command outputs currently recorded in files 27–29 are from the earlier 2026-12-06 run; this refresh confirms the same outcomes but does not overwrite those files with a new captured transcript.
 
 ## 2. Runtime contract
 
@@ -118,7 +118,7 @@ Do not re-run the importer routinely during a demonstration; content was already
 ## 6. Evidence limitations and open items
 
 1. `12-result-before.txt` was captured after the restart test, so its contents match `15-after-restart-result.txt`. The first quiz result is also visible in the previously retained application screenshot.
-2. The screenshots under `سكرينات/` are existing screenshots from 2026-12-05, not screenshots taken during the 2026-12-06 test rerun. The 2026-12-06 refresh is represented by raw text outputs 23–29. No screenshot is misrepresented as newly captured.
+2. The screenshots under `سكرينات/` are existing screenshots from 2026-12-05, not screenshots taken during the 2026-12-06 test rerun. The 2026-12-06 refresh is represented by raw text outputs 23–29. No screenshot is misrepresented as newly captured. During this revalidation, no new screenshot utility or browser capture was available; the existing 2026-12-05 screenshots remain the only image evidence.
 3. The test `tests/validate_seed.py` has not been verified against a separate disposable database and is not claimed as passed.
 4. The image was validated locally. No Docker Hub or other registry push is claimed. The Minikube receiver must load or rebuild the image and record the digest on that host.
 5. Receiver acceptance from the Kubernetes Engineer is pending and must be recorded in `docs/handoff_log.md` after the receiving deployment is verified.
