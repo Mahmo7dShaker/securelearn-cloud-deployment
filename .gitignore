@@ -230,3 +230,4 @@ evidence/**/local-*
 
 
 .env
+/c.txt
