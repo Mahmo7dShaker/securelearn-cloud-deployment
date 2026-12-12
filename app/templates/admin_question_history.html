@@ -1,0 +1,32 @@
+{% extends "admin_base.html" %}
+{% block title %}History | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>History of question #{{ question.id }}</h1>
+  <p>{{ question.question_text[:160] }}</p>
+</header>
+<p><a class="button button-secondary" href="{{ url_for('admin.question_edit', question_id=question.id) }}">Back to the question</a></p>
+{% if entries %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col class="col-num"><col class="col-when"><col class="col-role"><col><col class="col-actions"></colgroup>
+  <thead><tr><th scope="col">Version</th><th scope="col">When</th><th scope="col">Who</th><th scope="col">Note</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for entry in entries %}
+  <tr>
+    <td>v{{ entry.version }}</td>
+    <td>{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ entry.username or 'system' }}</td>
+    <td>{{ entry.note }}</td>
+    <td class="admin-actions">
+      <form method="post" action="{{ url_for('admin.question_restore', question_id=question.id, version=entry.version) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">Restore this version</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="notice">No earlier version yet. The first edit will record one.</div>{% endif %}
+{% endblock %}

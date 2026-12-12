@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}SecureLearn | Cybersecurity Learning Platform{% endblock %}
+{% block content %}
+<section class="hero home-hero">
+  <div class="eyebrow">SECURELEARN · CYBERSECURITY AWARENESS</div>
+  <h1>Build safer digital habits.</h1>
+  <p>Develop practical cybersecurity awareness through structured courses, focused lessons, and knowledge checks. Learn at your pace and track what you complete.</p>
+  <div class="hero-actions">
+    {% if current_user %}
+      <a class="button" href="{{ url_for('main.my_learning') }}">Continue learning</a>
+      <a class="button button-secondary" href="{{ url_for('main.history') }}">View my results</a>
+    {% else %}
+      <a class="button" href="{{ url_for('auth.login', next=url_for('main.my_learning')) }}">Sign in to start learning</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="home-stats" aria-label="Learning platform overview">
+  <article class="home-stat"><strong>{{ course_count }}</strong><span>Available courses</span></article>
+  <article class="home-stat"><strong>{{ lesson_count }}</strong><span>Published lessons</span></article>
+  <article class="home-stat"><strong>{{ quiz_count }}</strong><span>Published quizzes</span></article>
+</section>
+
+<section class="home-intro">
+  <div class="eyebrow">HOW SECURELEARN WORKS</div>
+  <h2>Learn. Practice. Track your progress.</h2>
+  <p>Each course brings its lessons and assessments together in one learning path. Complete lessons manually, pass the required quizzes, and follow your progress from your learning page.</p>
+</section>
+
+<section class="home-steps">
+  <article class="home-step"><span>01</span><h3>Choose a course</h3><p>Access the courses available to your account and see what each one contains.</p></article>
+  <article class="home-step"><span>02</span><h3>Study the lessons</h3><p>Review practical topics, warning signs, and recommended security practices.</p></article>
+  <article class="home-step"><span>03</span><h3>Pass the quizzes</h3><p>Check your understanding. A quiz counts as complete only after you reach its passing score.</p></article>
+</section>
+
+<div class="notice home-notice">Course content is available to signed-in learners. Your lesson completions and passed assessments are saved to your account.</div>
+{% endblock %}

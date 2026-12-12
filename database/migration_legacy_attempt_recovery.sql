@@ -1,0 +1,3 @@
+ALTER TABLE quiz_results
+    ADD COLUMN IF NOT EXISTS legacy_quiz_title VARCHAR(200),
+    ADD COLUMN IF NOT EXISTS legacy_imported BOOLEAN NOT NULL DEFAULT FALSE;

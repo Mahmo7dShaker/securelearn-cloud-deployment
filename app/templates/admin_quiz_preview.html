@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% block title %}Preview {{ quiz.title }} | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<a class="text-link" href="{{ url_for('admin_quizzes.quiz_questions', quiz_id=quiz.id) }}">← Back to question builder</a>
+<header class="page-heading">
+  <div class="eyebrow">READ-ONLY PREVIEW · {{ quiz.status|upper }}</div>
+  <h1>{{ quiz.title }}</h1>
+  <p>{{ quiz.description }}</p>
+  <p class="muted">{{ quiz.difficulty|title }} · {{ quiz.mode|title }} · Pass mark {{ quiz.passing_score or 70 }}% · {{ questions|length }} active question(s)</p>
+</header>
+{% if questions %}
+{% for question in questions %}
+<section class="content-panel">
+  <div class="eyebrow">QUESTION {{ loop.index }} · {{ question.question_type|replace('_',' ')|title }}</div>
+  {% if question.scenario_context %}<p class="muted">{{ question.scenario_context }}</p>{% endif %}
+  <h2>{{ question.question_text }}</h2>
+  {% if question.options %}
+  <ol type="A">{% for option in question.options %}<li>{{ option }}</li>{% endfor %}</ol>
+  {% endif %}
+  <div class="notice">
+    <strong>Correct answer:</strong>
+    {% if question.question_type == 'multi_select' %}
+      {% for index in question.correct_options or [question.correct_option] %}{{ question.options[index] }}{% if not loop.last %}, {% endif %}{% endfor %}
+    {% elif question.question_type in ('fill_in','short_answer') %}
+      {{ (question.accepted_answers or [])|join(', ') }}
+    {% elif question.question_type == 'matching' %}
+      {% for pair in question.match_pairs %}{{ pair.left }} → {{ pair.right }}{% if not loop.last %}; {% endif %}{% endfor %}
+    {% elif question.question_type == 'ordering' %}
+      {% for index in question.correct_order %}{{ question.options[index] }}{% if not loop.last %} → {% endif %}{% endfor %}
+    {% else %}
+      {{ question.options[question.correct_option] if question.options else '—' }}
+    {% endif %}
+  </div>
+  <p><strong>Explanation:</strong> {{ question.explanation }}</p>
+</section>
+{% endfor %}
+{% else %}
+<div class="notice">This quiz has no active questions yet. Add questions before publishing it.</div>
+{% endif %}
+{% endblock %}

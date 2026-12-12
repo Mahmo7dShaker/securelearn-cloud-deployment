@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ course.name }} | SecureLearn{% endblock %}
+{% block content %}
+<a class="text-link" href="{{ url_for('main.my_learning') }}">← Back to My Learning</a>
+<header class="page-heading">
+  <div class="eyebrow">COURSE</div>
+  <h1>{{ course.name }}</h1>
+  <p>{{ course.description or 'Learn practical cybersecurity awareness and check your understanding.' }}</p>
+  <strong>{{ progress }}% complete · {{ completed }} of {{ total }} required items</strong>
+  <div class="progress-track" role="progressbar" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100">
+    <span style="width: {{ progress }}%"></span>
+  </div>
+</header>
+<section class="content-panel">
+  <h2>Lessons</h2>
+  {% if lessons %}
+  <div class="admin-list">
+  {% for lesson in lessons %}
+    <div class="admin-details">
+      <div class="admin-summary-name">{{ lesson.title }}</div>
+      <p>{{ lesson.summary }}</p>
+      <span class="muted">{{ 'Completed' if lesson.completed else 'Not completed' }}</span>
+      <a class="text-link" href="{{ url_for('main.module_detail', module_id=lesson.id) }}">{{ 'Review lesson' if lesson.completed else 'Start lesson' }} →</a>
+    </div>
+  {% endfor %}
+  </div>
+  {% else %}<p class="muted">No published lessons in this course.</p>{% endif %}
+</section>
+<section class="content-panel">
+  <h2>Quizzes</h2>
+  {% if quizzes %}
+  <div class="admin-list">
+  {% for quiz in quizzes %}
+    <div class="admin-details">
+      <div class="admin-summary-name">{{ quiz.title }}</div>
+      <p>{{ quiz.description }}</p>
+      <span class="muted">Pass mark: {{ quiz.passing_score }}% · {{ quiz.mode|title }}</span>
+      {% if quiz.passed %}<span class="badge">Passed</span>{% elif quiz.latest_score is not none %}<span class="muted">Latest: {{ quiz.latest_score }}% · Best: {{ quiz.best_score }}%</span>{% else %}<span class="muted">Not attempted</span>{% endif %}
+      <a class="text-link" href="{{ url_for('main.quiz', category=quiz.slug) }}">{{ 'Try again' if quiz.latest_score is not none else 'Start quiz' }} →</a>
+    </div>
+  {% endfor %}
+  </div>
+  {% else %}<p class="muted">No published quizzes in this course.</p>{% endif %}
+</section>
+{% endblock %}

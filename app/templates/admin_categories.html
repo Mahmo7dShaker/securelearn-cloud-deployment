@@ -1,0 +1,29 @@
+{% extends "admin_base.html" %}
+{% block title %}Courses | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading"><div class="eyebrow">LEARNING MANAGEMENT</div><h1>Courses</h1><p>Create a course, then manage its lessons and quizzes from one place. Existing categories remain available as courses.</p></header>
+{% if errors %}<div class="flash error" role="alert"><strong>Nothing was saved.</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+<section class="content-panel"><h2>Create a course</h2>
+<form method="post" action="{{ url_for('admin.category_create') }}" class="admin-form admin-form-compact">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label for="new_name">Course name</label><input id="new_name" name="name" type="text" maxlength="80" value="{{ draft.name if draft else '' }}" required></div>
+<div class="field"><label for="new_slug">Slug (optional)</label><input id="new_slug" name="slug" type="text" maxlength="80" value="{{ draft.slug if draft else '' }}" placeholder="generated from the name"></div>
+<div class="field"><label for="new_description">Short description</label><input id="new_description" name="description" type="text" maxlength="500" value="{{ draft.description if draft else '' }}"></div>
+<input type="hidden" name="is_active" value="1"><button class="button" type="submit">Create course</button>
+</form></section>
+<h2>All courses ({{ categories|length }})</h2><div class="admin-list">
+{% for course in categories %}
+<article class="admin-details"><div class="admin-summary-name">{{ course.name }}</div>
+<p class="muted">{{ course.description or 'No description yet.' }}</p>
+<p class="muted">{{ course.lesson_count }} lesson(s) · {{ course.quiz_count }} quiz(zes) · {{ course.active_question_count }} active of {{ course.question_count }} question(s) · {{ 'Published' if course.is_active else 'Hidden' }}</p>
+<div class="admin-form-actions"><a class="button" href="{{ url_for('admin.course_detail', course_id=course.id) }}">Manage course</a>
+<details><summary>Edit course details</summary><form method="post" action="{{ url_for('admin.category_update', category_id=course.id) }}" class="admin-form admin-form-compact">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label for="name_{{ course.id }}">Name</label><input id="name_{{ course.id }}" name="name" type="text" maxlength="80" value="{{ course.name }}" required></div>
+<div class="field"><label for="slug_{{ course.id }}">Slug</label><input id="slug_{{ course.id }}" name="slug" type="text" maxlength="80" value="{{ course.slug }}" required></div>
+<div class="field"><label for="description_{{ course.id }}">Description</label><input id="description_{{ course.id }}" name="description" type="text" maxlength="500" value="{{ course.description }}"></div>
+<input type="hidden" name="is_active" value="0"><label class="option"><input type="checkbox" name="is_active" value="1"{% if course.is_active %} checked{% endif %}> <span>Visible to students</span></label>
+<button class="button" type="submit">Save course</button></form></details></div></article>
+{% else %}<div class="notice">No courses yet.</div>{% endfor %}
+</div>
+{% endblock %}

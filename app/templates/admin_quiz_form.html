@@ -1,0 +1,29 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ 'Edit quiz' if quiz_id else 'New quiz' }} | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading"><div class="eyebrow">COURSE ASSESSMENT</div><h1>{{ 'Edit quiz #' ~ quiz_id if quiz_id else 'New quiz' }}</h1><p>Create the assessment, add questions from the Question Bank, preview it, then publish it.</p></header>
+{% if errors %}<div class="flash error" role="alert"><strong>Nothing was saved.</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="admin-form" action="{{ url_for('admin_quizzes.quiz_edit', quiz_id=quiz_id) if quiz_id else url_for('admin_quizzes.quiz_new') }}">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label for="title">Quiz title</label><input id="title" name="title" type="text" maxlength="160" value="{{ values.title }}" required></div>
+<div class="field"><label for="slug">Slug</label><input id="slug" name="slug" type="text" maxlength="80" value="{{ values.slug }}" placeholder="generated from the title"></div>
+<div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="2" maxlength="1000">{{ values.description }}</textarea></div>
+<div class="field"><label for="category_id">Course</label><select id="category_id" name="category_id" required><option value="">Choose a course</option>{% for category in categories %}<option value="{{ category.id }}"{% if values.category_id|string == category.id|string %} selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+<div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty"><option value="beginner"{% if values.difficulty == 'beginner' %} selected{% endif %}>Beginner</option><option value="intermediate"{% if values.difficulty == 'intermediate' %} selected{% endif %}>Intermediate</option><option value="advanced"{% if values.difficulty == 'advanced' %} selected{% endif %}>Advanced</option></select></div>
+<div class="field"><label for="status">Status</label><select id="status" name="status"><option value="draft"{% if values.status == 'draft' %} selected{% endif %}>Draft</option><option value="published"{% if values.status == 'published' %} selected{% endif %}>Published</option><option value="archived"{% if values.status == 'archived' %} selected{% endif %}>Archived</option></select></div>
+<div class="field"><label for="mode">Mode</label><select id="mode" name="mode"><option value="practice"{% if values.mode != 'exam' %} selected{% endif %}>Practice</option><option value="exam"{% if values.mode == 'exam' %} selected{% endif %}>Exam</option></select></div>
+<div class="field"><label for="passing_score">Pass mark (%)</label><input id="passing_score" name="passing_score" type="number" min="0" max="100" value="{{ values.passing_score or 70 }}" required></div>
+<details class="admin-fieldset"><summary>Advanced settings</summary>
+<div class="field"><label for="time_limit_minutes">Time limit in minutes</label><input id="time_limit_minutes" name="time_limit_minutes" type="number" min="1" max="600" value="{{ values.time_limit_minutes }}"></div>
+<div class="field"><label for="max_attempts">Maximum attempts per student</label><input id="max_attempts" name="max_attempts" type="number" min="1" max="100" value="{{ values.max_attempts }}"></div>
+<div class="field"><label for="available_from">Opens at (YYYY-MM-DD HH:MM)</label><input id="available_from" name="available_from" type="text" value="{{ values.available_from }}"></div>
+<div class="field"><label for="available_until">Closes at (YYYY-MM-DD HH:MM)</label><input id="available_until" name="available_until" type="text" value="{{ values.available_until }}"></div>
+<div class="field"><label for="sort_order">Display order in course</label><input id="sort_order" name="sort_order" type="number" min="0" max="10000" value="{{ values.sort_order }}"></div>
+<div class="field"><label for="questions_per_quiz">Questions per attempt</label><input id="questions_per_quiz" name="questions_per_quiz" type="number" min="{{ minimum }}" max="{{ maximum }}" value="{{ values.questions_per_quiz }}" required></div>
+{% for key,label in [('allow_retakes','Allow retakes'),('show_correct_answers','Show correct answers'),('show_explanations','Show explanations'),('enable_review','Allow answer review'),('random_selection','Select questions randomly'),('shuffle_questions','Shuffle questions'),('shuffle_answers','Shuffle answers')] %}
+<div class="field field-inline"><input type="hidden" name="{{ key }}" value="0"><label class="option"><input type="checkbox" name="{{ key }}" value="1"{% if values[key] %} checked{% endif %}> <span>{{ label }}</span></label></div>
+{% endfor %}</details>
+<div class="admin-form-actions"><button class="button" type="submit">{{ 'Save changes' if quiz_id else 'Create quiz' }}</button><a class="button button-secondary" href="{{ url_for('admin.categories') }}">Cancel</a></div>
+</form>
+{% if quiz_id %}<p><a class="button" href="{{ url_for('admin_quizzes.quiz_questions', quiz_id=quiz_id) }}">Manage questions</a> <a class="button button-secondary" href="{{ url_for('admin_quizzes.quiz_preview', quiz_id=quiz_id) }}">Preview quiz</a></p>{% endif %}
+{% endblock %}

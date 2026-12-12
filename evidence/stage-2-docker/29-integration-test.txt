@@ -1,0 +1,11 @@
+2026-12-06T10:37:46+02:00
+GET /health: 200
+GET /: 200
+GET /academy: 200
+GET /academy/1: 200
+GET /history: 200
+GET category quizzes: short category-specific questions with accurate type labels
+POST /submit and result: score, counts and saved answer review
+PERSISTENCE: anonymous attempt and 4 immutable answer snapshots saved
+SECURITY: invalid CSRF, tampered snapshots and unexpected fields rejected
+INTEGRATION_TESTS_PASSED

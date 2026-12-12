@@ -1,0 +1,55 @@
+{% extends "admin_base.html" %}
+{% block title %}Analytics | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Analytics</h1>
+  <p>Attempts, scores and the leaderboard. Only signed-in accounts are ranked.</p>
+</header>
+<section class="category-grid">
+  <article class="card"><h3>{{ totals.attempts }}</h3><p>Attempts</p></article>
+  <article class="card"><h3>{{ totals.signed_in }}</h3><p>From signed-in accounts</p></article>
+  <article class="card"><h3>{{ totals.average }}%</h3><p>Average score</p></article>
+  <article class="card"><h3>{{ totals.passed }} / {{ totals.graded }}</h3><p>Passed (graded attempts)</p></article>
+</section>
+
+<section class="section-heading"><h2>Leaderboard</h2><p>Real accounts only, best score first.</p></section>
+{% if leaders %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col class="col-num"><col><col class="col-num"><col class="col-num"><col class="col-num"></colgroup>
+  <thead><tr><th scope="col">#</th><th scope="col">Student</th><th scope="col">Attempts</th><th scope="col">Best</th><th scope="col">Average</th></tr></thead>
+  <tbody>
+  {% for row in leaders %}
+  <tr><td>{{ loop.index }}</td><td>{{ row.display_name or row.username }}<br><span class="muted">{{ row.username }}</span></td>
+      <td>{{ row.attempts }}</td><td>{{ row.best }}%</td><td>{{ row.average }}%</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="notice">No signed-in attempts yet.</div>{% endif %}
+
+<section class="section-heading"><h2>Per quiz</h2></section>
+{% if per_quiz %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col><col class="col-num"><col class="col-num"><col class="col-num"></colgroup>
+  <thead><tr><th scope="col">Quiz</th><th scope="col">Attempts</th><th scope="col">Average</th><th scope="col">Passed</th></tr></thead>
+  <tbody>
+  {% for row in per_quiz %}
+  <tr><td>{{ row.title }}</td><td>{{ row.attempts }}</td><td>{{ row.average }}%</td><td>{{ row.passed }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="notice">No attempts yet.</div>{% endif %}
+
+<section class="section-heading"><h2>Last 14 days</h2></section>
+{% if per_day %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col class="col-when"><col class="col-num"><col class="col-num"></colgroup>
+  <thead><tr><th scope="col">Day</th><th scope="col">Attempts</th><th scope="col">Average</th></tr></thead>
+  <tbody>
+  {% for row in per_day %}
+  <tr><td>{{ row.day }}</td><td>{{ row.attempts }}</td><td>{{ row.average }}%</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="notice">No attempts in the last 14 days.</div>{% endif %}
+{% endblock %}

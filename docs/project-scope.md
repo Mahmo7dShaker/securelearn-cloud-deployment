@@ -1,20 +1,35 @@
 # SecureLearn Project Scope
 
 ## Purpose
-SecureLearn is a cybersecurity-awareness quiz platform used to demonstrate four cloud deployment models for CET 322.
 
-## In-scope functionality
-- Awareness categories: Phishing, Password Security, MFA, Social Engineering, Safe Browsing, Malware/Ransomware Awareness, Data Privacy and AI-related Scams.
-- Multiple-choice and short scenario-based questions.
-- Automatic score out of 100.
-- Correct/incorrect feedback with the correct answer and a concise educational explanation.
-- Simple results summary: score, correct count and incorrect count.
-- Persist quiz attempts/results and retrieve them through a basic results view.
+SecureLearn is a learning management system for cybersecurity awareness. It organizes learning material into courses, lessons, and quizzes, and provides student progress tracking and administrative content management.
 
-## Deployment scope
-The same two-component service (Flask application and PostgreSQL datastore) is deployed as a VM, two Docker containers, Kubernetes workload, and hybrid architecture.
+## Student capabilities
 
-## Explicit exclusions
-No threat-intelligence feeds, IOC lookup, threat-actor tracking, SIEM/SOC monitoring, alert correlation, vulnerability prioritization, MITRE ATT&CK workflows, external scanning, penetration testing, advanced analytics, recommendation engine, authentication or personal profiles.
+- Sign in to access the learning catalogue and course content.
+- Browse active courses and view their published lessons and quizzes.
+- Read lessons and mark them as complete.
+- Take published quizzes and receive a score and feedback.
+- Review saved quiz attempts and results.
+- Track course completion based on required published lessons and quizzes.
 
-Use synthetic quiz content and test records only.
+A lesson is complete when the learner marks it complete. A quiz is complete only when the learner reaches its configured passing score. Failed attempts remain in history but do not count toward course progress.
+
+## Administrative capabilities
+
+- Manage courses and lessons.
+- Manage quizzes and their settings.
+- Maintain a centralized question bank.
+- Manage learner accounts and access.
+- Review activity, feedback, notifications, and saved results.
+- Create and restore content backups.
+
+## Technology and deployment scope
+
+The application uses Flask, Jinja templates, vanilla JavaScript, PostgreSQL, and Gunicorn. Deployment assets are maintained for Docker, virtual machines, Kubernetes, and hybrid environments.
+
+A deployment configuration or plan is not proof of a completed deployment. Acceptance must be supported by current runtime checks and retained evidence.
+
+## Exclusions
+
+The current application does not include payments, certificates, live chat, assignments, file submissions, badges, leaderboards, or learning groups. It is not a SOC/SIEM platform, threat-intelligence service, vulnerability scanner, or penetration-testing tool.

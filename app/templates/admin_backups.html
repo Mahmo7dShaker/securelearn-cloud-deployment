@@ -1,0 +1,80 @@
+{% extends "admin_base.html" %}
+{% block title %}Backups | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Backups</h1>
+  <p>A backup holds every category, question, academy module, quiz and setting. The newest {{ retention }} are kept; older ones are pruned.</p>
+</header>
+{% if errors %}
+<div class="flash error" role="alert"><strong>The backup was not applied.</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% endif %}
+<section class="content-panel">
+  <h2>Create a backup</h2>
+  <form method="post" action="{{ url_for('admin_backups.backup_new') }}" class="admin-form admin-form-compact">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="label">Label (optional)</label><input id="label" name="label" type="text" maxlength="120" placeholder="Before the December content update"></div>
+    <button class="button" type="submit">Create backup now</button>
+  </form>
+  <p class="muted">A backup is also taken automatically before a restore and before applying an import.</p>
+</section>
+{% if restore_target %}
+<section class="content-panel">
+  <h2>Restore backup #{{ restore_target.id }}</h2>
+  <p class="muted">{{ restore_target.label or 'Untitled backup' }} · {{ restore_target.created_at }}</p>
+  <p>Applying it would add <strong>{{ restore_diff.categories_new }}</strong> and update
+     <strong>{{ restore_diff.categories_updated }}</strong> categories,
+     add <strong>{{ restore_diff.questions_new }}</strong> and update
+     <strong>{{ restore_diff.questions_updated }}</strong> questions,
+     add <strong>{{ restore_diff.modules_new }}</strong> and update
+     <strong>{{ restore_diff.modules_updated }}</strong> modules,
+     add <strong>{{ restore_diff.quizzes_new }}</strong> and update
+     <strong>{{ restore_diff.quizzes_updated }}</strong> quizzes.</p>
+  <div class="notice">Nothing is deleted. A backup of the current content is taken first, so this can be undone.</div>
+  <form method="post" action="{{ url_for('admin_backups.backup_restore', backup_id=restore_target.id) }}" class="admin-form admin-form-compact">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="field field-inline">
+      <label class="option"><input type="checkbox" name="confirm" value="restore" required> <span>I want to apply this backup</span></label>
+    </div>
+    <div class="admin-form-actions">
+      <button class="button" type="submit">Apply this backup</button>
+      <a class="button button-secondary" href="{{ url_for('admin_backups.backup_list') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endif %}
+<h2>Stored backups</h2>
+{% if backups %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup>
+    <col class="col-id"><col><col class="col-cat"><col class="col-num"><col class="col-status"><col class="col-actions">
+  </colgroup>
+  <thead><tr><th scope="col">ID</th><th scope="col">Label</th><th scope="col">Reason</th><th scope="col">Size</th><th scope="col">Created</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for backup in backups %}
+  <tr>
+    <td>#{{ backup.id }}</td>
+    <td>{{ backup.label or 'Untitled backup' }}<br><span class="muted">{{ backup.question_count }} questions · {{ backup.quiz_count }} quizzes · {{ backup.module_count }} modules</span></td>
+    <td>{{ backup.reason }}</td>
+    <td>{{ (backup.size_bytes / 1024)|round|int }} KB</td>
+    <td>{{ backup.created_at }}</td>
+    <td class="admin-actions">
+      <a href="{{ url_for('admin_backups.backup_download', backup_id=backup.id) }}">Download</a>
+      <form method="post" action="{{ url_for('admin_backups.backup_restore', backup_id=backup.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">Restore</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_backups.backup_delete', backup_id=backup.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="confirm" value="delete">
+        <button class="link-button danger" type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="notice">No backups yet. Create one before any large content change.</div>
+{% endif %}
+{% endblock %}

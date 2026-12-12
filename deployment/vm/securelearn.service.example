@@ -1,0 +1,20 @@
+[Unit]
+Description=SecureLearn Flask application
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=securelearn
+Group=www-data
+WorkingDirectory=/opt/securelearn/repo
+Environment=APP_ENV=production
+EnvironmentFile=/etc/securelearn/securelearn.env
+ExecStart=/opt/securelearn/repo/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:5000 --access-logfile - --error-logfile - 'app:create_app()'
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

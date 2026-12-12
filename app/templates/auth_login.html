@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Sign in | SecureLearn{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div class="eyebrow">ACCOUNT</div>
+  <h1>Sign in</h1>
+  <p>Students sign in to save quiz attempts. Administrators sign in to manage the question bank and quizzes.</p>
+</section>
+{% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('auth.login') }}" class="admin-form">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ next_url }}">
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" autocomplete="username" required maxlength="40">
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button class="button" type="submit">Sign in</button>
+</form>
+<p class="muted">Ask the administrator for an account. A public quiz can still be taken without signing in.</p>
+{% endblock %}

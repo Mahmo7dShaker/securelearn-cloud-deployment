@@ -1,10 +1,11 @@
 # CET 322 – SecureLearn
 ## Stage 1 Execution Plan: Virtual Machine
-**Course:** CET 322 – Introduction to Cloud Computing  
-**Project:** One Service, Four Ways  
-**Track:** D – Cybersecurity  
-**Stage:** 1 – Virtual Machine (Week 10)  
-**Team structure:** Six specialities; no individual names assigned in this plan  
+- **Course:** CET 322 – Introduction to Cloud Computing
+- **Project:** One Service, Four Ways
+- **Track:** D – Cybersecurity
+- **Stage:** 1 – Virtual Machine (Week 10)
+- **Team structure:** Six specialities; no individual names assigned in this plan
+
 **Application stack:** Python Flask + PostgreSQL + Ubuntu Server + VirtualBox + Nginx
 **Application direction:** Cybersecurity awareness quiz and lightweight results dashboard, adopting selected educational and assessment elements from the reference concept “Cybersecurity Awareness & Threat Intelligence Dashboard”
 

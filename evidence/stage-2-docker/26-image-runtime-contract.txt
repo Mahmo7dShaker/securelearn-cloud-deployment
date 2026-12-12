@@ -1,0 +1,6 @@
+2026-12-06T10:37:45+02:00
+Tag: securelearn-web:stage2
+Image ID: sha256:b16e5da660c2d39f7930c742a561073dcd1de979cf7a7be54addfc6f03e48598
+User: appuser
+ExposedPorts: {"5000/tcp":{}}
+Healthcheck: {"Test":["CMD-SHELL","python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')\""],"Interval":15000000000,"Timeout":5000000000,"Retries":5}

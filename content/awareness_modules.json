@@ -1,0 +1,312 @@
+[
+  {
+    "id": 1,
+    "title": "Phishing Awareness",
+    "category": "Phishing",
+    "summary": "Recognizing deceitful emails, deceptive links, and spoofed communications intended to steal credentials.",
+    "what_is_it": "Phishing is a social engineering technique where cyber adversaries impersonate trusted entities (banks, HR, cloud providers, executives) via email, messaging apps, or websites to trick individuals into disclosing sensitive information, clicking malicious links, or downloading infected attachments.",
+    "why_it_matters": "Over 80% of security incidents begin with a phishing attack. A single compromised credential can grant an attacker a foothold inside an enterprise network, bypassing perimeter defenses and leading to ransomware deployment or corporate data theft.",
+    "warning_signs": [
+      "Artificial urgency (e.g., 'Account suspended within 24 hours unless you act now!')",
+      "Mismatched sender display names and actual email addresses (e.g., 'IT Support <support@mail-xyz.invalid>')",
+      "Generic greetings (e.g., 'Dear Customer' or 'Dear Employee') when personalized correspondence is expected",
+      "Unexpected password reset requests or unrequested one-time passwords (OTPs)",
+      "Misspelled domain names (typosquatting) like 'examp1e.com' or 'paypa1.org'"
+    ],
+    "safe_practices": [
+      "Hover over links to inspect the actual destination URL before clicking",
+      "Navigate directly to websites via saved bookmarks rather than clicking links in emails",
+      "Verify unexpected urgent requests through an alternative, out-of-band communication channel (e.g., direct phone call)",
+      "Always report suspicious emails using the enterprise 'Report Phish' button"
+    ],
+    "what_to_do": "If you accidentally clicked a link or entered credentials: Immediately disconnect your computer from the network if requested by IT, notify your SOC / Helpdesk without delay, change your account password from another trusted device, and monitor for unauthorized MFA prompts."
+  },
+  {
+    "id": 2,
+    "title": "Password Security & Passphrase Hygiene",
+    "category": "Passwords",
+    "summary": "Building resilient passphrases, leveraging password managers, and eliminating password reuse vulnerabilities.",
+    "what_is_it": "Password security involves using complex, high-entropy secrets to authenticate identity. Modern best practice emphasizes long passphrases (16+ characters comprising multiple random words) over short, artificially complex passwords.",
+    "why_it_matters": "Weak or reused passwords make organizations susceptible to credential stuffing and brute-force attacks. When a consumer site is breached, adversaries immediately test those leaked email/password combinations against enterprise portals, VPNs, and email gateways.",
+    "warning_signs": [
+      "Reusing the same password across personal and corporate accounts",
+      "Using predictable patterns like seasons or years (e.g., 'Summer2026!')",
+      "Receiving repeated account lockout alerts or notifications of login attempts from unfamiliar cities/devices",
+      "Storing passwords in unencrypted plain text files, sticky notes, or spreadsheets"
+    ],
+    "safe_practices": [
+      "Use an enterprise-approved password manager to generate and store unique, high-strength passwords",
+      "Form passphrases by chaining 4 to 5 random words (e.g., 'battery-horse-staple-galaxy')",
+      "Never share passwords over email, Slack, Teams, or messaging channels",
+      "Change passwords immediately if notified of a legitimate breach involving your credentials"
+    ],
+    "what_to_do": "If you suspect a password has been compromised: Change it immediately across all services where it was reused, check HaveIBeenPwned or enterprise breach monitoring tools, and alert the SOC if it involves enterprise access."
+  },
+  {
+    "id": 3,
+    "title": "Multi-Factor Authentication (MFA) & Phishing Resistance",
+    "category": "MFA",
+    "summary": "Understanding multi-factor protection, MFA fatigue tactics, and modern FIDO2/WebAuthn phishing-resistant tokens.",
+    "what_is_it": "MFA requires users to present two or more independent factors: something you know (password), something you have (authenticator app, hardware security key), or something you are (biometrics).",
+    "why_it_matters": "Enabling MFA blocks up to 99% of automated credential stuffing attacks. However, attackers increasingly deploy 'MFA Fatigue' (bombarding users with push notifications until they approve) or adversary-in-the-middle (AiTM) reverse proxies that intercept temporary session cookies.",
+    "warning_signs": [
+      "Receiving unexpected push notifications to your phone when you are not actively logging in",
+      "Callers claiming to be IT support asking you to read back an SMS verification code",
+      "Repeated login prompts popping up in rapid succession at odd hours"
+    ],
+    "safe_practices": [
+      "Never click 'Approve' on an authentication prompt you did not directly initiate",
+      "Prefer number-matching authenticator apps or hardware security keys (FIDO2/WebAuthn) over legacy SMS OTPs",
+      "Treat one-time passcodes with the same confidentiality as your primary password"
+    ],
+    "what_to_do": "If you receive an unexpected MFA push prompt: Deny the request immediately, choose the 'Report Fraud / Not Me' option in the authenticator app, and notify the security team so they can reset your underlying compromised password."
+  },
+  {
+    "id": 4,
+    "title": "Social Engineering & Pretexting",
+    "category": "Social Engineering",
+    "summary": "Identifying psychological manipulation, pretexting, executive impersonation, and urgency-driven deception.",
+    "what_is_it": "Social engineering is the psychological manipulation of human cognitive biases to trick people into divulging confidential information, bypassing security procedures, or transferring company funds.",
+    "why_it_matters": "Humans are targeted because technical perimeters (firewalls, EDR) are often hardened. Adversaries exploit helpfulness, fear of authority, greed, or curiosity to compromise organizations without writing a single line of malicious code.",
+    "warning_signs": [
+      "Urgent requests from 'executives' demanding gift cards, immediate wire transfers, or payroll changes",
+      "Unfamiliar vendors demanding sudden changes to bank wire routing details via email",
+      "Callers claiming to be IT administrators demanding remote desktop access to 'fix a critical virus'",
+      "Pressure to bypass standard dual-control or verification workflows"
+    ],
+    "safe_practices": [
+      "Always perform out-of-band verification using a pre-established internal directory phone number before transferring funds",
+      "Do not grant remote access to your workstation unless an official IT support ticket exists",
+      "Be skeptical of unsolicited offers or requests for non-public company information"
+    ],
+    "what_to_do": "If you feel coerced or realize you shared sensitive data: Pause communications, preserve communication records (emails, call logs), and escalate directly to your supervisor and incident response team."
+  },
+  {
+    "id": 5,
+    "title": "Safe Web Browsing & Drive-By Download Defense",
+    "category": "Safe Browsing",
+    "summary": "Avoiding malicious redirects, drive-by downloads, rogue browser extensions, and deceptive advertisements.",
+    "what_is_it": "Safe browsing involves applying defensive habits and browser hygiene to mitigate risks from infected websites, malicious advertising (malvertising), malicious browser plugins, and credential-harvesting clones.",
+    "why_it_matters": "Visiting an unvetted site or installing a malicious browser extension can result in keylogging, session hijacking, or silent malware installation via browser zero-day vulnerabilities.",
+    "warning_signs": [
+      "Browser warning screens ('Deceptive site ahead' or 'Your connection is not private')",
+      "Intrusive pop-ups claiming your system has 10 viruses and instructing you to call a toll-free number",
+      "Unexpected file downloads initiating automatically without your confirmation",
+      "Rogue browser toolbars or search engines overriding your default search configuration"
+    ],
+    "safe_practices": [
+      "Keep web browsers and operating systems updated with the latest security patches",
+      "Install browser extensions only from verified enterprise repositories and minimize unnecessary plugins",
+      "Look for valid TLS/HTTPS encryption badges and verify domain spelling before submitting data",
+      "Never execute downloaded files that masquerade as media players, flash updates, or system codecs"
+    ],
+    "what_to_do": "If you encounter a browser lockup or fake support pop-up: Close the browser using Task Manager (do not call the number or click 'OK'), clear browser cache, and run an endpoint anti-malware scan."
+  },
+  {
+    "id": 6,
+    "title": "Secure Wi-Fi & Public Network Defense",
+    "category": "Wi-Fi",
+    "summary": "Protecting network traffic from eavesdropping, rogue access points (Evil Twins), and unsecured public hotspots.",
+    "what_is_it": "Wireless security involves encrypting data transmitted over radio waves (WPA2/WPA3-Enterprise) and protecting network communications when traveling or working remotely in coffee shops, airports, and hotels.",
+    "why_it_matters": "Open or unencrypted public Wi-Fi networks allow nearby adversaries to intercept unencrypted traffic, inject malicious redirection scripts, or deploy 'Evil Twin' access points that mimic legitimate venue SSIDs.",
+    "warning_signs": [
+      "Connecting to a public Wi-Fi network that requires no password or terms confirmation",
+      "Multiple networks appearing with almost identical names (e.g., 'Airport_Free_WiFi' vs 'Airport_Free_WiFi_Fast')",
+      "Certificate error warnings popping up when browsing well-known sites while connected to hotel Wi-Fi",
+      "Device automatically connecting to open Wi-Fi networks without prompting"
+    ],
+    "safe_practices": [
+      "Always connect to an enterprise VPN whenever using public or untrusted Wi-Fi networks",
+      "Disable 'Auto-Connect to Open Wi-Fi Networks' on mobile devices and laptops",
+      "Use cellular data tethering (personal hotspot) for sensitive tasks when Wi-Fi security is questionable",
+      "Verify home routers use WPA3 or WPA2-AES encryption with strong non-default administration passwords"
+    ],
+    "what_to_do": "If you notice persistent SSL warnings or suspect network interception: Disconnect from Wi-Fi immediately, switch to cellular data, activate your VPN, and report the anomaly to the SOC."
+  },
+  {
+    "id": 7,
+    "title": "Software Updates & Patch Management Awareness",
+    "category": "Software Updates",
+    "summary": "Understanding the criticality of rapid security patching, zero-day windows, and firmware maintenance.",
+    "what_is_it": "Software patching is the process of applying vendor-supplied updates that rectify discovered security flaws (CVEs), programming bugs, and operational weaknesses in operating systems, applications, and firmware.",
+    "why_it_matters": "Over 60% of enterprise breaches involve an unpatched vulnerability for which a vendor fix was already available. Adversaries reverse-engineer security patches within hours to develop exploits targeting unpatched systems.",
+    "warning_signs": [
+      "Postponing OS and software update restart prompts for weeks",
+      "Running legacy applications that have reached End-of-Life (EOL) with no security updates",
+      "Third-party software (browsers, document readers, video players) prompting for updates outside their official client"
+    ],
+    "safe_practices": [
+      "Enable automatic updates for operating systems, browsers, and endpoint security software",
+      "Reboot workstations regularly to allow pending security patches to finalize installation",
+      "Download software updates exclusively from official vendor repositories or internal company software portals",
+      "Report outdated legacy software running in production environments to IT management"
+    ],
+    "what_to_do": "If an urgent vulnerability alert (such as a CISA Known Exploited Vulnerability) is issued: Prioritize updating the affected application immediately and notify your systems administrator if automatic deployment fails."
+  },
+  {
+    "id": 8,
+    "title": "Ransomware Defense & Extortion Awareness",
+    "category": "Ransomware",
+    "summary": "Understanding ransomware anatomy, double extortion, immutable backups, and defensive interruption strategies.",
+    "what_is_it": "Ransomware is malicious software designed to deny access to files or systems by encrypting data and demanding payment for decryption keys, often accompanied by threats to publicly release stolen data (double extortion).",
+    "why_it_matters": "Ransomware attacks inflict catastrophic operational disruption, financial loss, legal penalties, and reputational damage. They frequently exploit phishing, exposed Remote Desktop Protocol (RDP), or unpatched perimeter VPN devices.",
+    "warning_signs": [
+      "Sudden inability to open familiar files or desktop icons changing to generic white sheets",
+      "Files suddenly showing unusual extensions (e.g., '.locked', '.enc', '.crypto')",
+      "Ransom demand text or HTML files appearing in multiple folders or displayed on the desktop wallpaper",
+      "Fans spinning at maximum capacity due to heavy CPU/disk encryption activity"
+    ],
+    "safe_practices": [
+      "Maintain offline, immutable (write-once, read-many) backups following the 3-2-1 backup rule",
+      "Enforce least-privilege access control so users only have permissions necessary for their duties",
+      "Segment network zones to prevent malware from freely moving laterally across endpoints",
+      "Never pay a ransom: payment does not guarantee data recovery and directly funds criminal syndicates"
+    ],
+    "what_to_do": "If you observe active file encryption: Immediately disconnect network cables and turn off Wi-Fi (do NOT turn off power if memory triage is required by IR), isolate the system, and notify Incident Response immediately."
+  },
+  {
+    "id": 9,
+    "title": "Removable Media & USB Device Safety",
+    "category": "Removable Media",
+    "summary": "Mitigating BadUSB attacks, dropped drive lures, auto-run payloads, and unauthorized hardware peripherals.",
+    "what_is_it": "Removable media security governs the handling of USB flash drives, external hard drives, smartphones, and memory cards to prevent malware introduction and unauthorized data exfiltration.",
+    "why_it_matters": "Adversaries conduct 'USB drop attacks' by leaving infected drives in parking lots or lobbies labeled 'Payroll Q4' or 'Confidential Salaries'. Furthermore, rogue microcontrollers (BadUSB) can emulate keyboards to type terminal commands at lightning speed.",
+    "warning_signs": [
+      "Unattended or unmarked USB flash drives found in hallways, cafeterias, or outdoor grounds",
+      "A newly inserted USB device immediately opening command prompt windows or typing automated keystrokes",
+      "Vendors or visitors asking to plug unknown flash drives into enterprise reception or kiosk workstations"
+    ],
+    "safe_practices": [
+      "Never plug an unknown or untrusted USB drive into any enterprise computer",
+      "Turn in found USB devices to Corporate Security or the IT Helpdesk for safe destruction or sandboxed analysis",
+      "Enforce endpoint device control policies (USB blocking / read-only restrictions) on managed systems",
+      "Always encrypt authorized removable media holding business data using BitLocker or enterprise encryption tools"
+    ],
+    "what_to_do": "If you accidentally plugged in an unknown USB device: Disconnect the drive immediately, alert the SOC with the machine hostname and time of connection, and await IT inspection."
+  },
+  {
+    "id": 10,
+    "title": "Data Privacy & Sensitive Information Protection",
+    "category": "Privacy",
+    "summary": "Safeguarding Personally Identifiable Information (PII), intellectual property, and adhering to privacy regulations.",
+    "what_is_it": "Data privacy encompasses the policies, controls, and ethical practices governing how sensitive information—such as customer records, health data, financial numbers, and employee PII—is collected, processed, and protected.",
+    "why_it_matters": "Uncontrolled data exposure exposes organizations to regulatory fines (GDPR, HIPAA, CCPA), lawsuits, and loss of client trust. Sensitive data often leaks through misconfigured cloud buckets, accidental email attachments, or third-party sharing.",
+    "warning_signs": [
+      "Sharing spreadsheets containing customer Social Security Numbers or credit card details over unsecured email",
+      "Configuring cloud storage buckets or shared folders to 'Public / Anyone with the link'",
+      "Uploading proprietary source code or confidential company strategy documents into public consumer AI tools",
+      "Disposing of printed documents with sensitive employee data in ordinary trash cans instead of shredding bins"
+    ],
+    "safe_practices": [
+      "Classify enterprise data (Public, Internal, Confidential, Restricted) and apply corresponding labeling",
+      "Always use enterprise-approved encrypted file transfer solutions rather than public file-sharing sites",
+      "Follow clean-desk policies: lock workstation screens (Win + L) whenever leaving your desk",
+      "Review access permissions on shared folders periodically and revoke access when no longer required"
+    ],
+    "what_to_do": "If you inadvertently email sensitive information to an external recipient or discover an exposed data store: Notify your Data Protection Officer (DPO) and security team within 1 hour to initiate containment protocols."
+  },
+  {
+    "id": 11,
+    "title": "Mobile Device Security & App Hygiene",
+    "category": "Mobile Security",
+    "summary": "Securing smartphones, tablets, MDM enrollments, sideloading prevention, and permission auditing.",
+    "what_is_it": "Mobile device security encompasses practices and endpoint management tools (MDM/MAM) designed to protect data stored on and transmitted through smartphones and tablets used for business activities.",
+    "why_it_matters": "Smartphones contain enterprise emails, authentication apps, contacts, and cloud credentials. Malicious mobile applications, smishing (SMS phishing), and device theft represent significant corporate exposure points.",
+    "warning_signs": [
+      "Mobile applications requesting excessive, unrelated permissions (e.g., a flashlight app requesting access to contacts and SMS)",
+      "Sudden battery drain, overheating, or unexpected data usage spikes",
+      "Unsolicited SMS messages claiming you have an unpaid toll fee or courier package delivery with a shortened link",
+      "Prompts to install third-party configuration profiles or bypass official app store safeguards"
+    ],
+    "safe_practices": [
+      "Download applications exclusively from official stores (Apple App Store / Google Play Store)",
+      "Never jailbreak or root devices used for enterprise email or authentication",
+      "Set a strong 6+ digit alphanumeric device passcode and enable biometric lock (FaceID / Fingerprint)",
+      "Enable remote wipe capabilities through corporate Mobile Device Management (MDM) or Find My Device"
+    ],
+    "what_to_do": "If your mobile device is lost or stolen: Contact IT immediately to trigger an enterprise remote wipe of corporate data, change your account passwords, and revoke active authentication sessions."
+  },
+  {
+    "id": 12,
+    "title": "Remote Work & Home Office Security",
+    "category": "Remote Work",
+    "summary": "Hardening home routers, physical workspace privacy, VPN usage, and separation of personal and work devices.",
+    "what_is_it": "Remote work security focuses on safeguarding corporate networks and assets when employees perform work duties outside the traditional corporate office boundary.",
+    "why_it_matters": "Home environments frequently lack corporate-grade firewalls, intrusion detection systems, and physical security guards. Attackers target consumer routers, smart IoT gadgets on home networks, and shared family computers.",
+    "warning_signs": [
+      "Allowing family members or friends to use corporate laptops for homework, gaming, or general web browsing",
+      "Using default factory administrator passwords ('admin' / 'password') on home Wi-Fi routers",
+      "Leaving confidential enterprise screens visible to visitors or through open windows",
+      "Disabling enterprise Endpoint Detection and Response (EDR) or VPN clients to speed up streaming speeds"
+    ],
+    "safe_practices": [
+      "Dedicate corporate hardware strictly to business functions—never mix personal and work activities",
+      "Segment home Wi-Fi networks by placing work laptops on a dedicated primary network and IoT devices on a guest network",
+      "Change default passwords and update firmware on home routers and smart home devices",
+      "Position workstation screens away from windows and lock workstations when stepping away"
+    ],
+    "what_to_do": "If you suspect your home network has been breached: Disconnect work devices, reboot your home router, contact IT support for guidance, and perform work tethered to your smartphone's cellular hotspot until resolved."
+  },
+  {
+    "id": 13,
+    "title": "Cloud Account Security & Access Control",
+    "category": "Cloud Security",
+    "summary": "Hardening SaaS/IaaS accounts, reviewing OAuth consents, role-based access control, and API token hygiene.",
+    "what_is_it": "Cloud account security focuses on protecting identities, roles, API keys, and resources hosted across SaaS platforms (Google Workspace, Microsoft 365) and cloud providers (AWS, Azure, GCP).",
+    "why_it_matters": "In cloud environments, identity is the new security perimeter. Compromised cloud credentials or over-permissioned OAuth applications can grant attackers persistent access to entire databases and email archives without touching an on-premise network.",
+    "warning_signs": [
+      "Third-party OAuth applications requesting 'Read, update, create, and delete all emails and files' permissions",
+      "Hardcoding API access keys or cloud secret tokens into public GitHub repositories or scripts",
+      "Granting broad 'Administrator' roles when a user only requires read-only viewing permissions",
+      "Login notifications from unusual geographical locations or impossible travel times"
+    ],
+    "safe_practices": [
+      "Enforce Least Privilege: grant only the minimum permissions required for an individual's role",
+      "Regularly review third-party app consents and revoke unused integrations in your cloud account settings",
+      "Use environment variables or secrets managers (e.g., AWS Secrets Manager, HashiCorp Vault) rather than code files",
+      "Activate Conditional Access policies requiring compliant, enrolled devices for sensitive cloud logins"
+    ],
+    "what_to_do": "If an API key is accidentally committed to a repository or a rogue OAuth grant is detected: Revoke the key/token immediately, generate fresh secrets, audit cloud access logs for anomalous activity, and report the event to the cloud security team."
+  },
+  {
+    "id": 14,
+    "title": "Security Incident Reporting & SOC Collaboration",
+    "category": "Incident Reporting",
+    "summary": "Understanding when, how, and why to report security anomalies promptly without fear of retaliation.",
+    "what_is_it": "Incident reporting is the established protocol through which staff report suspected cybersecurity anomalies, phishing attempts, policy violations, or technical irregularities to the Security Operations Center (SOC).",
+    "why_it_matters": "Early detection is the single most effective defense against widespread data breaches. Organizations with strong reporting cultures detect breaches in minutes rather than months, drastically curtailing attacker dwell time and damage.",
+    "warning_signs": [
+      "Hiding mistakes (such as clicking a phishing link) due to embarrassment or fear of disciplinary reprimand",
+      "Waiting until the next day to report an anomaly because it occurred after business hours",
+      "Assuming someone else has already reported an obvious security warning or suspicious visitor"
+    ],
+    "safe_practices": [
+      "Remember: It is ALWAYS better to report a false alarm than to stay silent on a genuine incident",
+      "Save relevant evidence (email headers, screenshot, timestamp, exact error message) when reporting",
+      "Use official, dedicated reporting channels (SOC email, internal hotline, phishing button)",
+      "Promote a blameless culture: security awareness is about learning, resilience, and teamwork"
+    ],
+    "what_to_do": "When you observe anything suspicious: Follow the 'See Something, Say Something' rule. Submit a ticket to the SOC immediately with as much factual detail as possible, and do not attempt to 'investigate' malware files yourself."
+  },
+  {
+    "id": 15,
+    "title": "AI-Enabled Scams, Deepfakes & Synthetic Deception",
+    "category": "AI Scams",
+    "summary": "Recognizing AI-generated voice cloning, synthetic CEO video deepfakes, and automated hyper-personalized spearphishing.",
+    "what_is_it": "AI-enabled scams utilize generative artificial intelligence to synthesize authentic-sounding human voices, generate realistic video deepfakes, and craft linguistically flawless, hyper-personalized spearphishing lures at scale.",
+    "why_it_matters": "Traditional phishing indicators (grammatical errors, awkward phrasing) are rapidly disappearing as attackers employ large language models. Furthermore, voice cloning enables convincing telephone fraud impersonating executives, legal counsel, or family members.",
+    "warning_signs": [
+      "Urgent voice calls from known colleagues or executives that sound slightly robotic, flat, or audio-glitched",
+      "Calls from 'leadership' demanding unusual wire transfers or secret project bypasses without standard video verification",
+      "Emails with flawless grammar referencing intricate details scraped from your recent conference presentations or social media posts",
+      "Unnatural blinking, facial edge blurring, or audio-visual desync during video conferences"
+    ],
+    "safe_practices": [
+      "Establish pre-arranged verbal 'duress words' or verbal verification protocols for high-value financial transactions",
+      "Hang up and call the individual back directly on their verified internal phone extension",
+      "Never accept urgent requests to deviate from financial accounting dual-authorization policies, regardless of who claims to be calling",
+      "Maintain conservative privacy habits regarding public social media audio/video clips"
+    ],
+    "what_to_do": "If you suspect an AI deepfake or cloned voice call: Politely terminate the call, contact the purported caller through an independent verified phone line to confirm, and report the deepfake attempt to the SOC threat intelligence team."
+  }
+]

@@ -1,37 +1,88 @@
-# SecureLearn – Cloud Deployment Project
+# SecureLearn
 
-**Course:** CET 322 – Introduction to Cloud Computing  
-**Academic Year:** 2026/2027  
-**University:** Elsewedy University of Technology (SUTech)
+SecureLearn is a Flask-based learning management system for cybersecurity awareness. Students access structured courses, study lessons, complete quizzes, and track their progress. Administrators manage courses, lessons, quizzes, the question bank, users, and learning activity.
 
-## Overview
-SecureLearn is a cybersecurity-awareness quiz platform. It organizes introductory awareness content into categories and provides multiple-choice and scenario-based questions, automatic scoring out of 100, educational feedback, and basic quiz-result tracking.
+## Technology
 
-## Project Objective
-Deploy and evaluate the same two-component service (Flask application and PostgreSQL datastore) using four deployment models:
-1. Virtual Machine
-2. Docker Containers
-3. Kubernetes
-4. Hybrid Deployment
+- Python 3.12+
+- Flask 3.1
+- PostgreSQL 17
+- psycopg 3
+- Jinja2, HTML, CSS, and vanilla JavaScript
+- Gunicorn
+- Docker Compose
 
-## Technology Stack
-Python, Flask, PostgreSQL, Nginx, Docker, Kubernetes, Minikube, Ubuntu Server and VirtualBox.
+## Project structure
 
-## Repository Structure
-- `app/` – Flask application source.
-- `database/` – PostgreSQL schema and synthetic seed data.
-- `deployment/vm/` – Stage 1 VM setup.
-- `deployment/docker/` – Stage 2 container configuration.
-- `deployment/kubernetes/` – Stage 3 Kubernetes manifests.
-- `deployment/hybrid/` – Stage 4 hybrid configuration and architecture.
-- `docs/` – scope, architecture, implementation plan, handoffs, testing and measurements.
-- `evidence/` – stage-specific screenshots, logs and test evidence.
+- `app/` — application factory, authentication, business logic, routes, templates, and static assets.
+- `content/` — source learning content and question data.
+- `database/` — base schema, seed data, and ordered SQL migrations.
+- `deployment/` — Docker, VM, Kubernetes, and hybrid deployment assets.
+- `docs/` — architecture, scope, operational guidance, and project decisions.
+- `evidence/` — captured deployment and verification evidence.
+- `scripts/` — database migration, account management, and content import utilities.
+- `tests/` — unit, integration, migration, and content validation tests.
 
-## Scope Boundaries
-This is an educational awareness and quiz platform, not an operational threat-intelligence or SOC monitoring system. See [`docs/project-scope.md`](docs/project-scope.md).
+## Local development
 
-## Getting Started
-Application setup instructions will be added after the Application Developer completes the initial runnable version. Copy `.env.example` to `.env` and set local values; never commit `.env` or real credentials.
+Create and activate a virtual environment, then install the runtime dependencies:
 
-## Deployment Stages
-See [`docs/implementation-plan.md`](docs/implementation-plan.md) and the stage-specific folders under `deployment/`.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Create a local `.env` from `.env.example`. Set a strong, unique `SECRET_KEY` and database credentials. Never commit or share the real `.env` file.
+
+For local execution, provide a reachable PostgreSQL database through `DATABASE_URL`, then apply migrations:
+
+```powershell
+python scripts/migrate.py
+```
+
+## Docker deployment
+
+The supported Compose configuration is `deployment/docker/compose.yaml`. Run commands from the repository root:
+
+```powershell
+docker compose --env-file .env -f deployment/docker/compose.yaml config -q
+docker compose --env-file .env -f deployment/docker/compose.yaml up -d --build
+docker compose --env-file .env -f deployment/docker/compose.yaml ps
+```
+
+The application is exposed on `127.0.0.1:5000` by default. Check `http://127.0.0.1:5000/health` for application and database readiness.
+
+PostgreSQL data is stored in the `securelearn_pgdata` named volume. A normal `down` keeps the volume; `down -v` deletes it. Back up the database before destructive maintenance.
+
+See [Docker deployment](deployment/docker/README.md) for environment setup, persistence, and operational notes.
+
+## Tests and quality checks
+
+Install the development tools and run the quality checks:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m ruff check app scripts tests
+python -m ruff format --check app scripts tests
+python -m compileall -q app scripts tests
+python -m unittest discover -s tests -q
+```
+
+Database-backed integration tests require a disposable PostgreSQL database. See [Testing](docs/testing.md) before running them.
+
+## Learning progress rules
+
+- A lesson is completed when the learner marks it complete.
+- A quiz is completed only after the learner reaches its passing score.
+- Failed attempts remain in the result history but do not complete the quiz.
+- Course progress is based on required published lessons and quizzes.
+
+## Documentation
+
+- [Documentation index](docs/index.md)
+- [Architecture](docs/architecture.md)
+- [Project scope](docs/project-scope.md)
+- [Testing](docs/testing.md)
+- [Docker deployment](deployment/docker/README.md)
+- [Architecture decisions](docs/adr/README.md)

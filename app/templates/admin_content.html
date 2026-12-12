@@ -1,0 +1,31 @@
+{% extends "admin_base.html" %}
+{% block title %}Import / export | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Import and export questions</h1>
+  <p>{{ question_active }} active of {{ question_total }} stored question(s). The JSON shape matches <code>content/quiz_questions.json</code>.</p>
+</header>
+{% if errors %}
+<div class="flash error" role="alert"><strong>Import rejected, nothing was written.</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if summary %}
+<div class="notice">Last import: {{ summary.created }} created, {{ summary.updated }} updated, {{ summary.new_categories }} new category(ies), {{ summary.total }} record(s) in the file.</div>
+{% endif %}
+<section class="content-panel">
+  <h2>Export</h2>
+  <p class="muted">Downloads the active questions in the import shape, the same content the quiz uses. Use the second button for a full backup that includes disabled questions.</p>
+  <p><a class="button" href="{{ url_for('admin.content_export') }}">Download quiz_questions.json</a><a class="button button-secondary" href="{{ url_for('admin.content_export', all=1) }}">Download including disabled</a></p>
+</section>
+<section class="content-panel">
+  <h2>Import</h2>
+  <p class="muted">Each entry needs <code>category</code>, <code>question</code>, <code>options</code>, <code>correct_index</code>, <code>explanation</code>, <code>question_type</code> and optional <code>scenario_context</code>. Up to {{ max_questions }} questions and {{ max_bytes // 1024 }} KB per import.</p>
+  <p class="muted">Import is two steps: the file is validated and you see exactly what would be added or updated before anything is written. Applying it takes an automatic backup first, and nothing is ever deleted.</p>
+  <form method="post" action="{{ url_for('admin.content_import') }}" enctype="multipart/form-data" class="admin-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="content_file">JSON file</label><input id="content_file" name="content_file" type="file" accept="application/json,.json"></div>
+    <div class="field"><label for="content_text">or paste JSON</label><textarea id="content_text" name="content_text" rows="10" placeholder='[{"category": "Phishing", "question": "...", "options": ["a", "b"], "correct_index": 1, "explanation": "...", "question_type": "mcq", "scenario_context": null}]'></textarea></div>
+    <button class="button" type="submit">Review import</button>
+  </form>
+</section>
+{% endblock %}

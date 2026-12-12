@@ -1,0 +1,34 @@
+{% extends "admin_base.html" %}
+{% block title %}Confirm import | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Confirm this import</h1>
+  <p>Nothing has been written yet. Review the effect below, then apply it.</p>
+</header>
+<section class="content-panel">
+  <h2>What this file would do</h2>
+  <p>{{ diff.total }} record(s) in the file:
+     <strong>{{ diff.new }}</strong> would be added,
+     <strong>{{ diff.updated }}</strong> would update an existing question,
+     <strong>{{ diff.categories_new }}</strong> new category(ies) would be created.</p>
+  <div class="notice">Applying the import takes an automatic backup first, and never deletes a question. Anything not in the file is left untouched.</div>
+  <form method="post" action="{{ url_for('admin.content_import_apply') }}" class="admin-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <textarea name="content_text" hidden>{{ content_text }}</textarea>
+    <div class="field field-inline">
+      <label class="option"><input type="checkbox" name="confirm" value="apply" required> <span>I want to apply this import</span></label>
+    </div>
+    <div class="admin-form-actions">
+      <button class="button" type="submit">Apply import</button>
+      <a class="button button-secondary" href="{{ url_for('admin.content') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+<section class="content-panel">
+  <h2>What is in the file</h2>
+  <pre class="admin-preview">{{ content_text[:4000] }}{% if content_text|length > 4000 %}
+
+… {{ content_text|length - 4000 }} more characters{% endif %}</pre>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "admin_base.html" %}
+{% block title %}Lessons | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">COURSE CONTENT</div>
+  <h1>Lessons</h1>
+  <p>{{ modules|length }} lesson(s). Published lessons appear inside their assigned courses and count toward learner progress.</p>
+</header>
+<p><a class="button" href="{{ url_for('admin.module_new') }}">Add a lesson</a></p>
+{% if modules %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col class="col-id"><col><col class="col-cat"><col class="col-status"><col class="col-actions"></colgroup>
+  <thead><tr><th scope="col">ID</th><th scope="col">Lesson</th><th scope="col">Course</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for module in modules %}
+  <tr>
+    <td>{{ "%02d"|format(module.id) }}</td>
+    <td>{{ module.title }}<br><span class="muted">Order {{ module.sort_order }}</span></td>
+    <td>{{ module.course_name or 'Not assigned' }}</td>
+    <td>{{ 'Published' if module.is_active else 'Draft' }}</td>
+    <td class="admin-actions">
+      <a href="{{ url_for('admin.module_edit', module_id=module.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin.module_toggle', module_id=module.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">{{ 'Unpublish' if module.is_active else 'Publish' }}</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="notice">No lessons have been created yet.</div>
+{% endif %}
+{% endblock %}

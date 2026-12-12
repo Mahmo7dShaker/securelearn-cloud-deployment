@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Quiz Result | SecureLearn{% endblock %}
+{% block content %}
+<section class="result-hero">
+  <div class="eyebrow">QUIZ COMPLETED</div><h1>Your result</h1>
+  {% if result.quiz_title %}<p class="muted">{{ result.quiz_title }}</p>{% endif %}
+  {% if result.legacy_imported %}<p class="notice">Recovered historical attempt. Its original score and saved answers have been preserved.</p>{% endif %}
+  <div class="score">{{ result.score_percent }}<span>/100</span></div>
+  <div class="summary-stats">
+    <div><strong>{{ result.total_questions }}</strong><span>Total questions</span></div>
+    <div><strong>{{ result.correct_answers }}</strong><span>Correct</span></div>
+    <div><strong>{{ incorrect_count }}</strong><span>Incorrect</span></div>
+  </div>
+  {% if result.passed is not none %}
+  <p class="{{ 'correct' if result.passed else 'incorrect' }}"><strong>{{ 'Passed' if result.passed else 'Not passed' }}</strong>
+     — pass mark {{ result.passing_score }}%</p>
+  {% endif %}
+  <p class="muted">Attempt #{{ result.id }} · {{ result.submitted_at }}{% if result.duration_seconds %} · {{ (result.duration_seconds // 60) }}m {{ result.duration_seconds % 60 }}s{% endif %}</p>
+</section>
+{% if not review_allowed %}
+<section class="section-heading"><h2>Answer review</h2><p>This quiz does not show the answer review. Your score is saved.</p></section>
+{% else %}
+<section class="section-heading"><h2>Answer review</h2><p>Review your answer{% if review_correct %}, the correct answer{% endif %}{% if review_explanations %} and the explanation{% endif %}.</p></section>
+{% for answer in answers %}
+<article class="review-card">
+  <div class="question-meta">{{ answer.category_name }} · {{ {'scenario': 'Scenario', 'true_false': 'True or false', 'multi_select': 'Multi-select'}.get(answer.question_type, 'Knowledge check') }}</div>
+  <h3>{{ loop.index }}. {{ answer.question_text }}</h3>
+  {% if answer.scenario_context %}<p class="scenario-context">{{ answer.scenario_context }}</p>{% endif %}
+  <p class="{{ 'correct' if answer.is_correct else 'incorrect' }}">{{ 'Correct' if answer.is_correct else 'Incorrect' }}</p>
+  {% if answer.question_type in ('fill_in', 'short_answer') %}
+  <p><strong>Your answer:</strong> {{ answer.answer_text or 'No answer recorded' }}</p>
+  <p><strong>Accepted answer:</strong> {{ (answer.snapshot_accepted_answers or [])|join(', ') or 'Unavailable' }}</p>
+  {% elif answer.question_type == 'matching' %}
+  <p><strong>Your pairs:</strong> {% for pair in (answer.answer_json or []) %}{{ pair.left }} → {{ pair.right }}{{ '' if loop.last else '; ' }}{% else %}No answer recorded{% endfor %}</p>
+  <p><strong>Correct pairs:</strong> {% for pair in (answer.snapshot_match_pairs or []) %}{{ pair.left }} → {{ pair.right }}{{ '' if loop.last else '; ' }}{% else %}Unavailable{% endfor %}</p>
+  {% elif answer.question_type == 'ordering' %}
+  <p><strong>Your order:</strong> {{ (answer.answer_json or [])|join(' → ') or 'No answer recorded' }}</p>
+  <p><strong>Correct order:</strong> {{ (answer.options or [])|join(' → ') or 'Unavailable' }}</p>
+  {% else %}
+  {% set chosen = answer.selected_options or ([answer.selected_option] if answer.selected_option is not none else []) %}
+  {% set expected = answer.snapshot_correct_options or ([answer.correct_option] if answer.correct_option is not none else []) %}
+  <p><strong>Your answer:</strong> {% for index in chosen %}{{ answer.options[index] if 0 <= index < answer.options|length else 'Unavailable' }}{{ '' if loop.last else ', ' }}{% else %}No valid answer recorded{% endfor %}</p>
+  <p><strong>Correct answer:</strong> {% for index in expected %}{{ answer.options[index] if 0 <= index < answer.options|length else 'Unavailable' }}{{ '' if loop.last else ', ' }}{% else %}Unavailable{% endfor %}</p>
+  {% endif %}
+  {% if review_correct %}
+  <p><strong>Correct answer:</strong> {{ answer.options[answer.correct_option] if answer.correct_option is not none and 0 <= answer.correct_option < answer.options|length else 'Unavailable' }}</p>
+  {% endif %}
+  {% if review_explanations %}<p class="explanation">{{ answer.explanation }}</p>{% endif %}
+  {% if not result.legacy_imported %}
+  <form method="post" action="{{ url_for('main.feedback') }}" class="feedback-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="question_id" value="{{ answer.question_id }}">
+    <input type="hidden" name="attempt_id" value="{{ result.id }}">
+    <label for="feedback_{{ answer.question_id }}">Something wrong with this question?</label>
+    <input id="feedback_{{ answer.question_id }}" name="message" type="text" maxlength="2000" placeholder="Explain the problem" required>
+    <button class="link-button" type="submit">Report</button>
+  </form>
+  {% endif %}
+</article>
+{% endfor %}
+{% endif %}
+<a class="button" href="{{ url_for('main.my_learning') }}">Back to My Learning</a>
+<a class="button button-secondary" href="{{ url_for('main.history') }}">View saved results</a>
+{% endblock %}

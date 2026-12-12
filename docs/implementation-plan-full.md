@@ -1,9 +1,10 @@
 # CET 322 – Introduction to Cloud Computing
 ## SecureLearn – Detailed Implementation Plan
-**Project:** One Service, Four Ways  
-**Track:** D – Cybersecurity  
-**Academic Year:** 2026/2027  
-**Team Size:** 6 students  
+- **Project:** One Service, Four Ways
+- **Track:** D – Cybersecurity
+- **Academic Year:** 2026/2027
+- **Team Size:** 6 students
+
 **Technology baseline:** Python Flask, PostgreSQL, Ubuntu Server, VirtualBox, Nginx, Docker, Minikube, kubectl, Git and GitHub
 
 ---

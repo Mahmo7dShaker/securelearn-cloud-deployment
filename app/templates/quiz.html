@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}SecureLearn | Awareness Quiz{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div class="eyebrow">KNOWLEDGE CHECK</div>
+  <h1>Cybersecurity awareness quiz</h1>
+  <p>Choose a quiz. Each quiz shows up to its own question limit.</p>
+</header>
+{% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
+{% if not questions %}
+<section class="category-grid">
+{% for quiz in quizzes %}
+  <article class="card">
+    <h2>{{ quiz.title }}</h2>
+    <p>{{ quiz.question_count }} questions{% if quiz.category_name %} · {{ quiz.category_name }}{% endif %}</p>
+    {% if quiz.description %}<p class="muted">{{ quiz.description }}</p>{% endif %}
+    <a class="button" href="{{ url_for('main.quiz', category=quiz.slug) }}">Start topic quiz</a>
+  </article>
+{% endfor %}
+</section>
+{% else %}
+<p class="muted"><a href="{{ url_for('main.quiz') }}">← All quizzes</a> · {{ selected_quiz.title }} · {{ questions|length }} questions{% if selected_quiz.time_limit_minutes %} · {{ selected_quiz.time_limit_minutes }} minute limit{% endif %}{% if selected_quiz.passing_score %} · pass mark {{ selected_quiz.passing_score }}%{% endif %}</p>
+{% if selected_quiz.time_limit_minutes %}<div class="notice" role="status">You have {{ selected_quiz.time_limit_minutes }} minutes from opening this page. An attempt submitted after the limit is not saved.</div>{% endif %}
+<form action="{{ url_for('main.submit') }}" method="post" class="quiz-form">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="quiz_snapshot" value="{{ snapshot_token }}">
+  {% for q in questions %}
+    <fieldset class="question">
+      <legend>
+        <span class="question-meta">{{ q.category_name }} · {{ {'scenario': 'Scenario', 'true_false': 'True or false', 'multi_select': 'Multi-select',
+      'fill_in': 'Fill in', 'short_answer': 'Short answer', 'matching': 'Matching',
+      'ordering': 'Put in order'}.get(q.question_type, 'Knowledge check') }}</span>
+        <span>{{ loop.index }}. {{ q.question_text }}</span>
+      </legend>
+      {% if q.scenario_context %}<p class="scenario-context">{{ q.scenario_context }}</p>{% endif %}
+      {% if q.question_type in ('fill_in', 'short_answer') %}
+        <label class="sr-only" for="answer_{{ q.id }}">Your answer</label>
+        {% if q.question_type == 'short_answer' %}
+        <textarea id="answer_{{ q.id }}" name="question_{{ q.id }}" rows="3" maxlength="2000" required></textarea>
+        {% else %}
+        <input id="answer_{{ q.id }}" name="question_{{ q.id }}" type="text" maxlength="200" required>
+        {% endif %}
+      {% elif q.question_type == 'matching' %}
+        <p class="muted">Match each item to the answer that belongs with it.</p>
+        {% for pair in q.match_pairs %}
+        {% set slot = loop.index0 %}
+        <label class="option option-match">
+          <span>{{ pair.left }}</span>
+          <select name="question_{{ q.id }}_{{ slot }}" required>
+            <option value="">Choose…</option>
+            {% for right in q.right_options %}<option value="{{ loop.index0 }}">{{ right }}</option>{% endfor %}
+          </select>
+        </label>
+        {% endfor %}
+      {% elif q.question_type == 'ordering' %}
+        <p class="muted">Give each step its position, starting at 1.</p>
+        {% for slot in q.display_order %}
+        <label class="option option-match">
+          <span>{{ q.options[slot] }}</span>
+          <select name="question_{{ q.id }}_{{ loop.index0 }}" required>
+            <option value="">Position</option>
+            {% for position in q.options %}<option value="{{ loop.index0 }}">{{ loop.index }}</option>{% endfor %}
+          </select>
+        </label>
+        {% endfor %}
+      {% elif q.question_type == 'multi_select' %}
+        <p class="muted">Select every correct answer.</p>
+        {% for option in q.options %}
+        <label class="option">
+          <input type="checkbox" name="question_{{ q.id }}" value="{{ loop.index0 }}">
+          <span>{{ option }}</span>
+        </label>
+        {% endfor %}
+      {% else %}
+        {% for option in q.options %}
+        <label class="option">
+          <input type="radio" name="question_{{ q.id }}" value="{{ loop.index0 }}" required>
+          <span>{{ option }}</span>
+        </label>
+        {% endfor %}
+      {% endif %}
+    </fieldset>
+  {% endfor %}
+  <button class="button" type="submit">Submit answers</button>
+</form>
+{% endif %}
+{% endblock %}

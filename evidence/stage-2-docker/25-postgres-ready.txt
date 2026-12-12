@@ -1,0 +1,2 @@
+2026-12-06T10:37:44+02:00
+/var/run/postgresql:5432 - accepting connections

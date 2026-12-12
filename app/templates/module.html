@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} | SecureLearn{% endblock %}
+{% block content %}
+<a class="text-link" href="{{ url_for('main.course_detail', course_id=lesson.course_id) }}">← Back to {{ lesson.course_name }}</a>
+<header class="page-heading module-heading">
+  <div class="eyebrow">LESSON {{ "%02d"|format(module.id) }} · {{ lesson.course_name }}</div>
+  <h1>{{ module.title }}</h1>
+  <p>{{ module.summary }}</p>
+</header>
+<section class="content-panel">
+  <h2>What is it?</h2><p>{{ module.what_is_it }}</p>
+  <h2>Why does it matter?</h2><p>{{ module.why_it_matters }}</p>
+  <div class="content-columns">
+    <section class="content-panel soft"><h2>Warning signs</h2><ul>{% for item in module.warning_signs %}<li>{{ item }}</li>{% endfor %}</ul></section>
+    <section class="content-panel soft"><h2>Safe practices</h2><ul>{% for item in module.safe_practices %}<li>{{ item }}</li>{% endfor %}</ul></section>
+  </div>
+  <h2>What to do</h2><p>{{ module.what_to_do }}</p>
+</section>
+{% if is_completed %}
+<div class="notice">You have completed this lesson.</div>
+{% else %}
+<form method="post" action="{{ url_for('main.lesson_complete', module_id=module.id) }}">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <button class="button" type="submit">Mark as Complete</button>
+</form>
+{% endif %}
+{% endblock %}

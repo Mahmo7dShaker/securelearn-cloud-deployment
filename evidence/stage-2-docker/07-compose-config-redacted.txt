@@ -1,0 +1,58 @@
+﻿name: securelearn-container-engineer-handoff
+services:
+  db:
+    environment:
+      POSTGRES_DB: securelearn_db
+      POSTGRES_PASSWORD: ***hidden***
+      POSTGRES_USER: securelearn_app
+    image: postgres:16
+    networks:
+      securelearn-net: null
+    volumes:
+      - type: volume
+        source: pgdata
+        target: /var/lib/postgresql/data
+        volume: {}
+      - type: bind
+        source: D:\cloud\securelearn-container-engineer-handoff\database\schema.sql
+        target: /docker-entrypoint-initdb.d/01-schema.sql
+        read_only: true
+        bind: {}
+      - type: bind
+        source: D:\cloud\securelearn-container-engineer-handoff\database\seed.sql
+        target: /docker-entrypoint-initdb.d/02-seed.sql
+        read_only: true
+        bind: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U securelearn_app -d securelearn_db
+      timeout: 5s
+      interval: 5s
+      retries: 10
+  web:
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql://securelearn_app:***hidden***@db:5432/securelearn_db
+      SECRET_KEY: ***hidden***
+    image: securelearn-web:stage2
+    networks:
+      securelearn-net: null
+    build:
+      context: D:\cloud\securelearn-container-engineer-handoff
+      dockerfile: deployment/docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        target: 5000
+        published: "5000"
+        protocol: tcp
+networks:
+  securelearn-net:
+    name: securelearn-container-engineer-handoff_securelearn-net
+volumes:
+  pgdata:
+    name: securelearn-container-engineer-handoff_pgdata

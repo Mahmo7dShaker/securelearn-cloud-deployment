@@ -1,0 +1,6 @@
+﻿NETWORK ID     NAME                                                     DRIVER    SCOPE
+5610dfdcf226   bridge                                                   bridge    local
+f11b1aa8b14f   host                                                     host      local
+419f049a930e   minikube                                                 bridge    local
+e4579ce61760   none                                                     null      local
+b6614d5b6e03   securelearn-container-engineer-handoff_securelearn-net   bridge    local
