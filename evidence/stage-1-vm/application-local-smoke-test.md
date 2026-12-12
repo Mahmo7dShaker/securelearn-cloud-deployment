@@ -1,5 +1,3 @@
-> **Historical evidence — superseded.** This developer-workstation smoke test records the original 8-category/12-question seed and is not the current content baseline or VM deployment acceptance.
-
 # Application Local Smoke Test (Developer Workstation)
 
 **Environment:** Windows workstation, Python 3.13.17, PostgreSQL 19.0

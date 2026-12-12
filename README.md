@@ -1,83 +1,89 @@
-# SecureLearn - Cybersecurity Awareness Application and Cloud Deployment
+# SecureLearn — Cloud Deployment Project
+
+**Course:** CET 322 – Introduction to Cloud Computing  
+**Academic Year:** 2026/2027  
+**University:** Elsewedy University of Technology (SUTech)
 
 ## Overview
-SecureLearn is a cybersecurity-awareness application built with Flask and PostgreSQL. It provides a Security Academy, topic-based quizzes, server-side scoring, educational feedback, and anonymous saved results.
 
-## Stage 1 - Application (application-only)
-- 15 Academy modules.
-- 32 quiz questions across 10 categories: 18 MCQ and 14 scenario-style questions.
-- Topic-based quizzes, server-side validation and score out of 100.
-- Result review with immutable question/answer snapshots.
-- PostgreSQL schema/seed, content importer, and application security checks.
+SecureLearn is a small cybersecurity-awareness and assessment application. It presents categorized multiple-choice and short scenario-based questions, scores a submitted attempt out of 100, explains correct answers, and stores results in PostgreSQL.
 
-**Stage 1 explicitly excludes** Ubuntu/VM provisioning, Nginx deployment, Docker, Kubernetes and Hybrid integration.
+## Project objective
 
-## Application stack and routes
-- Backend: Python, Flask, psycopg.
-- Frontend: Jinja templates, HTML/CSS and vanilla JavaScript.
-- Data store: PostgreSQL.
-- Routes: `/`, `/academy`, `/academy/<module_id>`, `/quiz`, `/quiz-category=<slug>`, `/submit`, `/results/<id>`, `/history`, `/health`; `/dashboard` redirects to `/history`.
+Deploy and evaluate the same Flask + PostgreSQL service using four deployment models:
 
-## Local development setup
-Requirements: Python 3.10+ and a local/disposable PostgreSQL database.
+1. Stage 1 — Ubuntu Server VM (VirtualBox), Nginx, Flask and PostgreSQL.
+2. Stage 2 — Docker containers.
+3. Stage 3 — Kubernetes.
+4. Stage 4 — Hybrid deployment.
 
-1. Create a PostgreSQL role/database in your local development/test environment.
-2. Copy `.env.example` to `.env`; configure `SECRET_KEY` and `DATABASE_URL`. Never commit `.env`.
-3. Create and activate a virtual environment, then install dependencies:
+## Repository layout
+
+- `app/` — Flask application factory, routes, database access, templates and CSS.
+- `database/` — PostgreSQL schema/migration and synthetic seed data.
+- `deployment/vm/` — Stage 1 Ubuntu, PostgreSQL, Nginx and systemd examples.
+- `deployment/docker/` — Stage 2 container configuration.
+- `deployment/kubernetes/` — Stage 3 manifests.
+- `deployment/hybrid/` — Stage 4 configuration and architecture.
+- `docs/` — scope, architecture, plans, application handoff and testing.
+- `tests/` — scoring unit tests and HTTP smoke test.
+- `evidence/` — stage-specific test notes, logs and screenshots.
+
+## Application quick start (local development)
+
+Requirements: Python 3.10+ and PostgreSQL 14+ (Stage 1 VM uses PostgreSQL on the same VM).
+
+1. Create a PostgreSQL role and database using [deployment/vm/postgresql-setup.md](deployment/vm/postgresql-setup.md).
+2. Copy `.env.example` to `.env` and set a private `SECRET_KEY` and `DATABASE_URL`.
+3. Create a virtual environment and install dependencies:
 
 ```bash
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# Linux/macOS: source .venv/bin/activate
+# Ubuntu/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-4. Apply schema, seed and content importer to the intended database:
+4. Apply the database scripts from the repository root:
 
 ```bash
 psql -h 127.0.0.1 -U securelearn_app -d securelearn_db -v ON_ERROR_STOP=1 -f database/schema.sql
 psql -h 127.0.0.1 -U securelearn_app -d securelearn_db -v ON_ERROR_STOP=1 -f database/seed.sql
-python scripts/import_awareness_content.py
 ```
 
-5. Start the local application:
+5. Start Flask for local development:
 
 ```bash
+# Configure DATABASE_URL and SECRET_KEY in the shell first.
 python -m flask --app app run --host 127.0.0.1 --port 5000
 ```
 
-The importer changes the active content bank. Verify `DATABASE_URL` carefully and never use a production/primary database for disposable tests.
+Open `http://127.0.0.1:5000/`. The health endpoint is `/health`.
+
+For Stage 1 deployment, run Gunicorn bound only to loopback and expose the app through Nginx:
+
+```bash
+gunicorn --workers 2 --bind 127.0.0.1:5000 'app:create_app()'
+```
+
+See [docs/application-handoff.md](docs/application-handoff.md) and [deployment/vm/ubuntu-setup.md](deployment/vm/ubuntu-setup.md) for the full handoff and VM procedure.
 
 ## Verification
 
 ```bash
-python -m compileall -q app scripts tests
-node --check app/static/academy.js
 python -m unittest discover -s tests -v
+python tests/smoke_test.py http://127.0.0.1:5000
+# Optional: validate schema/seed using a dedicated disposable PostgreSQL database.
+# Set SEED_TEST_DATABASE_URL before running:
+python tests/validate_seed.py
 ```
 
-PostgreSQL integration and seed validation scripts require explicitly configured disposable databases. See `TEST_RESULTS.md` and `docs/testing.md`.
+The HTTP smoke test expects a running application and a reachable PostgreSQL database. Store actual VM acceptance evidence under `evidence/stage-1-vm/`.
 
-## Deployment roadmap
+## Scope boundaries
 
-| Stage | Scope | Current status |
-|---|---|---|
-| Stage 1 | Application development and local verification only | Implemented and locally tested; receiver acceptance pending PR review |
-| Stage 2 | Flask + PostgreSQL Docker containers and persistent volume | Planned; configuration requires implementation and runtime testing |
-| Stage 3 | Minikube/Kubernetes Flask replicas, Service, in-cluster PostgreSQL, self-healing and scaling | Planned; manifests require implementation and testing |
-| Stage 4 | Kubernetes-hosted Flask connected to the Hybrid VM PostgreSQL database | Planned; cross-environment integration and persistence acceptance not evidenced |
+This is an educational awareness and quiz service, not an operational threat-intelligence or SOC platform. Authentication, user profiles, IOC analysis, SIEM/SOC workflows, scanning, advanced analytics, charts and recommendation engines are out of scope. See [docs/project-scope.md](docs/project-scope.md).
 
-**Hybrid VM prerequisite:** Stage 4 requires a separately prepared Ubuntu/PostgreSQL VM. This is a VM database foundation workstream, not Stage 1. See `docs/stages/vm-foundation.md`.
+## Secrets
 
-## Scope and security
-SecureLearn is an educational awareness application, not an operational threat-intelligence or SOC platform. It does not ingest threat feeds, investigate IOCs, correlate alerts, prioritize vulnerabilities, integrate MITRE ATT&CK, perform scanning, or provide user authentication/profiles.
-
-Quiz attempts are anonymous and shared on the demonstration instance. Do not submit personal data. Never commit `.env`, database passwords, secret keys, tokens, private keys, or local logs. Commit only `.env.example`.
-
-## Documentation and content attribution
-See `docs/index.md` for architecture, scope, stage plans, traceability, test evidence and handoffs.
-
-The awareness content is adapted from:
-https://github.com/Ksnaik1702/Cybersecurity-Awareness-Threat-Intelligence-Dashboard
-
-The project team reports contributor permission. The inspected source repository did not expose a root LICENSE file; attribution and the separate permission record are retained. See `docs/awareness-content-sources.md`.
+Never commit `.env`, real database passwords, production secret keys, or local runtime logs. Commit `.env.example` only.
