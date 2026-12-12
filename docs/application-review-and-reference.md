@@ -64,7 +64,7 @@ Automated axe results are not proof of full WCAG conformance. Full manual WCAG 2
 
 ## 6. Deployment boundary
 
-Ubuntu VM/Nginx, Docker, Kubernetes, and Hybrid deployment acceptance remain open. Local application tests do not prove deployment acceptance. See docs/stages/ and the stage evidence directories.
+The separate Hybrid VM database foundation, Docker, Kubernetes, and Hybrid deployment acceptance remain open. Local application tests do not prove deployment acceptance. See docs/stages/ and the stage evidence directories.
 
 ## 7. Content provenance
 

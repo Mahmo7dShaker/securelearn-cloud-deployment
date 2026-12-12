@@ -1,3 +1,3 @@
-# Stage 1 Execution Plan
+# Stage 1 - Application Development
 
-The maintained Stage 1 runbook is stage-1-execution-plan-full.md. The stage status and acceptance summary are in stages/stage-1-vm.md.
+Stage 1 is application-only. See [the Stage 1 application execution plan](stage-1-execution-plan-full.md) The application handoff document is delivered with the Stage 1 application workstream (PR #2). VM, Ubuntu and Nginx deployment are explicitly outside this stage.

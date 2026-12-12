@@ -1,213 +1,83 @@
-# SecureLearn – Cloud Deployment Project
-
-**Course:** CET 322 – Introduction to Cloud Computing
-**Academic Year:** 2026/2027
-**University:** Elsewedy University of Technology (SUTech)
-**Track:** D – Cybersecurity
+# SecureLearn - Cybersecurity Awareness Application and Cloud Deployment
 
 ## Overview
+SecureLearn is a cybersecurity-awareness application built with Flask and PostgreSQL. It provides a Security Academy, topic-based quizzes, server-side scoring, educational feedback, and anonymous saved results.
 
-SecureLearn is a cybersecurity-awareness quiz platform. Users browse awareness categories, answer multiple-choice and scenario-based questions, receive automatic scoring out of 100 with educational feedback, and review stored quiz attempts.
+## Stage 1 - Application (application-only)
+- 15 Academy modules.
+- 32 quiz questions across 10 categories: 18 MCQ and 14 scenario-style questions.
+- Topic-based quizzes, server-side validation and score out of 100.
+- Result review with immutable question/answer snapshots.
+- PostgreSQL schema/seed, content importer, and application security checks.
 
-The project evaluates the same Flask + PostgreSQL service across four deployment models: Virtual Machine, Docker Containers, Kubernetes, and Hybrid Deployment. This repository branch documents the Stage 2 Docker workstream.
+**Stage 1 explicitly excludes** Ubuntu/VM provisioning, Nginx deployment, Docker, Kubernetes and Hybrid integration.
 
-## Scope
+## Application stack and routes
+- Backend: Python, Flask, psycopg.
+- Frontend: Jinja templates, HTML/CSS and vanilla JavaScript.
+- Data store: PostgreSQL.
+- Routes: `/`, `/academy`, `/academy/<module_id>`, `/quiz`, `/quiz-category=<slug>`, `/submit`, `/results/<id>`, `/history`, `/health`; `/dashboard` redirects to `/history`.
 
-The platform is an educational awareness and assessment application. It is not an operational threat-intelligence platform or SOC/SIEM system. See [docs/project-scope.md](docs/project-scope.md) and [docs/implementation-plan-full.md](docs/implementation-plan-full.md).
+## Local development setup
+Requirements: Python 3.10+ and a local/disposable PostgreSQL database.
 
-## Technology
-
-Python, Flask, Gunicorn, PostgreSQL 16, Docker Engine, Docker Compose, Ubuntu and Git.
-
-## Repository layout
-
-- `app/` – Flask application and routes.
-- `content/` – awareness modules and quiz-question content.
-- `database/` – PostgreSQL schema and seed SQL.
-- `deployment/docker/Dockerfile` – application image build.
-- `docker-compose.yml` – Flask and PostgreSQL services, network and named volume.
-- `scripts/import_awareness_content.py` – awareness content importer.
-- `tests/` – unit, smoke, integration and seed-validation tests.
-- `docs/` – architecture, scope, testing, measurements and handoff records.
-- `evidence/stage-2-docker/` – Docker runtime, test and persistence evidence.
-- `handoff/container-engineer/` – accepted application input package for the container workstream.
-
-## Stage 2 – Docker topology
-
-Docker Compose starts two independent services:
-
-- `web`: Flask/Gunicorn, image tag `securelearn-web:stage2`, container port `5000`, published on host port `5000`.
-- `db`: PostgreSQL 16, internal container port `5432`; it is not published to the host.
-
-Both services join the Compose network `securelearn-net`. PostgreSQL stores its data in named volume `pgdata`, mounted at `/var/lib/postgresql/data`. The web service connects to the database using the service DNS name `db`, not `localhost`.
-
-## Prerequisites
-
-- Docker Engine installed and running.
-- Docker Compose plugin available as `docker compose`.
-- Git and OpenSSL.
-- A shell able to run the commands below (Ubuntu Bash is used in the tested environment).
-
-Verify:
+1. Create a PostgreSQL role/database in your local development/test environment.
+2. Copy `.env.example` to `.env`; configure `SECRET_KEY` and `DATABASE_URL`. Never commit `.env`.
+3. Create and activate a virtual environment, then install dependencies:
 
 ```bash
-docker --version
-docker compose version
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-## Configure the local environment
-
-Run these commands from the repository root. They create local secrets; do not commit `.env` or copy its values into documentation:
+4. Apply schema, seed and content importer to the intended database:
 
 ```bash
-cd /path/to/securelearn-cloud-deployment
-POSTGRES_PASSWORD="$(openssl rand -hex 24)"
-SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
-cat > .env <<EOF
-POSTGRES_PASSWORD=$POSTGRES_PASSWORD
-SECRET_KEY=$SECRET_KEY
-APP_ENV=production
-EOF
-chmod 600 .env
+psql -h 127.0.0.1 -U securelearn_app -d securelearn_db -v ON_ERROR_STOP=1 -f database/schema.sql
+psql -h 127.0.0.1 -U securelearn_app -d securelearn_db -v ON_ERROR_STOP=1 -f database/seed.sql
+python scripts/import_awareness_content.py
 ```
 
-The Compose file builds the web image using `deployment/docker/Dockerfile`. The PostgreSQL credentials are supplied at runtime from `.env`; no credential is baked into the application image.
-
-Validate the resolved Compose configuration without printing secrets:
+5. Start the local application:
 
 ```bash
-docker compose config --quiet
+python -m flask --app app run --host 127.0.0.1 --port 5000
 ```
 
-## Build and start
+The importer changes the active content bank. Verify `DATABASE_URL` carefully and never use a production/primary database for disposable tests.
+
+## Verification
 
 ```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs --tail=50
+python -m compileall -q app scripts tests
+node --check app/static/academy.js
+python -m unittest discover -s tests -v
 ```
 
-Wait until both `web` and `db` show healthy status. The importer is intended for first-time content setup after the database is initialized. Run it once when setting up a fresh environment:
+PostgreSQL integration and seed validation scripts require explicitly configured disposable databases. See `TEST_RESULTS.md` and `docs/testing.md`.
 
-```bash
-docker compose exec web python scripts/import_awareness_content.py
-```
+## Deployment roadmap
 
-On the first start of an empty PostgreSQL volume, the official PostgreSQL image applies `database/schema.sql` and `database/seed.sql` from `/docker-entrypoint-initdb.d`. The application content importer is a separate step.
+| Stage | Scope | Current status |
+|---|---|---|
+| Stage 1 | Application development and local verification only | Implemented and locally tested; receiver acceptance pending PR review |
+| Stage 2 | Flask + PostgreSQL Docker containers and persistent volume | Planned; configuration requires implementation and runtime testing |
+| Stage 3 | Minikube/Kubernetes Flask replicas, Service, in-cluster PostgreSQL, self-healing and scaling | Planned; manifests require implementation and testing |
+| Stage 4 | Kubernetes-hosted Flask connected to the Hybrid VM PostgreSQL database | Planned; cross-environment integration and persistence acceptance not evidenced |
 
-## Open and verify the application
+**Hybrid VM prerequisite:** Stage 4 requires a separately prepared Ubuntu/PostgreSQL VM. This is a VM database foundation workstream, not Stage 1. See `docs/stages/vm-foundation.md`.
 
-Open [http://localhost:5000](http://localhost:5000) in a browser.
+## Scope and security
+SecureLearn is an educational awareness application, not an operational threat-intelligence or SOC platform. It does not ingest threat feeds, investigate IOCs, correlate alerts, prioritize vulnerabilities, integrate MITRE ATT&CK, perform scanning, or provide user authentication/profiles.
 
-Health endpoint:
+Quiz attempts are anonymous and shared on the demonstration instance. Do not submit personal data. Never commit `.env`, database passwords, secret keys, tokens, private keys, or local logs. Commit only `.env.example`.
 
-```bash
-curl -i http://localhost:5000/health
-docker compose exec db pg_isready -U securelearn_app -d securelearn_db
-```
+## Documentation and content attribution
+See `docs/index.md` for architecture, scope, stage plans, traceability, test evidence and handoffs.
 
-Expected application response when the database is connected:
+The awareness content is adapted from:
+https://github.com/Ksnaik1702/Cybersecurity-Awareness-Threat-Intelligence-Dashboard
 
-```json
-{"application":"ok","database":"connected"}
-```
-
-The HTTP status should be `200 OK`. The health endpoint reports a database connection failure as an unhealthy response.
-
-Suggested user workflow: Home → Academy/categories → choose an awareness category → answer the quiz → review score and feedback → open History.
-
-## Inspect the Docker resources
-
-```bash
-docker compose ps
-docker image ls securelearn-web
-docker image inspect securelearn-web:stage2
-docker network ls
-docker volume ls
-```
-
-The database service is reachable by hostname `db` from the `web` container. Do not use `localhost` in the container's `DATABASE_URL`.
-
-## Run automated tests
-
-Run the host-side tests from the repository root. The supplied virtual environment is optional; create one if needed and install the project requirements plus pytest according to the local environment policy.
-
-```bash
-python3 -m pytest tests/test_application_integrity.py tests/test_scoring.py -v
-python3 tests/smoke_test.py
-```
-
-The integration smoke test is run inside the running web container:
-
-```bash
-WEB_ID="$(docker compose ps -q web)"
-docker exec "$WEB_ID" mkdir -p /app/tests
-docker cp tests/integration_smoke.py "$WEB_ID:/app/tests/integration_smoke.py"
-docker compose exec web python /app/tests/integration_smoke.py
-```
-
-The detailed execution outputs are retained in [evidence/stage-2-docker/](evidence/stage-2-docker/README.md).
-
-## Persistence verification
-
-A normal restart should preserve PostgreSQL data:
-
-```bash
-docker compose restart
-docker compose ps
-curl -i http://localhost:5000/health
-```
-
-For the stronger database-container recreation check, recreate only the DB container and retain the named volume:
-
-```bash
-docker compose up -d --force-recreate db
-docker compose ps
-curl -i http://localhost:5000/health
-```
-
-Then verify that previously saved quiz attempts remain available in the application History view or by the documented database query.
-
-**Important:** `docker compose down` removes containers and the Compose network but retains named volumes. Do not use `docker compose down -v` during a persistence demonstration; `-v` deletes the database volume and its data.
-
-## Stop and clean up
-
-```bash
-docker compose stop       # stop services, keep containers and data
-docker compose start      # start them again
-docker compose down       # remove containers/network, keep named volume
-```
-
-## Runtime handoff to Kubernetes
-
-The tested local contract is:
-
-- Image tag: `securelearn-web:stage2`
-- Image ID recorded in Stage 2 evidence: `sha256:b16e5da660c2d39f7930c742a561073dcd1de979cf7a7be54addfc6f03e48598`
-- Container port: `5000`
-- Startup: `gunicorn --bind 0.0.0.0:5000 "app:create_app()"`
-- Runtime user: `appuser` (UID 10001)
-- Required application variables: `DATABASE_URL`, `SECRET_KEY`, `APP_ENV`
-- Health endpoint: `GET /health`
-- Kubernetes must supply a database URL reachable from the Pod. For in-cluster PostgreSQL use its Kubernetes Service DNS name; do not reuse the Compose-only hostname `db` unless the Kubernetes Service is explicitly named `db`.
-
-To load the locally built image into Minikube (run on the machine hosting the Minikube cluster):
-
-```bash
-minikube image load securelearn-web:stage2
-```
-
-Set the Deployment image to `securelearn-web:stage2` and `imagePullPolicy: IfNotPresent` when using the locally loaded image. Supply secrets through a Kubernetes Secret, not committed YAML literals. The dedicated receiver package and exact runtime contract are documented in [handoff/container-engineer/README.md](handoff/container-engineer/README.md).
-
-## Current verification boundary
-
-The recorded Stage 2 evidence includes the Docker build/runtime checks and persistence demonstrations captured in the evidence set. The 2026-12-06 Linux revalidation reran Compose configuration, service health, the HTTP health endpoint, PostgreSQL readiness, all 14 selected unit tests, the application smoke test, and the integration smoke test successfully. The seed-validation script has not been verified against a separate disposable database and is not claimed as passed. These results do not assert completion of the VM, Kubernetes or Hybrid deployment stages.
-
-## Further documentation
-
-- [Architecture](docs/architecture.md)
-- [Implementation plan](docs/implementation-plan-full.md)
-- [Testing plan](docs/testing.md)
-- [Measurements](docs/measurements.md)
-- [Handoff log](docs/handoff_log.md)
-- [Stage 2 Docker evidence](evidence/stage-2-docker/README.md)
+The project team reports contributor permission. The inspected source repository did not expose a root LICENSE file; attribution and the separate permission record are retained. See `docs/awareness-content-sources.md`.

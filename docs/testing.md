@@ -33,7 +33,7 @@ These are recorded developer-workstation and disposable-database results. They d
 
 ## Historical evidence
 
-evidence/stage-1-vm/application-local-smoke-test.md records an earlier workstation smoke test with the initial 8-category/12-question seed. It is historical and superseded by the current 10-category/32-question application verification. Do not use its counts as current application state.
+evidence/application/application-local-smoke-test.md records an earlier workstation smoke test with the initial 8-category/12-question seed. It is historical and superseded by the current 10-category/32-question application verification. Do not use its counts as current application state.
 
 ## Repeatable commands
 
@@ -66,16 +66,16 @@ python tests/integration_smoke.py
 
 ## Deployment acceptance
 
-- Stage 1: Ubuntu VM boots; PostgreSQL and Nginx are active; Flask connects to PostgreSQL; host browser reaches the application through Nginx on the VM IP; attempts persist; service and VM restart behavior is verified.
+- Stage 1: application-only deliverables, local tests and application handoff are verified; receiver acceptance remains pending.
 - Stage 2: application and database run as separate containers on one Docker network; database data survives container recreation.
 - Stage 3: application runs with two replicas behind a Service; a deleted Pod is replaced; scaling from two to four replicas is demonstrated.
-- Stage 4: Kubernetes-hosted application reads/writes to the Stage 1 VM database; data remains after application Pods are deleted/recreated.
+- Stage 4: Kubernetes-hosted application reads/writes to the separate Hybrid VM database foundation; data remains after application Pods are deleted/recreated.
 
 Save actual commands, expected/actual results, screenshots, and logs under the matching evidence/stage-* directory. Do not mark a test passed without inspecting its output.
 
 ## Open verification
 
 - Full manual WCAG 2.2 AA review and verified screen-reader acceptance remain open.
-- Ubuntu VM/Nginx deployment acceptance remains open.
+- Hybrid VM database foundation acceptance remains open.
 - Docker, Kubernetes, and Hybrid deployment acceptance remain open.
 - Independent penetration testing has not been performed.

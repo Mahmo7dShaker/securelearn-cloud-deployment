@@ -5,20 +5,20 @@
 
 ## Objective and topology
 
-Run PostgreSQL on the Ubuntu VM prepared in Stage 1. Run the containerized Flask application as a Deployment on the Stage 3 Kubernetes cluster and connect to PostgreSQL using the VM's reachable IP address. Verify stored quiz data remains available after application Pods are deleted.
+Run PostgreSQL on the separately prepared Hybrid VM database foundation. This is not part of Stage 1. Run the containerized Flask application as a Deployment on the Stage 3 Kubernetes cluster and connect to PostgreSQL using the VM's reachable IP address. Verify stored quiz data remains available after application Pods are deleted.
 
 ```mermaid
 flowchart TB
     User[Browser / test client] --> SVC[Kubernetes Flask Service]
     SVC --> APP[Flask Deployment Pods]
-    APP -->|VM reachable IP / PostgreSQL| VMDB[(PostgreSQL on Stage 1 Ubuntu VM)]
+    APP -->|VM reachable IP / PostgreSQL| VMDB[(PostgreSQL on Hybrid Ubuntu VM database foundation)]
 ```
 
-Stage 4 uses the Stage 1 VM PostgreSQL service. It does not use the in-cluster PostgreSQL Service from Stage 3. Do not run a second database for the Hybrid target unless an approved project change revises the proposal.
+Stage 4 uses the Hybrid VM database foundation PostgreSQL service. It does not use the in-cluster PostgreSQL Service from Stage 3. Do not run a second database for the Hybrid target unless an approved project change revises the proposal.
 
 ## Preconditions and handoffs
 
-- Stage 1 VM and PostgreSQL are deployed and their actual reachable IP and connectivity details are recorded.
+- Hybrid VM database foundation and PostgreSQL are deployed and their actual reachable IP and connectivity details are recorded.
 - Stage 2 Flask image is built and its exact tag/digest is known.
 - Stage 3 Kubernetes cluster, Flask Deployment, and Service are available.
 - Amr hands over the reviewed Stage 3 manifests and identifies the database environment-variable/Secret reference to change for Hybrid.
@@ -29,7 +29,7 @@ Stage 4 uses the Stage 1 VM PostgreSQL service. It does not use the in-cluster P
 
 | ID | Proposal acceptance criterion | Verification | Required evidence |
 |---|---|---|---|
-| HYB-01 | PostgreSQL runs on the Ubuntu VM prepared in Stage 1 | Verify the Stage 1 PostgreSQL service and database identity | evidence/stage-4-hybrid/HYB-01-vm-database.txt |
+| HYB-01 | PostgreSQL runs on the separate Hybrid VM database foundation | Verify the Hybrid VM PostgreSQL service and database identity | evidence/stage-4-hybrid/HYB-01-vm-database.txt |
 | HYB-02 | Containerized Flask application runs as a Deployment on the Stage 3 Kubernetes cluster | Inspect Deployment, exact image tag, Pod readiness, and Service | evidence/stage-4-hybrid/HYB-02-flask-deployment.txt |
 | HYB-03 | Flask connects to PostgreSQL using the VM's reachable IP address | Verify route/connectivity and confirm the Flask DB endpoint is the VM IP, not the Stage 3 internal DB Service | evidence/stage-4-hybrid/HYB-03-network.txt and HYB-03-database-endpoint.txt |
 | HYB-04 | Stored quiz data remains available after application Pods are deleted | Create a synthetic quiz result, record its result ID, delete the Flask Pods, wait for Deployment replacements, then retrieve the same result and verify it remains in the VM database | evidence/stage-4-hybrid/HYB-04-pod-recreation-persistence.txt |
@@ -47,4 +47,4 @@ Store evidence under evidence/stage-4-hybrid/. Do not expose PostgreSQL broadly 
 
 ## Acceptance gate
 
-Stage 4 is Accepted only when all four proposal criteria pass, evidence is retained, known limitations are documented, and the receiver records acceptance. The decisive persistence test must show that the same quiz result remains retrievable after application Pod deletion/recreation while PostgreSQL continues running on the Stage 1 VM.
+Stage 4 is Accepted only when all four proposal criteria pass, evidence is retained, known limitations are documented, and the receiver records acceptance. The decisive persistence test must show that the same quiz result remains retrievable after application Pod deletion/recreation while PostgreSQL continues running on the Hybrid VM database foundation.
