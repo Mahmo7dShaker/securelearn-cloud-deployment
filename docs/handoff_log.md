@@ -84,3 +84,20 @@ Record every formal transfer between team members. A sender's completion note is
 - **Receiver decision:** Not applicable to this validation refresh; Kubernetes acceptance remains pending.
 - **Date:** 2026-12-06.
 - **Next owner / action:** Team Lead to commit/push the verified changes and synchronize the Windows branch; Kubernetes Engineer to perform receiver-side image/deployment acceptance.
+
+
+## Stage 1 / VM database foundation — verification update (2026-12-12)
+
+- **Stage:** Stage 1 VM database prerequisite and application schema upgrade; this does not constitute full Stage 1 VM application acceptance.
+- **Sender / role:** Team Lead / verification.
+- **Receiver / role:** Stage 1 reviewer and application operator.
+- **Deliverable and repository path:** `evidence/stage-1-vm/00-vm-environment-inspection.md`, `evidence/stage-1-vm/01-database-migrations-and-validation.md`, `scripts/migrate_vm.sh`.
+- **Revision:** Local main revision `c793c8a` (database visibility migration correction and VM migration runner).
+- **Database change:** Existing `securelearn_db` retained; pre-migration custom-format backup validated; all 14 repository SQL migrations applied and recorded in `schema_migrations`. Existing 44 questions, 15 lessons, 1 quiz result and 4 result answers remained intact.
+- **Tests:** 141 unit tests passed; Admin integration and LMS progress integration passed in disposable schemas; content import/idempotency and compile checks passed. Migration check skipped because optional original handoff schema is absent.
+- **Security:** No credential values committed. Seeded account credential rotation remains required before public exposure.
+- **Evidence:** `evidence/stage-1-vm/01-database-migrations-and-validation.md`.
+- **Open issues:** Nginx and persistent Gunicorn/Flask service are not deployed; host-browser quiz/persistence and reboot tests remain open. Disk free space is approximately 469 MB (98% used). VMware is in use while the proposal specifies VirtualBox; equivalence approval is pending.
+- **Receiver decision:** Pending — database migration/test evidence is recorded; full VM deployment is not offered for acceptance.
+- **Date:** 2026-12-12.
+- **Next owner / action:** Resolve VM storage safely, rotate seeded credentials, deploy Flask/Gunicorn and Nginx, test from Windows host, and obtain explicit virtualization-platform approval.

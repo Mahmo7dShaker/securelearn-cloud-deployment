@@ -75,7 +75,8 @@ SET sort_order = ranked.position
 FROM ranked
 WHERE ranked.id = q.id AND q.sort_order = 0;
 
-UPDATE quizzes SET is_public = FALSE WHERE is_public IS DISTINCT FROM FALSE;
+-- Preserve is_public values established by migration_users.sql.
+-- Existing quizzes remain public; newly created quizzes keep the application default (private).
 UPDATE quizzes SET passing_score = 70 WHERE passing_score IS NULL;
 
 CREATE TABLE IF NOT EXISTS lesson_progress (

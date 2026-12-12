@@ -1,41 +1,52 @@
 # Stage 1 — Virtual Machine Deployment
 
-**Status:** In Progress; deployment acceptance not evidenced.
-**Proposal source:** Updated SecureLearn proposal, Stage 1 description.
+**Status:** In Progress — existing VMware Ubuntu guest and PostgreSQL database are confirmed; database migrations and automated application tests pass. Full VM application/Nginx/host-browser acceptance remains open.
+**Latest environment evidence:** `evidence/stage-1-vm/00-vm-environment-inspection.md`.
+**Latest database evidence:** `evidence/stage-1-vm/01-database-migrations-and-validation.md`.
 
 ## Objective and topology
 
-Create an Ubuntu Server VM using VirtualBox. Run the Flask service behind Nginx so it can be opened from the host browser. Run PostgreSQL on the VM. The selected implementation target is:
+The proposal specifies an Ubuntu Server VM using VirtualBox. Run the Flask service behind Nginx so it can be opened from the host browser. Run PostgreSQL on the VM.
+
+Target topology:
 
 Host browser → Nginx (VM port 80) → Gunicorn/Flask (127.0.0.1:5000) → PostgreSQL (127.0.0.1:5432).
 
-The proposal permits the data store on the same VM or on a second VM; this project plan selects the same VM. Record the actual VM IP and allocated resources rather than assuming values.
+The selected implementation target keeps PostgreSQL on the same VM. Record actual VM IP and allocated resources rather than assuming values.
 
-## Preconditions
+## Verified work
 
-- Application Developer has handed off a reproducible application revision, schema/seed/import steps, environment contract, health endpoint, and local test results.
-- VM Engineer records VirtualBox version, Ubuntu release, CPU/RAM/disk allocation, network mode, VM IP, and package versions.
-- Credentials are provisioned securely and are not committed.
+- An existing Ubuntu 26.04.1 LTS VMware guest is running at `192.168.73.128`.
+- PostgreSQL 18.6 is active and accepts local connections.
+- Existing `securelearn_db` was backed up, upgraded through all 14 repository SQL migrations, and verified without loss of existing questions, lessons, quiz results, or answers.
+- Application role permissions were checked and granted as required.
+- 141 unit tests, Admin integration, LMS progress integration, content import/idempotency, and compile checks passed. Integration tests used disposable schemas and left none behind.
 
-## Acceptance criteria and evidence
+See the evidence files above for commands, scope, counts, and limitations.
 
-| ID | Acceptance criterion | Verification | Required evidence |
-|---|---|---|---|
-| VM-01 | Ubuntu Server VM is created in VirtualBox and boots | Start/reboot VM and inspect console/login | evidence/stage-1-vm/VM-01-boot.png, VM settings screenshot |
-| VM-02 | VM is reachable from host | Record guest IP; test host-to-VM reachability and HTTP port | VM-02-network.txt, host command output |
-| VM-03 | PostgreSQL runs on the VM | Check service status and connect locally; record version | VM-03-postgresql.txt |
-| VM-04 | Flask runs on the VM and connects to PostgreSQL | Check systemd service and /health; execute one DB-backed request | VM-04-app-health.txt, redacted logs |
-| VM-05 | Nginx serves the app to the host browser | Run nginx -t; inspect listener; open http://<VM-IP>/ from host | VM-05-nginx.txt, host-browser screenshot |
-| VM-06 | Quiz workflow works through Nginx | Submit a test quiz through host browser; inspect score and feedback | VM-06-quiz.png, redacted request/log output |
-| VM-07 | Result is stored and retrievable | Confirm result appears in /history and query matching test record | VM-07-persistence.txt, screenshot |
-| VM-08 | Setup is repeatable | Another contributor follows the runbook from a clean VM or documented reset | VM-08-reproduction.md, operator/revision |
-| VM-09 | Restart behaviour is verified | Restart Flask/Nginx and reboot VM; repeat health and browser checks | VM-09-restart.txt, before/after logs |
-| VM-10 | Environment and actual resource baseline is recorded | Capture CPU/RAM/disk allocation, OS and software versions | VM-10-environment.md |
+## Remaining acceptance criteria
 
-## Runbook and evidence
+| ID | Acceptance criterion | Current state |
+|---|---|---|
+| VM-01 | Ubuntu VM created in VirtualBox and boots | VMware guest exists; proposal requires VirtualBox. Equivalence approval is open. |
+| VM-02 | VM reachable from host | Guest IP recorded; host reachability and port checks not yet evidenced. |
+| VM-03 | PostgreSQL runs on VM | **PASS** — PostgreSQL 18.6 active; local connection and database verified. |
+| VM-04 | Flask runs on VM and connects to PostgreSQL | DB integration tests pass; persistent VM service and /health are not deployed/evidenced. |
+| VM-05 | Nginx serves app to host browser | **OPEN** — Nginx absent. |
+| VM-06 | Quiz workflow through Nginx | **OPEN**. |
+| VM-07 | Result stored and retrievable through deployed app | Existing data preserved; deployed workflow not evidenced. |
+| VM-08 | Setup is repeatable | Runbooks exist; clean-VM reproduction not demonstrated. |
+| VM-09 | Restart/reboot behaviour verified | **OPEN**. |
+| VM-10 | Environment/resources recorded | **PARTIAL** — OS, IP, memory, disk and PostgreSQL recorded; VM allocation/version evidence incomplete. |
 
-Use deployment/vm/ubuntu-setup.md and deployment/vm/postgresql-setup.md. Store actual evidence under evidence/stage-1-vm/. Evidence must include date/operator, application revision, exact command/action, expected and actual result, pass/fail, and relevant redacted logs/screenshots.
+## Blocking constraints
+
+- Root filesystem has approximately 469 MB free of 20 GB (98% used). Do not install Nginx/Gunicorn system-wide or start additional cluster workloads until storage is safely addressed.
+- Nginx is not installed and the `securelearn` systemd unit is absent.
+- The project proposal says VirtualBox; the observed guest is VMware. Obtain course approval before claiming VM-01.
+- Rotate the seeded administrator and student credentials before exposing the application.
+- Never commit environment files, passwords, tokens, or database credentials.
 
 ## Acceptance gate
 
-Stage 1 can be marked Accepted only when all mandatory criteria above pass, the VM runbook is reproducible, issues are recorded, and the receiver/reviewer decision is entered in docs/handoff_log.md.
+Stage 1 remains **In Progress** until all mandatory criteria pass, the host-browser quiz and persistence workflow is evidenced, restart/reboot behaviour is verified, the runbook is reproducible, and the receiver/reviewer decision is recorded in `docs/handoff_log.md`.
