@@ -115,3 +115,22 @@ Record every formal transfer between team members. A sender's completion note is
 - **Security:** Existing environment values were not printed or committed. Script creates a root-owned protected environment file from the existing environment. HTTP only; TLS not configured.
 - **Receiver decision:** Pending.
 - **Next owner / action:** Run `sudo bash scripts/deploy_vm.sh` from the repository root, then verify service status and Windows-host access.
+
+
+## Stage 2 — final Docker runtime acceptance and local image handoff (2026-12-12)
+
+- **Stage:** Stage 2 — Docker deployment; final acceptance of the committed Docker configuration and local image artifact.
+- **Sender / role:** Team Lead / final verification.
+- **Receiver / role:** Kubernetes Engineer (Amr) — local image archive supplied; receiver-side Kubernetes acceptance remains pending.
+- **Source:** Clean source archive from `main`, commit `caf6dac7e7157a2f203866efe3ca1437b1ac2a6c`. The source `scripts/migrate.py` blob was verified against `main`. The active Windows checkout's unrelated modifications and untracked fixtures were excluded and left untouched.
+- **Docker environment:** Docker Engine 29.8.1; Compose v5.5.1; `linux/amd64`.
+- **Runtime verification:** Compose configuration passed with a disposable environment file; image build passed; configured `postgres:17-alpine` ran PostgreSQL 17.12; app and DB containers healthy; 14 migration ledger rows; `GET /health` returned HTTP 200 with database connected; homepage HTTP 200; guest learner route HTTP 302; app ran as non-root `appuser`.
+- **Persistence verification:** A disposable marker remained in the named volume after database container recreation and after application container recreation. Both containers received new container IDs and returned healthy; application health and homepage continued to pass.
+- **Image:** `securelearn-web:stage2-main-caf6dac-acceptance-20261212`; image ID / local digest `sha256:a24d8ea6279917f172535afffdf746e90f71f2df77027da9e9ed01bd283c5055`.
+- **Local handoff artifact:** `Downloads/SecureLearn-Stage2-Handoff-20261212/securelearn-web-stage2-main-caf6dac-acceptance-20261212.tar`; SHA-256 `A65515337A2CA115D934FFDD1A4CAB676CA519447963B8D306D9207150DBA5E9`; load with `docker load -i securelearn-web-stage2-main-caf6dac-acceptance-20261212.tar`.
+- **Evidence:** `evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md`.
+- **Receiver decision:** Pending — receiver must obtain the TAR archive, verify the SHA-256, load the image on the Minikube host, configure Kubernetes database Service DNS and Secret, validate Pod probes, and explicitly record Accepted / Rejected / Accepted with issues.
+- **Registry status:** No external registry push was performed. The local archive is the image handoff artifact; do not describe it as a published registry image.
+- **Stage decision:** Stage 2 Docker runtime acceptance is **Accepted**. Stage 3 Kubernetes and Stage 4 Hybrid remain unaccepted.
+- **Date:** 2026-12-12.
+- **Next owner / action:** Amr — complete receiver-side image transfer and Stage 3 deployment validation, then record the actual Kubernetes image digest and receiver decision.
