@@ -50,3 +50,11 @@ See the evidence files above for commands, scope, counts, and limitations.
 ## Acceptance gate
 
 Stage 1 remains **In Progress** until all mandatory criteria pass, the host-browser quiz and persistence workflow is evidenced, restart/reboot behaviour is verified, the runbook is reproducible, and the receiver/reviewer decision is recorded in `docs/handoff_log.md`.
+
+
+## Disk and application pre-deployment update (2026-12-12)
+
+- The VMware virtual disk and Ubuntu root partition/filesystem have now been expanded to 30 GB. Current root usage is approximately 65%, with 9.9 GB available. See `evidence/stage-1-vm/02-disk-expansion-and-app-predeployment.md`.
+- Production-mode Flask test-client checks pass: homepage HTTP 200 and `/health` HTTP 200 with PostgreSQL connected.
+- The persistent Gunicorn/systemd and Nginx deployment script is available at `scripts/deploy_vm.sh` and passed shell syntax validation. It has not yet been run with root privileges.
+- Stage 1 remains **In Progress** until Nginx/systemd deployment, Windows-host browser workflow, quiz-result persistence, restart/reboot evidence, and VMware equivalence approval are complete.

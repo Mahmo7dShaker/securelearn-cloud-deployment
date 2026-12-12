@@ -101,3 +101,17 @@ Record every formal transfer between team members. A sender's completion note is
 - **Receiver decision:** Pending — database migration/test evidence is recorded; full VM deployment is not offered for acceptance.
 - **Date:** 2026-12-12.
 - **Next owner / action:** Resolve VM storage safely, rotate seeded credentials, deploy Flask/Gunicorn and Nginx, test from Windows host, and obtain explicit virtualization-platform approval.
+
+
+## Stage 1 VM disk expansion and pre-deployment verification (2026-12-12)
+
+- **Stage:** Stage 1 VM — disk capacity recovery and application pre-deployment.
+- **Sender / role:** Team Lead / verification.
+- **Receiver / role:** Stage 1 reviewer and VM operator.
+- **Deliverables:** `evidence/stage-1-vm/02-disk-expansion-and-app-predeployment.md`, `scripts/deploy_vm.sh`, updated `docs/stages/stage-1-vm.md` and `deployment/vm/README.md`.
+- **Disk result:** VMware disk and Ubuntu root partition/filesystem now 30 GB; approximately 9.9 GB free and 65% usage.
+- **Application checks:** Flask production-mode test client returned HTTP 200 for homepage and `/health`; health response confirmed PostgreSQL connected. Existing DB `securelearn_db`, role `securelearn_app`, PostgreSQL 18.6.
+- **Deployment status:** Script syntax validation passed. Nginx/systemd deployment script has not yet been run with root privileges; Windows-host browser test and quiz-result persistence remain open.
+- **Security:** Existing environment values were not printed or committed. Script creates a root-owned protected environment file from the existing environment. HTTP only; TLS not configured.
+- **Receiver decision:** Pending.
+- **Next owner / action:** Run `sudo bash scripts/deploy_vm.sh` from the repository root, then verify service status and Windows-host access.
