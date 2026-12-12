@@ -91,3 +91,12 @@ Amr, with Sama's support, hands the Integration & Measurement Lead:
 ## Acceptance gate
 
 Stage 3 is Accepted only when all proposal criteria above pass, Amr reviews the integrated baseline, evidence is complete, and the Integration Lead accepts the Kubernetes handoff. Do not mark Stage 3 Accepted merely because manifests apply successfully.
+
+
+## Current VM / cluster readiness check (2026-12-12)
+
+- The existing Minikube profile `minikube` is present but stopped. No running Kubernetes cluster is available for acceptance.
+- The attempted separate acceptance profile could not be started because of the VM's resource constraints; only the incomplete temporary profile was removed. The existing stopped profile was preserved.
+- Root filesystem has approximately 469 MB free (98% used) and memory is approximately 4.1 GiB. Do not start Minikube or pull images until storage and resource headroom are addressed.
+- `deployment/kubernetes/namespace.yaml`, `configmap.yaml`, `deployment.yaml`, and `service.yaml` remain placeholders. They are not deployable or acceptance evidence.
+- Stage 3 therefore remains **Planned / Blocked**, not Accepted. Resume only after Stage 2 receiver handoff, usable cluster capacity, real manifests, and evidence capture are available.
