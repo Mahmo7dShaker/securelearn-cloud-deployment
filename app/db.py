@@ -1,4 +1,5 @@
 """PostgreSQL connection helpers."""
+
 import psycopg
 from flask import current_app
 from psycopg.rows import dict_row

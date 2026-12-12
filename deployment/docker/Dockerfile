@@ -17,4 +17,5 @@ EXPOSE 5000
 HEALTHCHECK --interval=15s --timeout=5s --retries=5 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:create_app()"]
+# Apply pending additive migrations before Gunicorn accepts traffic.
+CMD ["sh", "-c", "python scripts/migrate.py && exec gunicorn --bind 0.0.0.0:5000 'app:create_app()'"]

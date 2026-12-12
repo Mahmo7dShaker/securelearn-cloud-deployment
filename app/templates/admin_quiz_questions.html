@@ -1,0 +1,80 @@
+{% extends "admin_base.html" %}
+{% block title %}Questions in {{ quiz.title }} | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>{{ quiz.title }} · questions</h1>
+  <p>{{ members|length }} question(s) in this quiz, shown in this order. A question can belong to several quizzes without being copied.</p>
+</header>
+{% if errors %}
+<div class="flash error" role="alert"><strong>Nothing changed.</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% endif %}
+<p>
+  <a class="button button-secondary" href="{{ url_for('admin_quizzes.quiz_edit', quiz_id=quiz.id) }}">Quiz settings</a>
+  <a class="button button-secondary" href="{{ url_for('admin_quizzes.quiz_preview', quiz_id=quiz.id) }}">Preview quiz</a>
+  <a class="button button-secondary" href="{{ url_for('admin.question_new') }}?quiz_id={{ quiz.id }}">Write a new question here</a>
+</p>
+{% if members %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup>
+    <col class="col-num"><col><col class="col-cat"><col class="col-type"><col class="col-actions">
+  </colgroup>
+  <thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for question in members %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ question.question_text }}{% if not question.is_active %} <span class="muted">(inactive)</span>{% endif %}</td>
+    <td>{{ question.category_name or '—' }}</td>
+    <td>{{ 'Scenario' if question.question_type == 'scenario' else 'Knowledge check' }}</td>
+    <td class="admin-actions">
+      <form method="post" action="{{ url_for('admin_quizzes.quiz_questions_move', quiz_id=quiz.id, question_id=question.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="direction" value="up">
+        <button class="link-button" type="submit"{% if loop.first %} disabled{% endif %}>Up</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_quizzes.quiz_questions_move', quiz_id=quiz.id, question_id=question.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="direction" value="down">
+        <button class="link-button" type="submit"{% if loop.last %} disabled{% endif %}>Down</button>
+      </form>
+      <a href="{{ url_for('admin.question_edit', question_id=question.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin_quizzes.quiz_questions_remove', quiz_id=quiz.id, question_id=question.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button danger" type="submit">Remove</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="notice">This quiz has no questions yet. Add some below.</div>
+{% endif %}
+<section class="content-panel">
+  <h2>Add questions</h2>
+  {% if quiz.category_id %}
+  <form method="post" action="{{ url_for('admin_quizzes.quiz_questions_add', quiz_id=quiz.id) }}" class="admin-form admin-form-compact">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="source" value="category">
+    <button class="button" type="submit">Add every active question from the quiz's category</button>
+  </form>
+  {% endif %}
+  {% if available %}
+  <form method="post" action="{{ url_for('admin_quizzes.quiz_questions_add', quiz_id=quiz.id) }}" class="admin-form admin-form-compact">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="question_id">Add one question from the bank</label>
+      <select id="question_id" name="question_id" required>
+        {% for question in available %}
+        <option value="{{ question.id }}">{{ question.category_name or 'Uncategorized' }} · {{ question.question_text[:90] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Add question</button>
+  </form>
+  {% else %}
+  <p class="muted">Every active question is already in this quiz.</p>
+  {% endif %}
+</section>
+{% endblock %}

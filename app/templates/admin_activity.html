@@ -1,0 +1,36 @@
+{% extends "admin_base.html" %}
+{% block title %}Activity | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Activity log</h1>
+  <p>Every content and account change, newest first. The log is append-only.</p>
+</header>
+<form method="get" action="{{ url_for('admin.activity_log') }}" class="admin-filters">
+  <label for="entity">Area</label>
+  <select id="entity" name="entity">
+    <option value="">Everything</option>
+    {% for name in entities %}<option value="{{ name }}"{% if entity_filter == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <label for="username">Account</label>
+  <input id="username" name="username" type="text" value="{{ username_filter }}" placeholder="username">
+  <button class="button" type="submit">Filter</button>
+</form>
+{% if entries %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col class="col-when"><col class="col-role"><col class="col-num"><col class="col-role"><col></colgroup>
+  <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Area</th><th scope="col">Detail</th></tr></thead>
+  <tbody>
+  {% for entry in entries %}
+  <tr>
+    <td>{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ entry.username or 'system' }}</td>
+    <td>{{ entry.action }}{% if entry.entity_id %} #{{ entry.entity_id }}{% endif %}</td>
+    <td>{{ entry.entity }}</td>
+    <td>{{ entry.summary }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="notice">No activity recorded yet.</div>{% endif %}
+{% endblock %}

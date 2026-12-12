@@ -25,9 +25,11 @@ class ScoringTests(unittest.TestCase):
             calculate_score(9, 8)
 
     def test_production_requires_secret_key(self):
-        with patch.dict(os.environ, {"APP_ENV": "production"}, clear=True):
-            with self.assertRaises(RuntimeError):
-                create_app()
+        with (
+            patch.dict(os.environ, {"APP_ENV": "production"}, clear=True),
+            self.assertRaises(RuntimeError),
+        ):
+            create_app()
 
 
 if __name__ == "__main__":

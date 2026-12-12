@@ -1,8 +1,62 @@
 # Handoff Log
 
-Record each formal transfer. Do not mark a handoff complete based only on a verbal notification.
+Record every formal transfer between team members. A sender's completion note is not receiver acceptance; the receiver must record an explicit decision.
+
+## Stage 2 – Container Engineer to Kubernetes Engineer
+
+- **Stage:** Stage 2 – Docker deployment; runtime artifact handoff to Stage 3.
+- **Sender / role:** Yousif Alaa – Container Engineer workstream.
+- **Receiver / role:** Amr – Kubernetes Engineer.
+- **Deliverable and repository path:**
+  - Application image recipe: `deployment/docker/Dockerfile`.
+  - Compose topology: `docker-compose.yml`.
+  - Runtime/evidence contract: `evidence/stage-2-docker/README.md`.
+  - Formal receiver instructions: `handoff/kubernetes-engineer/README.md`.
+  - Test outputs: `evidence/stage-2-docker/27-unit-tests.txt` through `29-integration-test.txt`.
+- **Commit / image tag:** Source branch `stage2-docker`; handoff image tag `securelearn-web:stage2`. The image built in the Linux validation environment had image ID `sha256:b16e5da660c2d39f7930c742a561073dcd1de979cf7a7be54addfc6f03e48598`. Rebuild from the committed Dockerfile on the receiving Minikube host if this exact local image is not available there.
+- **Configuration and commands supplied:**
+  - Container port: `5000`; app command: `gunicorn --bind 0.0.0.0:5000 "app:create_app()"`.
+  - Runtime user: `appuser`, UID 10001.
+  - Required app environment: `DATABASE_URL`, `SECRET_KEY`, `APP_ENV=production`.
+  - Health endpoint: `GET /health`; connected response is HTTP 200 and `{"application":"ok","database":"connected"}`.
+  - Load locally built image on Minikube host using `minikube image load securelearn-web:stage2`; use `imagePullPolicy: IfNotPresent`.
+  - The Compose database DNS name `db` is not automatically valid in Kubernetes. Set `DATABASE_URL` to the actual Kubernetes Service DNS name for PostgreSQL. Inject secrets with a Kubernetes Secret.
+- **Tests run and result (2026-12-06):**
+  - Docker Compose configuration validation: passed.
+  - Docker Compose web and PostgreSQL services: both healthy.
+  - Unit tests: 14 passed.
+  - Smoke test: passed (health, home, quiz, scenario content and history routes).
+  - Integration smoke test inside the web container: passed; GET routes returned 200, quiz submission/result and persistence checks passed, and invalid CSRF/tampered snapshots/unexpected fields were rejected.
+  - Health endpoint: HTTP 200, application and database connected.
+  - PostgreSQL readiness: passed.
+  - Previously captured persistence tests show result retention after Compose restart and database-container recreation without deleting the named volume.
+- **Evidence path:** `evidence/stage-2-docker/`, including numbered runtime artifacts `23`–`29` and the existing screenshots under `سكرينات/`.
+- **Open issues / receiver actions:**
+  - Kubernetes Engineer must build or load the image on the Minikube host, configure the Kubernetes database Service DNS and Kubernetes Secret, and verify the Pod health/readiness probes.
+  - The exact Stage 2 image digest is local to the Linux Docker Engine unless pushed to a registry; no Docker Hub publication is claimed.
+  - Receiver acceptance has not yet been recorded.
+- **Receiver decision:** Pending – Kubernetes Engineer to reproduce image loading/deployment and record Accepted / Rejected / Accepted with issues.
+- **Date:** 2026-12-06.
+- **Next owner / action:** Amr – implement Stage 3 manifests using the supplied runtime contract, then record the actual image digest used, deployment test results and acceptance.
+
+## Stage 2 – final verification refresh (2026-12-06)
+
+- **Stage:** Stage 2 – Docker verification refresh on the Linux checkout.
+- **Sender / role:** Team Lead / verification.
+- **Receiver / role:** Container Engineer and Kubernetes Engineer (runtime contract reference).
+- **Deliverable and repository path:** Root `README.md`, `evidence/stage-2-docker/README.md`, and `handoff/container-engineer/README.md`; no deployment manifest or application runtime code changed.
+- **Commit / image tag:** Image tag `securelearn-web:stage2`; observed image ID remains `sha256:b16e5da660c2d39f7930c742a561073dcd1de979cf7a7be54addfc6f03e48598`. The Dockerfile content already matches the committed version on `stage2-docker`; no duplicate Dockerfile commit was necessary.
+- **Configuration and commands supplied:** Existing `.env` retained locally with mode 664; no secret values copied into evidence. Compose configuration validated with `docker compose config --quiet`.
+- **Tests run and result (2026-12-06):** Both Compose services healthy; `/health` returned HTTP 200 with application and database connected; PostgreSQL `pg_isready` passed; 14 unit tests passed in existing `.venv` (Python 3.14.4 / pytest 9.2.0); repository smoke test passed; integration smoke test passed including route checks, submission, persistence and security rejection checks.
+- **Environment caveats:** Windows checkout was online but its Docker Desktop Linux Engine was unavailable, and no Windows `.env` was present; no Compose run was attempted there. The production web image does not include pytest or the `tests/` directory, so unit/smoke tests were run from the repository environment. An initial attempt to invoke pytest inside the image and smoke script inside `/app` was not counted as a passing test.
+- **Evidence path:** Existing text evidence `evidence/stage-2-docker/23-final-compose-ps.txt`–`29-integration-test.txt`; the prior transcript files were not overwritten because this revalidation did not capture fresh output files. Existing screenshots under `سكرينات/` are dated 2026-12-05; no new screenshot was captured in this session.
+- **Open issues:** `tests/validate_seed.py` remains unverified against a disposable database. Kubernetes receiver acceptance remains pending. No registry push is claimed.
+- **Receiver decision:** Pending Kubernetes Engineer validation.
+- **Date:** 2026-12-06.
+- **Next owner / action:** Kubernetes Engineer to load/rebuild the image on the Minikube host, validate probes and DB Service DNS, and record acceptance.
 
 ## Entry template
+
 - **Stage:**
 - **Sender / role:**
 - **Receiver / role:**
@@ -16,17 +70,17 @@ Record each formal transfer. Do not mark a handoff complete based only on a verb
 - **Date:**
 - **Next owner / action:**
 
-## Application Developer → VM Engineer
+## Stage 2 – local validation refresh
 
-- **Stage:** 1 — VM application integration.
-- **Sender / role:** Application Developer.
-- **Receiver / role:** VM Engineer.
-- **Deliverable and repository path:** `app/`, `database/schema.sql`, `database/seed.sql`, `requirements.txt`, `.env.example`, `deployment/vm/`, `docs/application-handoff.md`.
-- **Commit / image tag:** The PR head SHA for `feature/stage-1-app-handoff` is the exact handoff revision; see the linked PR.
-- **Configuration and commands supplied:** `DATABASE_URL`, `SECRET_KEY`; Gunicorn `app:create_app()` bound to `127.0.0.1:5000`; Nginx listens on port 80 and proxies to loopback Flask; detailed instructions in `deployment/vm/`.
-- **Tests run and result:** Local PostgreSQL connection, fresh-schema seed validation, health/home/quiz/history, quiz submission and stored result retrieval passed; 6/6 unit/security checks passed on developer workstation.
-- **Evidence path:** `evidence/stage-1-vm/application-local-smoke-test.md`.
-- **Open issues:** Ubuntu VM deployment, Nginx host-browser test, VM restart/reproducibility evidence and measurements remain with VM/integration workstreams.
-- **Receiver decision:** Pending receiver review.
-- **Date:** 2026-11-28.
-- **Next owner / action:** VM Engineer deploys this branch/revision on Ubuntu and records Stage 1 evidence.
+- **Stage:** Stage 2 – Docker verification refresh.
+- **Sender / role:** Team Lead / local validation run.
+- **Receiver / role:** Project repository maintainers; Kubernetes Engineer receives the runtime contract above.
+- **Deliverable and repository path:** Test outputs in `evidence/stage-2-docker/23-final-compose-ps.txt` through `29-integration-test.txt`; updated `README.md` and Stage 2 evidence index.
+- **Commit / image tag:** Pre-commit validation on `stage2-docker`; local image tag `securelearn-web:stage2`.
+- **Configuration and commands supplied:** `docker compose config --quiet`; `.env` uses locally generated `POSTGRES_PASSWORD`, `SECRET_KEY`, and `APP_ENV=production`; secrets remain ignored by Git.
+- **Tests run and result (2026-12-06):** Compose config passed; Compose services healthy; health endpoint HTTP 200; PostgreSQL ready; 14 unit tests passed; smoke test passed; integration smoke test passed.
+- **Evidence path:** `evidence/stage-2-docker/23-final-compose-ps.txt`–`29-integration-test.txt`.
+- **Open issues:** A new screenshot could not be captured in the Linux session because screenshot/browser capture utilities were unavailable. Existing 2026-12-05 screenshots are retained and explicitly identified as prior evidence. The seed validator remains unverified against a disposable database.
+- **Receiver decision:** Not applicable to this validation refresh; Kubernetes acceptance remains pending.
+- **Date:** 2026-12-06.
+- **Next owner / action:** Team Lead to commit/push the verified changes and synchronize the Windows branch; Kubernetes Engineer to perform receiver-side image/deployment acceptance.

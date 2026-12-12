@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+{% if security_notice %}<div class="flash error" role="alert">{{ security_notice }}</div>{% endif %}
+<nav class="admin-nav" aria-label="Administration">
+  <span class="admin-badge">ADMIN</span>
+  <a href="{{ url_for('admin.dashboard') }}"{% if active_page == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+  <a href="{{ url_for('admin.categories') }}"{% if active_page in ('categories','courses') %} aria-current="page"{% endif %}>Courses</a>
+  <a href="{{ url_for('admin.questions') }}"{% if active_page == 'questions' %} aria-current="page"{% endif %}>Question Bank</a>
+  <a href="{{ url_for('admin_users.user_list') }}"{% if active_page == 'users' %} aria-current="page"{% endif %}>Students & Accounts</a>
+  <a href="{{ url_for('main.history') }}">Results</a>
+  <details class="admin-tools">
+    <summary>More tools</summary>
+    <div class="admin-tools-links">
+      <a href="{{ url_for('admin_quizzes.quiz_list') }}">All quizzes</a>
+      <a href="{{ url_for('admin.modules') }}">All lessons</a>
+      <a href="{{ url_for('admin.quiz_settings') }}">Quiz settings</a>
+      <a href="{{ url_for('admin.content') }}">Import / export</a>
+      <a href="{{ url_for('admin_backups.backup_list') }}">Backups</a>
+      <a href="{{ url_for('admin.feedback_list') }}">Feedback</a>
+      <a href="{{ url_for('admin.analytics') }}">Analytics</a>
+      <a href="{{ url_for('admin.activity_log') }}">Activity log</a>
+      <a href="{{ url_for('auth.change_password') }}">My password</a>
+    </div>
+  </details>
+  <form method="post" action="{{ url_for('admin.logout') }}" class="admin-logout">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <button class="button button-secondary" type="submit">Sign out</button>
+  </form>
+</nav>
+{% block admin_content %}{% endblock %}
+{% endblock %}

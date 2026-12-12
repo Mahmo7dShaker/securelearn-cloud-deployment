@@ -1,0 +1,114 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ 'Edit question' if question_id else 'New question' }} | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>{{ 'Edit question #' ~ question_id if question_id else 'New question' }}</h1>
+  <p>Content is validated on the server: 2 to {{ option_count }} options, one correct answer, and an explanation for the result page.</p>
+</header>
+{% if quiz_usage %}
+<div class="notice">This question is used by {{ quiz_usage }} quiz(zes). Editing it changes it everywhere it is used. To change it for one quiz only, use Duplicate and swap the copy into that quiz.</div>
+{% endif %}
+{% if errors %}
+<div class="flash error" role="alert"><strong>Nothing was saved.</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if not categories %}
+<div class="notice">Create a category first, then add questions to it.</div>
+{% else %}
+<form method="post" class="admin-form" action="{{ url_for('admin.question_edit', question_id=question_id) if question_id else url_for('admin.question_new') }}">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="category_id">Category</label>
+    <select id="category_id" name="category_id" required>
+      {% for category in categories %}<option value="{{ category.id }}"{% if values.category_id|string == category.id|string %} selected{% endif %}>{{ category.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="question_type">Question type</label>
+    <select id="question_type" name="question_type">
+      <option value="mcq"{% if values.question_type == 'mcq' %} selected{% endif %}>Knowledge check (MCQ)</option>
+      <option value="scenario"{% if values.question_type == 'scenario' %} selected{% endif %}>Scenario</option>
+      <option value="true_false"{% if values.question_type == 'true_false' %} selected{% endif %}>True or false</option>
+      <option value="multi_select"{% if values.question_type == 'multi_select' %} selected{% endif %}>Multi-select (several correct answers)</option>
+      <option value="fill_in"{% if values.question_type == 'fill_in' %} selected{% endif %}>Fill in (one line)</option>
+      <option value="short_answer"{% if values.question_type == 'short_answer' %} selected{% endif %}>Short answer (a few lines)</option>
+      <option value="matching"{% if values.question_type == 'matching' %} selected{% endif %}>Matching pairs</option>
+      <option value="ordering"{% if values.question_type == 'ordering' %} selected{% endif %}>Put in order</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="difficulty">Difficulty</label>
+    <select id="difficulty" name="difficulty">
+      <option value="beginner"{% if values.difficulty == 'beginner' %} selected{% endif %}>Beginner</option>
+      <option value="intermediate"{% if values.difficulty == 'intermediate' %} selected{% endif %}>Intermediate</option>
+      <option value="advanced"{% if values.difficulty == 'advanced' %} selected{% endif %}>Advanced</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="points">Points</label>
+    <input id="points" name="points" type="number" min="1" max="100" step="1" value="{{ values.points }}" required>
+  </div>
+  <div class="field">
+    <label for="topic">Topic (optional)</label>
+    <input id="topic" name="topic" type="text" maxlength="80" value="{{ values.topic }}" placeholder="e.g. Email attachments">
+  </div>
+  <div class="field">
+    <label for="tags">Tags (comma separated, up to 10)</label>
+    <input id="tags" name="tags" type="text" value="{{ values.tags }}" placeholder="phishing, email, urgency">
+  </div>
+  <div class="field">
+    <label for="question_text">Question text</label>
+    <textarea id="question_text" name="question_text" rows="3" maxlength="2000" required>{{ values.question_text }}</textarea>
+  </div>
+  <div class="field">
+    <label for="scenario_context">Scenario context (optional, shown above the options)</label>
+    <textarea id="scenario_context" name="scenario_context" rows="3" maxlength="2000">{{ values.scenario_context }}</textarea>
+  </div>
+  <div class="field">
+    <label for="accepted_answers">Accepted answers (fill-in and short answer, one per line)</label>
+    <textarea id="accepted_answers" name="accepted_answers" rows="3" placeholder="phishing">{{ values.accepted_answers }}</textarea>
+    <p class="muted">Matching ignores capital letters and extra spaces.</p>
+  </div>
+  <div class="field">
+    <label for="match_pairs">Matching pairs (one per line as <code>left | right</code>)</label>
+    <textarea id="match_pairs" name="match_pairs" rows="4" placeholder="Password | Something only you know">{{ values.match_pairs }}</textarea>
+  </div>
+  <fieldset class="admin-fieldset">
+    <legend>Answer options and the correct answer</legend>
+    <p class="muted">For "Put in order", list the items in the correct order here. Text and matching
+      questions ignore these options.</p>
+    <p class="muted">A true-or-false question always has the options True and False. For a
+      multi-select question mark every correct option with the second box.</p>
+    {% for index in range(option_count) %}
+    <div class="option-row">
+      <label class="option-radio">
+        <input type="radio" name="correct_option" value="{{ index }}"{% if values.correct_option|string == index|string %} checked{% endif %} required>
+        <span>Correct</span>
+      </label>
+      <label class="option-radio">
+        <input type="checkbox" name="correct_option_{{ index }}" value="1"{% if index in (values.correct_options or []) %} checked{% endif %}>
+        <span>Also correct</span>
+      </label>
+      <label class="sr-only" for="option_{{ index }}">Option {{ index + 1 }}</label>
+      <input id="option_{{ index }}" name="option_{{ index }}" type="text" maxlength="500" value="{{ values.options[index] if values.options|length > index else '' }}" placeholder="Option {{ index + 1 }}{% if index >= 2 %} (optional){% endif %}">
+    </div>
+    {% endfor %}
+  </fieldset>
+  <div class="field">
+    <label for="explanation">Explanation shown after submission</label>
+    <textarea id="explanation" name="explanation" rows="3" maxlength="3000" required>{{ values.explanation }}</textarea>
+  </div>
+  <div class="field field-inline">
+    <input type="hidden" name="is_active" value="0">
+    <label class="option"><input type="checkbox" name="is_active" value="1"{% if values.is_active %} checked{% endif %}> <span>Active (appears in quizzes)</span></label>
+  </div>
+  <div class="admin-form-actions">
+    {% if values.id %}
+  <p class="muted"><a href="{{ url_for('admin.question_history', question_id=values.id) }}">See the history of this question</a></p>
+  {% endif %}
+  <button class="button" type="submit">{{ 'Save changes' if question_id else 'Create question' }}</button>
+    <a class="button button-secondary" href="{{ url_for('admin.questions') }}">Cancel</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

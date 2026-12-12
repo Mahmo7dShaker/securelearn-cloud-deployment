@@ -1,48 +1,41 @@
-# SecureLearn Documentation Index
+# Documentation Index
 
-## Current project status
-SecureLearn is a Flask/PostgreSQL awareness application followed by a three-stage deployment roadmap.
+## Project status
 
-- **Stage 1 - Application:** implemented and locally tested; receiver acceptance is pending PR #2 review.
-- **Stage 2 - Docker:** planned; configuration requires implementation and runtime verification.
-- **Stage 3 - Kubernetes:** planned; manifests and in-cluster database workload require implementation and Minikube verification.
-- **Stage 4 - Hybrid:** planned; cross-environment connectivity and persistence acceptance remain open.
-- **Hybrid VM database foundation:** separate infrastructure prerequisite for Stage 4; not Stage 1.
-- **Deployment measurements:** Not measured; see `measurements.md`.
-- **Accessibility:** full manual WCAG 2.2 AA and verified screen-reader acceptance remain open.
+SecureLearn is a Flask and PostgreSQL learning management system for cybersecurity awareness. The application includes student learning flows, lesson and quiz progress tracking, and administrative content management.
+
+The repository contains deployment configurations for Docker, VM, Kubernetes, and hybrid environments. The presence of deployment files does not by itself mean that each target has been deployed or accepted. Use the evidence directory and the stage documents for verified deployment status.
 
 ## Recommended reading order
-1. `project-scope.md`
-2. `architecture.md`
-3. `requirements-traceability-matrix.md`
-4. `implementation-plan-full.md`
-5. `stage-1-execution-plan-full.md`
-6. `testing.md`
-7. `security-and-risk-assessment.md`
-8. `team-roles-and-handoffs.md` and `handoff_log.md`
-9. `measurements.md`
-10. Stage documents under `stages/`
+
+1. [Project scope](project-scope.md)
+2. [Architecture](architecture.md)
+3. [Glossary](glossary.md)
+4. [Testing](testing.md)
+5. [Security and risk assessment](security-and-risk-assessment.md)
+6. [Deployment readiness](deployment-readiness-review.md)
+7. [Stage plans](stages/)
+8. [Architecture decisions](adr/)
 
 ## Document map
-- `project-scope.md` - Stage 1 application-only boundary and deployment stages.
-- `architecture.md` - application architecture and target deployment designs.
-- `requirements-traceability-matrix.md` - Stage 1 application criteria, VM foundation prerequisite, and Stage 2-4 requirements.
-- `implementation-plan-full.md` - project-wide execution plan.
-- `stage-1-execution-plan-full.md` - Stage 1 application plan and acceptance gate.
-- `vm-foundation-plan.md` - separate VM/PostgreSQL prerequisite needed for Hybrid.
-- `team-roles-and-handoffs.md` - workstream responsibilities and dependencies.
-- `handoff_log.md` - actual transfers and receiver decisions.
-- `testing.md` - test strategy and current verification status.
-- `measurements.md` - five evaluation dimensions.
-- `deployment-readiness-review.md` - stage readiness and blockers.
-- `security-and-risk-assessment.md` - controls, risks and evidence status.
-- `stages/` - Stage 1 application, VM foundation prerequisite, and Stage 2-4 status/acceptance.
-- `adr/` - architecture decision records.
 
-## Evidence locations
-- `../TEST_RESULTS.md` - current application verification summary.
-- `../evidence/application/` - application-local smoke-test evidence.
-- `../evidence/vm-foundation/` - reserved for actual Hybrid VM prerequisite evidence.
-- Other deployment evidence belongs under `../evidence/stage-2-docker/`, `../evidence/stage-3-kubernetes/`, and `../evidence/stage-4-hybrid/`.
+- `project-scope.md` — current application capabilities and exclusions.
+- `architecture.md` — application structure and deployment architecture.
+- `testing.md` — test strategy and execution requirements.
+- `security-and-risk-assessment.md` — security controls and known risks.
+- `deployment-readiness-review.md` — deployment readiness and outstanding requirements.
+- `measurements.md` — deployment comparison dimensions.
+- `glossary.md` — project terminology.
+- `awareness-content-sources.md` — content attribution and references.
+- `team-roles-and-handoffs.md` and `handoff_log.md` — project coordination history.
+- `stages/` — deployment-stage plans and acceptance records.
+- `adr/` — architecture decision records.
+- `history/` — archived reports and historical project notes; not the current source of truth.
 
-Use Planned, In Progress, Implemented, Tested, Accepted, Blocked and Deprecated precisely. Evidence paths are not evidence until actual results are retained and reviewed.
+## Evidence
+
+Deployment evidence is stored under [../evidence](../evidence). Evidence must distinguish local development checks from deployment acceptance and must not contain credentials, tokens, or other secrets.
+
+## Documentation standards
+
+Use explicit status terms such as Planned, In Progress, Implemented, Tested, Accepted, Blocked, and Deprecated. Do not describe a deployment stage as complete without verifiable evidence. Keep operational instructions aligned with the active application and configuration.

@@ -1,0 +1,84 @@
+{% extends "admin_base.html" %}
+{% block title %}Questions | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Question bank</h1>
+  <p>{{ questions|length }} question(s) match the current filter. Questions are independent of quizzes: one question can sit in several quizzes without being copied.</p>
+</header>
+<form method="get" action="{{ url_for('admin.questions') }}" class="admin-filters">
+  <label for="q">Search</label>
+  <input id="q" name="q" type="search" value="{{ term }}" placeholder="Question text">
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    <option value="all"{% if status_filter == 'all' %} selected{% endif %}>All</option>
+    <option value="active"{% if status_filter == 'active' %} selected{% endif %}>Active</option>
+    <option value="inactive"{% if status_filter == 'inactive' %} selected{% endif %}>Inactive</option>
+  </select>
+  <label for="category">Category</label>
+  <select id="category" name="category">
+    <option value="">All categories</option>
+    {% for category in categories %}<option value="{{ category.id }}"{% if category_filter == category.id %} selected{% endif %}>{{ category.name }}</option>{% endfor %}
+  </select>
+  <label for="difficulty">Difficulty</label>
+  <select id="difficulty" name="difficulty">
+    <option value="">Any</option>
+    <option value="beginner"{% if difficulty_filter == 'beginner' %} selected{% endif %}>Beginner</option>
+    <option value="intermediate"{% if difficulty_filter == 'intermediate' %} selected{% endif %}>Intermediate</option>
+    <option value="advanced"{% if difficulty_filter == 'advanced' %} selected{% endif %}>Advanced</option>
+  </select>
+  <label for="tag">Tag</label>
+  <select id="tag" name="tag">
+    <option value="">Any tag</option>
+    {% for tag in tags %}<option value="{{ tag.slug }}"{% if tag_filter == tag.slug %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
+  </select>
+  <button class="button" type="submit">Filter</button>
+</form>
+<p><a class="button" href="{{ url_for('admin.question_new') }}">Add a question</a></p>
+{% if questions %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup>
+    <col class="col-id"><col><col class="col-cat"><col class="col-type"><col class="col-level"><col class="col-status"><col class="col-num"><col class="col-actions col-actions-wide">
+  </colgroup>
+  <thead><tr>
+    <th scope="col">ID</th><th scope="col">Question</th><th scope="col">Category</th>
+    <th scope="col">Type</th><th scope="col">Level</th><th scope="col">Status</th>
+    <th scope="col">Used in</th><th scope="col">Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for question in questions %}
+  <tr>
+    <td>#{{ question.id }}</td>
+    <td>
+      {{ question.question_text }}
+      {% if question.topic %}<br><span class="muted">Topic: {{ question.topic }}</span>{% endif %}
+      {% if question.tag_names %}<br><span class="muted">Tags: {{ question.tag_names }}</span>{% endif %}
+    </td>
+    <td>{{ question.category_name or 'Uncategorized' }}</td>
+    <td>{{ 'Scenario' if question.question_type == 'scenario' else 'Knowledge check' }}<br><span class="muted">{{ question.option_count }} options</span></td>
+    <td>{{ question.difficulty }}<br><span class="muted">{{ question.points }} pt{{ '' if question.points == 1 else 's' }}</span></td>
+    <td>{{ 'Active' if question.is_active else 'Inactive' }}</td>
+    <td>{{ question.quiz_count }} quiz{{ '' if question.quiz_count == 1 else 'zes' }}</td>
+    <td class="admin-actions admin-actions-wrap">
+      <a href="{{ url_for('admin.question_edit', question_id=question.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin.question_duplicate', question_id=question.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">Duplicate</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.question_toggle', question_id=question.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">{{ 'Disable' if question.is_active else 'Enable' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.question_delete', question_id=question.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button danger" type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="notice">No questions match this filter.</div>
+{% endif %}
+{% endblock %}

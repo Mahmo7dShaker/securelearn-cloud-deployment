@@ -1,0 +1,43 @@
+{% extends "admin_base.html" %}
+{% block title %}Feedback | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Question feedback</h1>
+  <p>{{ open_count }} open report(s). Each one is a learner telling you something about a question.</p>
+</header>
+<form method="get" action="{{ url_for('admin.feedback_list') }}" class="admin-filters">
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    <option value="open"{% if status_filter == 'open' %} selected{% endif %}>Open</option>
+    <option value="resolved"{% if status_filter == 'resolved' %} selected{% endif %}>Resolved</option>
+    <option value="all"{% if status_filter == 'all' %} selected{% endif %}>Everything</option>
+  </select>
+  <button class="button" type="submit">Filter</button>
+</form>
+{% if reports %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col class="col-id"><col class="col-when"><col><col class="col-role"><col class="col-actions"></colgroup>
+  <thead><tr><th scope="col">ID</th><th scope="col">When</th><th scope="col">Report</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for report in reports %}
+  <tr>
+    <td>#{{ report.id }}</td>
+    <td>{{ report.created_at.strftime('%Y-%m-%d %H:%M') }}<br><span class="muted">{{ report.reporter or 'anonymous' }}</span></td>
+    <td>{{ report.message }}<br><span class="muted">Question #{{ report.question_id }}: {{ report.question_text[:120] }}</span></td>
+    <td>{{ 'Open' if report.status == 'open' else 'Resolved' }}</td>
+    <td class="admin-actions">
+      <a href="{{ url_for('admin.question_edit', question_id=report.question_id) }}">Edit question</a>
+      {% if report.status == 'open' %}
+      <form method="post" action="{{ url_for('admin.feedback_resolve', feedback_id=report.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">Resolve</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="notice">No feedback with this status.</div>{% endif %}
+{% endblock %}

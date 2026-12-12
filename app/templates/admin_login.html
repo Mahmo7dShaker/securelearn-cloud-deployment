@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Admin sign in | SecureLearn{% endblock %}
+{% block content %}
+<section class="content-panel admin-panel">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Manage quiz content</h1>
+  {% if not admin_enabled %}
+  <div class="notice">{{ message }}</div>
+  {% else %}
+  <p class="muted">Enter the ADMIN_PIN configured for this deployment to manage categories, questions, learning modules and quiz settings.</p>
+  {% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
+  {% if pin_weak %}<div class="notice">This deployment uses a PIN shorter than 8 characters. Consider a longer ADMIN_PIN.</div>{% endif %}
+  <form method="post" action="{{ url_for('admin.login') }}" class="admin-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <div class="field">
+      <label for="pin">Admin PIN</label>
+      <input id="pin" name="pin" type="password" autocomplete="current-password" required autofocus>
+    </div>
+    <button class="button" type="submit">Sign in</button>
+  </form>
+  {% endif %}
+  <p class="muted"><a class="text-link" href="{{ url_for('main.index') }}">Back to SecureLearn</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "admin_base.html" %}
+{% block title %}Accounts | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Accounts</h1>
+  <p>Administrators manage content; students take quizzes and keep their own attempt history.</p>
+</header>
+{% for error in errors %}<div class="flash error" role="alert">{{ error }}</div>{% endfor %}
+
+<form method="post" action="{{ url_for('admin_users.user_create') }}" class="admin-form">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <h2>Create an account</h2>
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" value="{{ values.get('username', '') }}" maxlength="40" required>
+  <label for="display_name">Display name (optional)</label>
+  <input id="display_name" name="display_name" type="text" value="{{ values.get('display_name', '') }}" maxlength="100">
+  <label for="role">Account type</label>
+  <select id="role" name="role">
+    <option value="student"{% if values.get('role') != 'admin' %} selected{% endif %}>Student</option>
+    <option value="admin"{% if values.get('role') == 'admin' %} selected{% endif %}>Administrator</option>
+  </select>
+  <label for="password">Initial password</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" required>
+  <p class="muted">At least 8 characters, with a letter and a digit. Tell the person to change it after signing in.</p>
+  <button class="button" type="submit">Create account</button>
+</form>
+
+{% if users %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col class="col-id"><col><col class="col-role"><col class="col-status"><col class="col-when"><col class="col-actions col-actions-wide"></colgroup>
+  <thead><tr>
+    <th scope="col">ID</th><th scope="col">Account</th><th scope="col">Type</th><th scope="col">Status</th>
+    <th scope="col">Last sign-in</th><th scope="col">Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for user in users %}
+  <tr>
+    <td>#{{ user.id }}</td>
+    <td>{{ user.username }}{% if user.display_name %}<br><span class="muted">{{ user.display_name }}</span>{% endif %}
+      {% if user.username in demo_usernames and not user.password_changed_at %}<br><span class="muted">Demo password still in use</span>{% endif %}</td>
+    <td>{{ 'Admin' if user.role == 'admin' else 'Student' }}</td>
+    <td>{{ 'Active' if user.is_active else 'Disabled' }}{% if user.is_locked %}<br><span class="muted">Locked</span>{% endif %}</td>
+    <td>{{ user.last_login_at.strftime('%Y-%m-%d %H:%M') if user.last_login_at else 'Never' }}</td>
+    <td class="admin-actions admin-actions-wrap">
+      <form method="post" action="{{ url_for('admin_users.user_password', user_id=user.id) }}" class="admin-inline-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input name="password" type="password" autocomplete="new-password" placeholder="New password" required>
+        <button class="link-button" type="submit">Replace</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_users.user_status', user_id=user.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="{{ 'disable' if user.is_active else 'enable' }}">
+        <button class="link-button" type="submit">{{ 'Disable' if user.is_active else 'Enable' }}</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

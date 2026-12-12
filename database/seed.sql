@@ -144,3 +144,31 @@ WHERE c.slug = 'data-privacy'
 UPDATE questions
 SET category_id = (SELECT id FROM categories WHERE slug = 'phishing')
 WHERE category_id IS NULL;
+
+-- Dynamic quiz management: every category with active questions becomes one published
+-- quiz, so the student interface keeps showing the same topics. Idempotent.
+INSERT INTO quizzes (slug, title, description, category_id, status, questions_per_quiz, is_public)
+SELECT c.slug, c.name, c.description, c.id, 'published', 10, TRUE
+FROM categories c
+WHERE EXISTS (SELECT 1 FROM questions q WHERE q.category_id = c.id AND q.is_active = TRUE)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO quiz_questions (quiz_id, question_id, position)
+SELECT z.id, q.id, (ROW_NUMBER() OVER (PARTITION BY z.id ORDER BY q.id) - 1)
+FROM quizzes z
+JOIN categories c ON c.id = z.category_id AND c.slug = z.slug
+JOIN questions q ON q.category_id = c.id AND q.is_active = TRUE
+WHERE NOT EXISTS (SELECT 1 FROM quiz_questions qq WHERE qq.quiz_id = z.id)
+ON CONFLICT (quiz_id, question_id) DO NOTHING;
+
+-- Demo accounts for a fresh install. Passwords are documented in DELIVERY_REPORT.md
+-- and .env.example and must be changed after the first sign-in.
+INSERT INTO users (username, display_name, password_hash, role)
+VALUES
+    ('admin', 'Content administrator',
+     'scrypt:32768:8:1$S3R0uKs25K6ifHmK$31d7f0c74e2b1564833757925a67222df56823aad1a65e3493a7d73cf96699b142fe1580b525c4bc5759418099a6a1587b7b7378e118dc28714a0927a2d99195',
+     'admin'),
+    ('student', 'Demo student',
+     'scrypt:32768:8:1$AVxEpfMf5GIfwCKT$fd5dbe31459d08d622f44ee72f41e520d2ae95b8f74e039dafc185c7e0a1ac6c318efa6ef6d61bded1d79fee6cbf6d0d261b361fe606a70e7042c25fb2ece596',
+     'student')
+ON CONFLICT (lower(username)) DO NOTHING;

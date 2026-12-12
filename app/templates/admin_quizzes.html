@@ -1,0 +1,75 @@
+{% extends "admin_base.html" %}
+{% block title %}Quizzes | SecureLearn admin{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Quizzes</h1>
+  <p>{{ quizzes|length }} quiz(zes) match this view. Only published quizzes appear in the student interface.</p>
+</header>
+<form method="get" action="{{ url_for('admin_quizzes.quiz_list') }}" class="admin-filters">
+  <label for="q">Search</label>
+  <input id="q" name="q" type="search" value="{{ term }}" placeholder="Title or slug">
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    <option value="all"{% if status_filter == 'all' %} selected{% endif %}>All</option>
+    <option value="draft"{% if status_filter == 'draft' %} selected{% endif %}>Draft</option>
+    <option value="published"{% if status_filter == 'published' %} selected{% endif %}>Published</option>
+    <option value="archived"{% if status_filter == 'archived' %} selected{% endif %}>Archived</option>
+  </select>
+  <label for="sort">Sort</label>
+  <select id="sort" name="sort">
+    <option value="updated"{% if sort == 'updated' %} selected{% endif %}>Last updated</option>
+    <option value="title"{% if sort == 'title' %} selected{% endif %}>Title</option>
+    <option value="status"{% if sort == 'status' %} selected{% endif %}>Status</option>
+    <option value="questions"{% if sort == 'questions' %} selected{% endif %}>Most questions</option>
+  </select>
+  <button class="button" type="submit">Apply</button>
+</form>
+<p><a class="button" href="{{ url_for('admin_quizzes.quiz_new') }}">Create a quiz</a></p>
+{% if quizzes %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup>
+    <col class="col-id"><col><col class="col-cat"><col class="col-status"><col class="col-num"><col class="col-actions col-actions-wide">
+  </colgroup>
+  <thead><tr><th scope="col">ID</th><th scope="col">Quiz</th><th scope="col">Course</th><th scope="col">Status</th><th scope="col">Questions</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for quiz in quizzes %}
+  <tr>
+    <td>#{{ quiz.id }}</td>
+    <td><strong>{{ quiz.title }}</strong><br><span class="muted">{{ quiz.slug }} · {{ quiz.difficulty }}</span></td>
+    <td>{{ quiz.category_name or '—' }}</td>
+    <td>{{ quiz.status }}</td>
+    <td>{{ quiz.question_count }}</td>
+    <td class="admin-actions admin-actions-wrap">
+      <a href="{{ url_for('admin_quizzes.quiz_edit', quiz_id=quiz.id) }}">Edit</a>
+      <a href="{{ url_for('admin_quizzes.quiz_questions', quiz_id=quiz.id) }}">Questions</a>
+      <a href="{{ url_for('admin_quizzes.quiz_export', quiz_id=quiz.id) }}">Export</a>
+      <form method="post" action="{{ url_for('admin_quizzes.quiz_status', quiz_id=quiz.id) }}" class="admin-status-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <label class="sr-only" for="action_{{ quiz.id }}">Change status of {{ quiz.title }}</label>
+        <select id="action_{{ quiz.id }}" name="action">
+          {% if quiz.status == 'published' %}
+          <option value="unpublish">Unpublish</option>
+          <option value="archive">Archive</option>
+          {% elif quiz.status == 'archived' %}
+          <option value="restore">Restore</option>
+          {% else %}
+          <option value="publish">Publish</option>
+          <option value="archive">Archive</option>
+          {% endif %}
+        </select>
+        <button class="link-button" type="submit">Apply</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_quizzes.quiz_duplicate', quiz_id=quiz.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">Duplicate</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="notice">No quizzes match this view. Create one to get started.</div>
+{% endif %}
+{% endblock %}

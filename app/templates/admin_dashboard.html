@@ -1,0 +1,33 @@
+{% extends "admin_base.html" %}
+{% block title %}LMS dashboard | SecureLearn{% endblock %}
+{% block admin_content %}
+<header class="page-heading">
+  <div class="eyebrow">LEARNING MANAGEMENT</div>
+  <h1>SecureLearn overview</h1>
+  <p>Manage courses, lessons, published quizzes, learner results, and the central question bank.</p>
+</header>
+<section class="category-grid">
+  <article class="card"><h3>{{ counts.categories_active }} / {{ counts.categories_total }}</h3><p>Active courses</p><a class="text-link" href="{{ url_for('admin.categories') }}">Manage courses</a></article>
+  <article class="card"><h3>{{ counts.modules_active }} / {{ counts.modules_total }}</h3><p>Published lessons</p><a class="text-link" href="{{ url_for('admin.modules') }}">Manage lessons</a></article>
+  <article class="card"><h3>{{ counts.quizzes_published }}</h3><p>Published quizzes</p><a class="text-link" href="{{ url_for('admin_quizzes.quiz_list') }}">Manage quizzes</a></article>
+  <article class="card"><h3>{{ counts.questions_active }} / {{ counts.questions_total }}</h3><p>Active question bank items</p><a class="text-link" href="{{ url_for('admin.questions') }}">Manage question bank</a></article>
+  <article class="card"><h3>{{ counts.feedback_open }}</h3><p>Open question reports</p><a class="text-link" href="{{ url_for('admin.feedback_list') }}">Review reports</a></article>
+  <article class="card"><h3>{{ counts.attempts_total }}</h3><p>Saved quiz attempts</p><a class="text-link" href="{{ url_for('main.history') }}">View results</a></article>
+</section>
+<section class="section-heading"><h2>Recent activity</h2><p><a href="{{ url_for('admin.activity_log') }}">Open the full activity log</a></p></section>
+{% if recent_activity %}
+<div class="table-wrap"><table class="admin-table">
+  <colgroup><col class="col-when"><col class="col-role"><col><col class="col-role"></colgroup>
+  <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Detail</th><th scope="col">Area</th></tr></thead>
+  <tbody>
+  {% for entry in recent_activity %}
+  <tr><td>{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ entry.username or 'system' }}</td>
+      <td>{{ entry.action }}{% if entry.entity_id %} #{{ entry.entity_id }}{% endif %} — {{ entry.summary }}</td>
+      <td>{{ entry.entity }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="notice">No activity recorded yet.</div>{% endif %}
+<div class="notice">The Question Bank is managed centrally. Questions are added to quizzes through course and quiz management; imports do not delete existing questions.</div>
+<p><a class="button" href="{{ url_for('admin.categories') }}">Manage courses</a><a class="button button-secondary" href="{{ url_for('main.index') }}">View homepage</a></p>
+{% endblock %}

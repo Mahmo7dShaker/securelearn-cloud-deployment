@@ -1,4 +1,5 @@
 """SecureLearn Flask application factory."""
+
 import os
 import secrets
 from pathlib import Path
@@ -32,9 +33,22 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    from app import auth
+    from app.routes.admin import admin_bp
+    from app.routes.admin_backups import admin_backups_bp
+    from app.routes.admin_quizzes import admin_quizzes_bp
+    from app.routes.admin_users import admin_users_bp
+    from app.routes.auth_routes import auth_bp
     from app.routes.main import main_bp
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(admin_quizzes_bp)
+    app.register_blueprint(admin_backups_bp)
+    app.register_blueprint(admin_users_bp)
+
+    app.before_request(auth.load_current_user)
 
     @app.context_processor
     def inject_security_helpers():
@@ -44,20 +58,28 @@ def create_app(test_config=None):
                 token = secrets.token_urlsafe(32)
                 session["_csrf_token"] = token
             return token
-        return {"csrf_token": csrf_token}
+
+        return {
+            "csrf_token": csrf_token,
+            "current_user": auth.current_user(),
+            "demo_password_still_in_use": auth.demo_password_still_in_use(
+                auth.current_user()
+            ),
+        }
 
     @app.after_request
     def add_security_headers(response):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
-        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Referrer-Policy", "strict-origin-when-cross-origin"
+        )
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; style-src 'self'; img-src 'self' data:; "
             "form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
         )
         return response
-
 
     return app
 

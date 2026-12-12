@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Learning | SecureLearn{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div class="eyebrow">MY LEARNING</div>
+  <h1>Continue your learning.</h1>
+  <p>Your courses, completed lessons, and passed assessments in one place.</p>
+</header>
+{% if courses %}
+<section class="feature-grid">
+{% for course in courses %}
+  <a class="feature-card" href="{{ url_for('main.course_detail', course_id=course.id) }}">
+    <span class="feature-kicker">{{ 'COMPLETED' if course.completed else 'COURSE' }}</span>
+    <h2>{{ course.name }}</h2>
+    <p>{{ course.description or 'Build practical cybersecurity awareness through lessons and assessments.' }}</p>
+    <p class="muted">{{ course.lessons_done }}/{{ course.lesson_count }} lessons · {{ course.quizzes_done }}/{{ course.quiz_count }} quizzes passed</p>
+    <div class="progress-track" role="progressbar" aria-valuenow="{{ course.progress }}" aria-valuemin="0" aria-valuemax="100">
+      <span style="width: {{ course.progress }}%"></span>
+    </div>
+    <strong>{{ course.progress }}% complete</strong>
+  </a>
+{% endfor %}
+</section>
+{% else %}
+<div class="notice">No published learning content is available yet.</div>
+{% endif %}
+{% endblock %}
