@@ -1,9 +1,10 @@
-# Hybrid VM Database Foundation
+# Stage 1 — Virtual Machine Workstream
 
-**Workstream:** Separate infrastructure prerequisite for Stage 4 Hybrid. This is not Stage 1.
+**Status:** In Progress; deployment acceptance is not yet evidenced.
+**Owner:** VM Engineer workstream.
 
-Prepare Ubuntu Server in VirtualBox and configure PostgreSQL as the Hybrid database endpoint. Record the actual VM address, network mode, resource allocation, PostgreSQL version, database identity, and restricted access policy.
+Prepare Ubuntu Server in VirtualBox, configure reproducible networking, install PostgreSQL and Nginx, and document the setup. Infrastructure preparation may proceed before the application handoff.
 
-This workstream does not include deploying the Flask application, Gunicorn, or Nginx on the VM. Stage 1 is application-only. Stage 4 runs the application on the Stage 3 Kubernetes cluster and connects it to this separate PostgreSQL endpoint.
+Final application deployment depends on the accepted Application Developer handoff: source revision, dependencies, schema/seed/content initialization, environment-variable contract, port, start command, and health endpoint.
 
-The legacy `nginx.conf` file is a deprecated placeholder and must not be applied. See `docs/vm-foundation-plan.md` and `docs/stages/vm-foundation.md` for acceptance criteria. Store actual evidence under `evidence/vm-foundation/`. Never commit credentials.
+Required evidence: VM IP/network mode, actual VM resources, PostgreSQL status/connectivity, Nginx reverse proxy, host-browser access, stored/retrieved quiz attempt, restart behavior, repeatable setup steps, and receiver acceptance.
