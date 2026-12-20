@@ -1,0 +1,29 @@
+Evidence captured: 2026-12-20T21:56:58+02:00
+PostgreSQL version and PGDATA ownership:
+17.12
+70:70 600 /var/lib/postgresql/data/pgdata/PG_VERSION
+Insert temporary persistence marker:
+INSERT 0 1
+Recreate Flask Pod:
+pod "flask-app-7bdb7b4f74-7nsvw" deleted from securelearn namespace
+Waiting for deployment "flask-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "flask-app" successfully rolled out
+"persistence-ok"
+Recreate PostgreSQL Pod with the active PVC:
+pod "postgres-6548759765-hwhng" deleted from securelearn namespace
+Waiting for deployment "postgres" rollout to finish: 0 of 1 updated replicas are available...
+deployment "postgres" successfully rolled out
+"persistence-ok"
+Remove temporary marker:
+DELETE 1
+Active and rollback PVCs:
+NAME               STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+postgres-pvc-v17   Bound    pvc-54552acb-590c-439b-9c4f-efe135326aaf   2Gi        RWO            standard       <unset>                 5m30s   Filesystem
+postgres-pvc       Bound    pvc-d2a912ac-d4c5-4769-8238-d71e0fd04696   2Gi        RWO            standard       <unset>                 61m     Filesystem
+Health after PostgreSQL recreation:
+
+PostgreSQL 17.12 persistence recheck after port-forward restart:
+HTTP/1.1 200 OK
+{"application":"ok","database":"connected"}
+Static asset: HTTP 200, Content-Type text/css; charset=utf-8, 15858 bytes.
+The temporary marker was confirmed after both Flask and PostgreSQL Pod recreation, then deleted (DELETE 1). The active PostgreSQL 17 PVC and retained PostgreSQL 16 rollback PVC are both Bound.

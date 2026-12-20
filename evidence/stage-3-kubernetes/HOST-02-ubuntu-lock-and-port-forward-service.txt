@@ -1,0 +1,33 @@
+SecureLearn Ubuntu idle-lock and persistent port-forward configuration
+Date: 2026-12-20
+
+Ubuntu session findings
+- Desktop session: XFCE.
+- XFCE screen-lock process: xfce4-screensaver.
+- No system suspend or hibernate event was present in the current boot journal.
+- systemd-logind IdleAction is configured as ignore.
+- sleep.target, suspend.target, and hibernate.target are inactive.
+- The existing screen lock was retained for security.
+
+Applied user-level setting
+- org.gnome.desktop.session idle-delay changed from 300 seconds (5 minutes) to 1800 seconds (30 minutes).
+- org.gnome.desktop.screensaver lock-enabled remains true.
+- This changes screen-lock inactivity timing; it does not disable the lock or modify system-wide suspend policy.
+
+Persistent application access
+- Added and enabled the user systemd unit: ~/.config/systemd/user/securelearn-port-forward.service
+- The unit forwards 192.168.73.128:8080 to securelearn/flask-service:5000.
+- Restart=always and RestartSec=5 enable automatic recovery if kubectl exits.
+- The service is enabled under the user's default.target and runs while the Ubuntu user manager/session remains active, including when VMware is minimized or the XFCE screen is locked.
+- It is intentionally bound only to 192.168.73.128, not all interfaces.
+
+Verification
+- Service status: active (running).
+- Forced SIGKILL of the kubectl process: systemd restarted the service automatically; restart counter incremented to 1.
+- Port 8080 listener re-established on 192.168.73.128.
+- /health returned HTTP 200 with application=ok and database=connected.
+- /login returned HTTP 200.
+- /static/style.css returned HTTP 200, 15,858 bytes.
+- Kubernetes: Flask 2/2 Ready; PostgreSQL 1/1 Ready.
+
+No system-wide suspend configuration, VMware VM configuration, application code, or Kubernetes manifests were changed.

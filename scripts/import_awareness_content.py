@@ -58,22 +58,12 @@ if not URL or "CHANGE_ME" in URL:
 
 with psycopg.connect(URL) as conn:
     with conn.cursor() as cur:
-        for module in MODULES:
-            cur.execute(
-                """INSERT INTO awareness_modules(id,title,category,summary,content_json)
-                VALUES(%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title,
-                category=EXCLUDED.category,summary=EXCLUDED.summary,content_json=EXCLUDED.content_json""",
-                (
-                    module["id"],
-                    module["title"],
-                    module["category"],
-                    module["summary"],
-                    Jsonb(module),
-                ),
-            )
-
+        # Create every course category before inserting lessons. On databases upgraded
+        # through migration_lms_foundation.sql, awareness_modules.course_id is NOT NULL.
+        category_names = {q["category"] for q in QUESTIONS}
+        category_names.update(module["category"] for module in MODULES)
         category_ids = {}
-        for category in sorted({q["category"] for q in QUESTIONS}):
+        for category in sorted(category_names):
             cur.execute(
                 """INSERT INTO categories(name,slug,description) VALUES(%s,%s,%s)
                 ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name,
@@ -82,12 +72,61 @@ with psycopg.connect(URL) as conn:
             )
             category_ids[category] = cur.fetchone()[0]
 
+        cur.execute("""SELECT column_name FROM information_schema.columns
+            WHERE table_schema=current_schema() AND table_name='awareness_modules'
+            AND column_name IN ('course_id','sort_order')""")
+        module_columns = {row[0] for row in cur.fetchall()}
+        for position, module in enumerate(MODULES):
+            values = (
+                module["id"],
+                module["title"],
+                module["category"],
+                module["summary"],
+                Jsonb(module),
+            )
+            if "course_id" in module_columns and "sort_order" in module_columns:
+                cur.execute(
+                    """INSERT INTO awareness_modules
+                    (id,title,category,summary,content_json,course_id,sort_order)
+                    VALUES(%s,%s,%s,%s,%s,%s,%s)
+                    ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title,
+                    category=EXCLUDED.category,summary=EXCLUDED.summary,
+                    content_json=EXCLUDED.content_json,course_id=EXCLUDED.course_id,
+                    sort_order=EXCLUDED.sort_order""",
+                    (*values, category_ids[module["category"]], position),
+                )
+            elif "course_id" in module_columns:
+                cur.execute(
+                    """INSERT INTO awareness_modules
+                    (id,title,category,summary,content_json,course_id)
+                    VALUES(%s,%s,%s,%s,%s,%s)
+                    ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title,
+                    category=EXCLUDED.category,summary=EXCLUDED.summary,
+                    content_json=EXCLUDED.content_json,course_id=EXCLUDED.course_id""",
+                    (*values, category_ids[module["category"]]),
+                )
+            else:
+                cur.execute(
+                    """INSERT INTO awareness_modules(id,title,category,summary,content_json)
+                    VALUES(%s,%s,%s,%s,%s)
+                    ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title,
+                    category=EXCLUDED.category,summary=EXCLUDED.summary,
+                    content_json=EXCLUDED.content_json""",
+                    values,
+                )
+
         # Keep the demo questions in categories this content does not cover, and retire the
         # older wording inside the categories it does cover. Nothing is deleted.
         cur.execute(
             "UPDATE questions SET is_active=FALSE WHERE category_id = ANY(%s)",
             (list(category_ids.values()),),
         )
+        cur.execute("""SELECT EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema=current_schema() AND table_name='questions'
+              AND column_name='correct_options')""")
+        has_correct_options = cur.fetchone()[0]
+
         for question in QUESTIONS:
             category_id = category_ids[question["category"]]
             cur.execute(
@@ -105,12 +144,26 @@ with psycopg.connect(URL) as conn:
                 question["question_type"],
                 question.get("scenario_context"),
             )
-            if existing:
+            if existing and has_correct_options:
+                cur.execute(
+                    """UPDATE questions SET question_text=%s,options=%s,correct_option=%s,
+                    explanation=%s,category_id=%s,question_type=%s,scenario_context=%s,
+                    correct_options=ARRAY[%s],is_active=TRUE WHERE id=%s""",
+                    (*values, question["correct_index"], existing[0]),
+                )
+            elif existing:
                 cur.execute(
                     """UPDATE questions SET question_text=%s,options=%s,correct_option=%s,
                     explanation=%s,category_id=%s,question_type=%s,scenario_context=%s,is_active=TRUE
                     WHERE id=%s""",
                     (*values, existing[0]),
+                )
+            elif has_correct_options:
+                cur.execute(
+                    """INSERT INTO questions(question_text,options,correct_option,explanation,
+                    category_id,question_type,scenario_context,is_active,correct_options)
+                    VALUES(%s,%s,%s,%s,%s,%s,%s,TRUE,ARRAY[%s])""",
+                    (*values, question["correct_index"]),
                 )
             else:
                 cur.execute(

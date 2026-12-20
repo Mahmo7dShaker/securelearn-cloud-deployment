@@ -8,7 +8,9 @@ from dotenv import load_dotenv
 from flask import Flask, session
 
 # Load repository-root .env for local development; process/systemd variables win.
-load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
+# Set SECURELEARN_DISABLE_DOTENV=1 for isolated tests and externally managed environments.
+if os.environ.get("SECURELEARN_DISABLE_DOTENV", "").strip() != "1":
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 
 
 def create_app(test_config=None):

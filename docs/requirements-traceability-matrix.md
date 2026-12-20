@@ -8,7 +8,7 @@
 - In Progress / Planned: work is underway or not yet implemented.
 - Not Verified: evidence is not available.
 
-The stage requirements below follow the latest two-page SecureLearn proposal. Evidence paths are planned destinations, not proof that tests have run.
+The stage requirements below follow the latest two-page SecureLearn proposal. Evidence references must be checked against the actual retained artifacts; a planned path alone is not proof. Stage status is distinct from the current runtime state: Stage 2 has historical acceptance evidence, while the Stage 1 VM currently has a failing application service.
 
 ## Application requirements
 
@@ -36,34 +36,40 @@ The stage requirements below follow the latest two-page SecureLearn proposal. Ev
 | VM-09 | Service and VM restart behaviour verified | Restart Flask/Nginx and reboot VM; repeat checks | evidence/stage-1-vm/VM-09-restart.txt | Not Verified |
 | VM-10 | Environment/resource baseline recorded | Capture VM allocation, OS and software versions | evidence/stage-1-vm/VM-10-environment.md | Not Verified |
 
+## Stage 1 — Current runtime note (2026-12-20)
+
+The VM is reachable from the Windows host and Nginx/PostgreSQL services are active. The installed `securelearn.service` still points to the missing `/home/mahmoudshaker/securelearn-pr7-validation` working directory. Gunicorn has no listener on port 5000 and `GET /health` through Nginx returns HTTP 502. The service unit correction and successful restart are therefore still pending administrator-level execution. Stage 1 is not accepted.
+
 ## Stage 2 — Docker Containers
 
 | ID | Proposal criterion | Verification | Evidence | Status |
 |---|---|---|---|---|
-| DOCKER-01 | Build Docker image for Flask application | Build using recorded source revision and tag | evidence/stage-2-docker/DOCKER-01-build.txt and image digest | Planned |
-| DOCKER-02 | Run Flask and PostgreSQL as two containers | Compose up and inspect container status | evidence/stage-2-docker/DOCKER-02-containers.txt | Planned |
-| DOCKER-03 | Place both containers on same Docker network | Inspect network attachments | evidence/stage-2-docker/DOCKER-03-network.txt | Planned |
-| DOCKER-04 | Flask connects to PostgreSQL over shared network | Verify service DNS, app health and DB-backed request | evidence/stage-2-docker/DOCKER-04-connectivity.txt | Planned |
-| DOCKER-05 | Database volume is attached | Inspect named volume mount and write test result | evidence/stage-2-docker/DOCKER-05-volume.txt | Planned |
-| DOCKER-06 | Data survives container restart | Restart app and DB containers; retrieve same result | evidence/stage-2-docker/DOCKER-06-restart-persistence.txt | Planned |
-| DOCKER-07 | Data survives database container recreation | Recreate DB container without deleting named volume; verify same result | evidence/stage-2-docker/DOCKER-07-recreation-persistence.txt | Planned |
-| DOCKER-08 | Application and quiz workflow function in Docker | Access published endpoint, submit quiz, inspect result/history | evidence/stage-2-docker/DOCKER-08-workflow.png | Planned |
-| DOCKER-09 | Build/start procedure is repeatable | Rebuild from documented command and source revision | evidence/stage-2-docker/DOCKER-09-reproduction.md | Planned |
-| DOCKER-10 | Docker environment baseline recorded | Record Engine/image versions, limits, disk and idle memory | evidence/stage-2-docker/DOCKER-10-environment.md | Planned |
+| DOCKER-01 | Build Docker image for Flask application | Build using recorded source revision and tag | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-02 | Run Flask and PostgreSQL as two containers | Compose up and inspect container status | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-03 | Place both containers on same Docker network | Inspect network attachments | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-04 | Flask connects to PostgreSQL over shared network | Verify service DNS, app health and DB-backed request | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-05 | Database volume is attached | Inspect named volume mount and write test result | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-06 | Data survives container restart | Restart app and DB containers; retrieve same result | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-07 | Data survives database container recreation | Recreate DB container without deleting named volume; verify same result | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-08 | Application and quiz workflow function in Docker | Access published endpoint, submit quiz, inspect result/history | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-09 | Build/start procedure is repeatable | Rebuild from documented command and source revision | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
+| DOCKER-10 | Docker environment baseline recorded | Record Engine/image versions, limits, disk and idle memory | evidence/stage-2-docker/31-final-main-acceptance-2026-12-12.md | Accepted |
 
 ## Stage 3 — Kubernetes
 
 | ID | Proposal criterion | Verification | Evidence | Status |
 |---|---|---|---|---|
-| K8S-01 | Use Minikube | minikube status, current kubectl context, node list | evidence/stage-3-kubernetes/K8S-01-cluster.txt | Planned |
-| K8S-02 | Flask Deployment has two replicas | Verify desired/ready/available replicas equal two | evidence/stage-3-kubernetes/K8S-02-flask-replicas.txt | Planned |
-| K8S-03 | Expose Flask through Kubernetes Service | Inspect selector/endpoints and access application through Minikube Service path | evidence/stage-3-kubernetes/K8S-03-flask-service.txt | Planned |
-| K8S-04 | PostgreSQL is a separate in-cluster workload | Inspect DB Deployment/StatefulSet and Pod readiness | evidence/stage-3-kubernetes/K8S-04-postgres-workload.txt | Planned |
-| K8S-05 | PostgreSQL has an internal Service for component communication | Inspect Service type/ports/endpoints | evidence/stage-3-kubernetes/K8S-05-postgres-service.txt | Planned |
-| K8S-06 | Flask communicates with in-cluster PostgreSQL | Verify app health and DB-backed quiz read/write using in-cluster DNS | evidence/stage-3-kubernetes/K8S-06-incluster-db-connectivity.txt | Planned |
-| K8S-07 | Demonstrate self-healing by deleting a Pod and observing its replacement | Delete one Flask Pod; observe replacement and restored replica readiness | evidence/stage-3-kubernetes/K8S-07-self-healing.txt | Planned |
-| K8S-08 | Scale Flask from two to four replicas with one command | Capture one kubectl scale command and verify four ready replicas | evidence/stage-3-kubernetes/K8S-08-scaling.txt | Planned |
-| K8S-09 | Keep Kubernetes YAML files in the shared repository | Verify tracked manifest paths and reviewed revision | evidence/stage-3-kubernetes/K8S-09-manifests-repository.txt and commit SHA | Planned |
+| K8S-01 | Use Minikube | minikube status, current kubectl context, node list | evidence/stage-3-kubernetes/K8S-01-cluster.txt | Passed |
+| K8S-02 | Flask Deployment has two replicas | Verify desired/ready/available replicas equal two | evidence/stage-3-kubernetes/K8S-02-flask-replicas.txt | Passed |
+| K8S-03 | Expose Flask through Kubernetes Service | Inspect selector/endpoints and access application through Minikube Service path | evidence/stage-3-kubernetes/K8S-03-flask-service.txt | Passed |
+| K8S-04 | PostgreSQL is a separate in-cluster workload | Inspect DB Deployment/StatefulSet and Pod readiness | evidence/stage-3-kubernetes/K8S-04-postgres-workload.txt | Passed |
+| K8S-05 | PostgreSQL has an internal Service for component communication | Inspect Service type/ports/endpoints | evidence/stage-3-kubernetes/K8S-05-postgres-service.txt | Passed |
+| K8S-06 | Flask communicates with in-cluster PostgreSQL | Verify app health and DB-backed quiz read/write using in-cluster DNS | evidence/stage-3-kubernetes/K8S-06-incluster-db-connectivity.txt | Passed |
+| K8S-07 | Demonstrate self-healing by deleting a Pod and observing its replacement | Delete one Flask Pod; observe replacement and restored replica readiness | evidence/stage-3-kubernetes/K8S-07-self-healing.txt | Passed |
+| K8S-08 | Scale Flask from two to four replicas with one command | Capture one kubectl scale command and verify four ready replicas | evidence/stage-3-kubernetes/K8S-08-scaling.txt | Passed |
+| K8S-09 | Keep Kubernetes YAML files in the shared repository | Verify tracked manifest paths and reviewed revision | evidence/stage-3-kubernetes/K8S-09-manifests-repository.txt and commit SHA | In Progress |
+
+Runtime verification on Minikube completed 2026-12-20: K8S-01 through K8S-08 passed. K8S-10 confirms persistence across Flask and PostgreSQL Pod recreation. K8S-11 records PostgreSQL 16.16 to 17.12 migration, restored data checks, and version alignment with Docker Compose. K8S-12 records authenticated admin/learner workflows, notifications, content import, and migration integration checks against a disposable database. K8S-09 remains In Progress because the updated manifests are not yet committed/reviewed in the shared revision.
 
 ## Stage 4 — Hybrid
 

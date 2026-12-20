@@ -66,7 +66,7 @@ python -m pip install -r requirements-dev.txt
 python -m ruff check app scripts tests
 python -m ruff format --check app scripts tests
 python -m compileall -q app scripts tests
-python -m unittest discover -s tests -q
+python -m pytest -q
 ```
 
 Database-backed integration tests require a disposable PostgreSQL database. See [Testing](docs/testing.md) before running them.

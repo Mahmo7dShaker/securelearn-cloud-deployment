@@ -21,6 +21,8 @@ import psycopg
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 LEGACY = ROOT.parent / "orig" / "database"
+if not LEGACY.exists():
+    LEGACY = ROOT / "tests" / "fixtures" / "legacy_stage1_2026-11-28"
 from migrate import migrations as ordered_migrations  # noqa: E402
 
 MIGRATIONS = ordered_migrations()

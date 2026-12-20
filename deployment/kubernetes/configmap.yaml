@@ -1,1 +1,10 @@
-# Non-sensitive application configuration only. Store secrets separately.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: securelearn-config
+  namespace: securelearn
+data:
+  APP_ENV: "production"
+  POSTGRES_USER: "securelearn_app"
+  POSTGRES_DB: "securelearn_db"
+  DB_HOST: "postgres-service"

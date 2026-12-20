@@ -8,7 +8,7 @@ Install development dependencies with python -m pip install -r requirements-dev.
 python -m ruff check app scripts tests
 python -m ruff format --check app scripts tests
 python -m compileall -q app scripts tests
-python -m unittest discover -s tests -q
+python -m pytest -q
 ~~~
 
 The unit suite runs without a live PostgreSQL server. Database-dependent error logs from tests that deliberately simulate an unavailable database are expected; the suite must still finish with an OK result.

@@ -54,7 +54,9 @@ This document records observed application controls and deployment risks. It is 
 - No production TLS deployment has been accepted.
 - Docker, Kubernetes, and Hybrid security configurations are not implemented/verified.
 - Full manual accessibility and assistive-technology acceptance remain open; see TEST_RESULTS.md.
-- No authentication exists by design; the application is not suitable for storing personal or sensitive records.
+- Authentication is implemented for registered accounts through `/login`, password verification, signed-in sessions, and role-based administrator protection (`auth.login_required` / `auth.admin_required`). Administrator routes require the admin role. This is application-level evidence, not an independent authentication security audit.
+- Quiz participation and result history still include anonymous/shared flows; anonymous result identifiers are not an access-control mechanism. Do not treat public result URLs as private user records.
+- Password controls, account lockout behaviour, session lifecycle, and administrator account provisioning must be reviewed in the target deployment before production use.
 
 ## References
 

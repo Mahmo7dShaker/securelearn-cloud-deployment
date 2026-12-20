@@ -1,0 +1,96 @@
+Authenticated workflow verification: 2026-12-20T22:07:10+02:00
+Target: isolated PostgreSQL database securelearn_release_test; temporary schemas are created and cleaned by the test scripts.
+--- admin_integration.py ---
+Defaulted container "flask-app" out of: flask-app, wait-for-postgres (init)
+SETUP: schema.sql + seed.sql + LMS migration applied in a disposable schema
+AUTH: anonymous redirect, wrong password rejected, seeded administrator signs in
+ROLE: a signed-in student is refused the admin area with 403
+SEED: 2 accounts exist (admin + student)
+GET /admin: dashboard renders live counts
+POST /admin/categories/new: category created (id 14)
+POST /admin/questions/new: question 13 stored
+POST /admin/questions/new: invalid form rejected with 400 and no write
+POST /admin/questions/new: difficulty/points/topic stored, tags ['Email', 'phishing', 'urgency']
+GET /admin/questions?difficulty=&tag=: filters narrow the bank
+POST /admin/questions/<id>/duplicate: copy created with its tags, original untouched
+POST /submit: 3 of 4 points scores 75%, so question points are weighted
+GET /admin/quizzes: migrated quizzes listed
+POST /admin/quizzes/new: quiz 10 created and published
+POST /admin/quizzes/<id>/questions/add: category questions joined the quiz
+GET /quiz?category=admin-test-quiz: the new quiz is live for students
+POST /admin/quizzes/<id>/edit: per-quiz settings saved
+POST /admin/quizzes/<id>/status: unpublish, publish, archive and restore all behave
+POST /admin/quizzes/<id>/duplicate: copy 11 created as a draft
+POST /admin/quizzes/<id>/delete: confirmation required, questions kept
+GET /admin/quizzes/<id>/export: single-quiz JSON in the reference question shape
+POST /admin/backups/new + download: backup #2 holds 16 questions and 10 quizzes
+POST /admin/backups/<id>/restore: shows the effect before applying
+POST /admin/backups/<id>/restore (confirmed): applied, safety backup taken, 16 questions after restore
+POST /admin/content/import: preview rendered, nothing written
+POST /admin/content/import/apply: 32 reference questions stored after a pre-import backup
+POST /admin/modules/new: module 1 created and rendered
+POST /admin/questions/<id>/delete: refused for a question used by a saved attempt
+POST /admin/questions/new: true/false 33 and multi-select 34 stored
+GET /quiz?category=types-quiz: a multi-select question renders checkboxes
+POST /submit: a partly correct multi-select scores zero, so 1 of 2 = 50%
+POST /submit: re-submitting the same attempt is refused, so no duplicate row
+POST /submit: both multi-select answers correct scores 100% and the set is stored
+POST /admin/questions/new: fill-in, short answer, matching and ordering stored ({'fill': 35, 'short': 36, 'match': 37, 'order': 38})
+POST /submit: text, matching and ordering answers grade correctly and store a readable review
+POST /admin/quizzes/<id>/edit: pass mark, attempt limit and time limit saved
+POST /submit: the pass mark is applied and the duration is recorded
+GET /quiz: the attempt limit stops a second attempt
+POST /submit: an attempt past its time limit is refused and not saved
+GET /quiz: a quiz outside its availability window says when it opens
+POST /admin/users/new: student account 3 created
+POST /admin/users/new: a duplicate username is refused
+POST /admin/users/new: a weak password is refused
+POST /admin/users/<id>/password: the new password signs in
+POST /submit: the attempt belongs to Integration Student (user 3)
+GET /results/<id>: the owner and an admin see it, another student gets 403
+ACCESS: guests are redirected to sign-in for courses, lessons and quizzes
+GET /history: a student sees only their own attempts
+POST /admin/users/<id>/status: a disabled account loses access immediately
+POST /admin/users/<id>/status: an administrator cannot disable their own account
+GET /admin/activity: content and account changes are listed, filters work
+GET /admin/analytics: leaderboard ranks real accounts only
+POST /feedback: report 1 stored and every administrator notified
+POST /feedback: a too-short report is refused
+POST /admin/feedback/<id>/resolve: the report is marked resolved
+GET /notifications: the administrator sees the notice and it is marked read
+POST /admin/questions/<id>/edit: previous state stored as version 1
+POST /admin/questions/<id>/history/<v>/restore: the earlier version is back and reversible
+GET /results/<id>: the quiz's review policy hides the answers from the learner but not the admin
+POST /admin/backups/new: the payload carries every question type and quiz setting
+POST /admin/backups/<id>/restore: text answers, pairs and quiz rules all come back
+POST /admin/content/import: a non-boolean setting is reported instead of coerced
+GET public and admin pages: all 200
+ADMIN_INTEGRATION_TESTS_PASSED
+--- lms_progress_integration.py ---
+Defaulted container "flask-app" out of: flask-app, wait-for-postgres (init)
+SETUP: disposable schema, course, lesson, quiz and question created
+STUDENT: new course appears at 0%
+LESSON: manual completion saved; course progress is 50%
+QUIZ: failed attempt saved, but progress remains 50%
+QUIZ: passing attempt saved; one lesson + one passed quiz = 100%
+ATTEMPTS: failed and passed attempts retained; no duplicate progress rows
+LMS_PROGRESS_INTEGRATION_PASSED
+--- content_import_check.py ---
+Defaulted container "flask-app" out of: flask-app, wait-for-postgres (init)
+Verified 15 modules, 32 active questions, 10 categories, 14 scenario questions.
+PASS: 14 published quizzes all serve active questions (phishing=4, passwords=3)
+Verified 15 modules, 32 active questions, 10 categories, 14 scenario questions.
+PASS: re-running the importer is idempotent (14 quizzes, 44 links)
+CONTENT_IMPORT_CHECK_PASSED
+--- migration_check.py ---
+Defaulted container "flask-app" out of: flask-app, wait-for-postgres (init)
+SKIP: no original handoff schema at /app/tests/fixtures/legacy_stage1_2026-11-28
+ALL_DATABASE_INTEGRATION_CHECKS_PASSED
+
+Migration verification follow-up:
+The first invocation skipped the legacy-fixture check because the production image excludes test fixtures. The tracked legacy schema and seed fixtures were then copied into the disposable test container, and the migration check was re-run successfully:
+PASS: legacy database survived 14 migrations in order, twice, with content intact ({'categories': 13, 'questions': 12, 'quiz_results': 0})
+PASS: fresh database survived 14 migrations in order, twice, with content intact ({'categories': 13, 'questions': 12, 'quiz_results': 0})
+MIGRATION_CHECK_PASSED
+
+Cleanup: the temporary securelearn_release_test database was dropped after all integration checks. Temporary test scripts and fixture copies were removed from the Flask container. The live application database was not modified by these integration checks.

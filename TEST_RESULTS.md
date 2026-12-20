@@ -1,66 +1,35 @@
-# Test Results — SecureLearn Main Project
+# SecureLearn — Verification Summary
 
-## Environment
-- Main project: `E:\Projects\securelearn-cloud-deployment`
-- Branch: `feature/stage-1-app-handoff`
-- Changes integrated from the isolated application worktree.
-- Pre-merge backup: `E:\Projects\securelearn-cloud-deployment-premerge-backup-20261205`
-- All database integration and accessibility page checks used disposable test databases.
-- The primary application database was not migrated or modified.
-- No commit or push.
+**Last verification:** 2026-12-20
 
-## Passed checks
-- Unit and integrity tests: **12/12 PASS** (6 application-integrity + 6 scoring tests).
-- PostgreSQL integration smoke against disposable DB: PASS.
-- Schema/seed compatibility validation against disposable DB: PASS.
-- Content importer: PASS — 15 modules, 32 active questions, 10 categories, 14 scenario-style questions.
-- Python compileall: PASS.
-- Academy JavaScript syntax: PASS.
-- `git diff --check`: PASS.
-- High-confidence secret-pattern scan of repository files: no matches.
-- Desktop screenshots (1440px) of Academy and category quiz visually reviewed.
+## Automated quality checks
 
-## Mobile responsive verification
-- Root issue in the stylesheet: three overlapping mobile media-query blocks had accumulated over time. They redefined the same layout properties and included page-level `overflow-x: hidden/clip`, which could conceal overflow rather than correct its source.
-- Replaced those competing blocks with one responsive ruleset. Grid tracks use zero minimum sizing, flex/grid children can shrink, long text wraps, and wide tables remain scrollable inside their own wrapper.
-- Real Chrome device emulation tested at 320, 360, 375, 390, 414 and 430 CSS px. At each width, document and body scroll widths equaled the viewport width; no DOM element extended outside the viewport.
-- 390px screenshot visually reviewed: search and category controls and Academy cards are fully visible.
-- Additional reflow viewport checks at 640px and 320px (representative of 200% and 400% reflow widths on a 1280px layout): no horizontal overflow.
-- Tablet spot checks at 768 and 1024 CSS px: no horizontal overflow.
+- Windows, Python 3.13.17: **151 tests passed**.
+- Linux: **151 tests passed**.
+- Ruff lint: passed on both environments.
+- Disposable-database integration checks for admin/roles, notifications, learner progress, content import/idempotency, and migration ordering: passed.
+- Ruff format check: passed on both environments.
+- Python compilation: passed on both environments.
+- Git whitespace check: passed; Windows reported only existing CRLF normalization warnings.
 
-## Keyboard and screen-reader checks
-- Actual Chrome keyboard interaction tested at 390px.
-- Tab order starts with Skip to main content, then brand/navigation, search, category filter and module links.
-- Enter on the skip link moves focus to `main#main-content`.
-- Search can be reached and operated by keyboard; the live result count updates.
-- Category select can be reached and operated with ArrowDown/Enter.
-- Enter on a module link opens its detail page.
-- Quiz form keyboard traversal reached all four radio groups; Space selected an answer in each group and the submit button was reachable by Tab.
-- Focus indicators were visible on keyboard-focused controls.
-- Chrome Accessibility tree exposed named navigation and main landproject priority, searchbox/combobox names, status region, headings and module articles.
-- Windows Narrator was launched and its QuickStart opened. However, the remote test did not provide reliable confirmation/transcription of Narrator's spoken output while reading the SecureLearn pages. **A completed screen-reader acceptance test is therefore still OPEN.** NVDA, JAWS and VoiceOver were not tested.
+## Deployment verification
 
-## WCAG 2.2 automated audit
-- axe-core 4.10.3 executed in Chrome.
-- Scope: WCAG 2.0/2.1/2.2 A and AA tags plus axe best-practice rules.
-- Pages: home, Academy, module detail, quiz topic selector, category quiz, result review and saved history.
-- Viewports: 390px and 1280px.
-- Initial findings: one minor empty table-header issue on Saved Results. The hero's gradient background also caused axe to mark contrast as needing manual review.
-- Fixes: gave the table action column the accessible heading `Actions`; changed the hero to a solid navy background so contrast can be evaluated deterministically.
-- Final audit: **0 axe violations and 0 incomplete items across all 14 page/viewport combinations**. Pass-rule counts varied by page (27–37).
-- Automated axe results do not prove WCAG conformance. Manual checks for all applicable success criteria, including speech output, non-text alternatives where applicable, cognitive accessibility, and full assistive-technology behavior, remain necessary.
+- Docker Compose configuration validates; Compose and Kubernetes both declare PostgreSQL 17.
+- Minikube Kubernetes v1.37.0: Flask **2/2 Ready**, PostgreSQL **1/1 Ready**.
+- PostgreSQL runtime: **17.12**.
+- Application health: HTTP 200; database connected.
+- Static stylesheet: HTTP 200, served as `text/css`.
+- Database migration ledger: 14 applied migrations, all checksums verified.
+- Existing PostgreSQL 16 data was backed up and restored into PostgreSQL 17.12. User, quiz-result, answer, and migration counts were verified.
+- A temporary persistence marker survived Flask Pod and PostgreSQL Pod recreation, then was removed.
+- The previous PostgreSQL PVC is retained as a rollback copy pending final release review.
 
-## Remaining checks
-- Full manual WCAG 2.2 AA conformance review and verified Narrator/NVDA/JAWS/VoiceOver page-reading session remain open.
-- Ubuntu VM/Nginx, Docker, Kubernetes and Hybrid deployment acceptance remain open.
-- Primary `DATABASE_URL` connectivity previously failed DNS resolution. No primary database migration was attempted.
-- No independent penetration test or formal independent content review was performed.
+## Remaining acceptance checks
 
-## Acceptance
-- Application scope and core workflow: PASS.
-- Unit/integrity and disposable PostgreSQL integration: PASS.
-- Mobile responsive layout through 430px and 640/320 reflow widths: PASS.
-- Keyboard navigation for tested Academy and quiz form paths: PASS (quiz submit activation not included in the passing claim).
-- Automated axe WCAG 2.2 A/AA scan on 7 routes × 2 viewports: PASS, zero violations.
-- Full manual WCAG 2.2 AA conformance and screen-reader acceptance: OPEN.
-- Deployment acceptance: OPEN.
+- Confirm the rendered browser styling after a hard refresh. The stylesheet endpoint is healthy, but the earlier unstyled screenshot still needs visual confirmation.
+- Complete the final authenticated learner/admin walkthrough using the current account credentials.
+- K8S-09 remains pending until the Kubernetes changes are reviewed and committed in the shared Git revision.
+- Stage 1 VM and Stage 4 Hybrid remain outside the verified deployment scope.
+- Full manual WCAG 2.2 AA and screen-reader acceptance, and independent penetration testing, are not claimed.
+
+Do not treat an automated test pass as proof of full accessibility, security certification, or deployment acceptance.

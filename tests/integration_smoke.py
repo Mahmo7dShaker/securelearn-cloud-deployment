@@ -10,7 +10,8 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-load_dotenv(ROOT / ".env")
+if os.environ.get("SECURELEARN_DISABLE_DOTENV", "").strip() != "1":
+    load_dotenv(ROOT / ".env")
 
 from app import create_app  # noqa: E402
 

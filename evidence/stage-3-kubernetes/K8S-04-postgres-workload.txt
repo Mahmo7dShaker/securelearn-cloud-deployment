@@ -1,0 +1,36 @@
+Final verification: 2026-12-20T21:58:11+02:00
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES               SELECTOR
+postgres   1/1     1            1           62m   postgres     postgres:17-alpine   app=postgres
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+postgres-6548759765-5qr8l   1/1     Running   0          61s   10.244.0.40   minikube   <none>           <none>
+NAME               STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+postgres-pvc-v17   Bound    pvc-54552acb-590c-439b-9c4f-efe135326aaf   2Gi        RWO            standard       <unset>                 6m22s   Filesystem
+postgres-pvc       Bound    pvc-d2a912ac-d4c5-4769-8238-d71e0fd04696   2Gi        RWO            standard       <unset>                 62m     Filesystem
+Init Containers:
+  fix-data-directory-ownership:
+    Container ID:  containerd://e917efbb165f642b3719cd78e0dec52451fd529fad3422ac044f34fd4c45f2be
+    Image:         postgres:17-alpine
+    Image ID:      docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      mkdir -p /var/lib/postgresql/data/pgdata && chown -R 70:70 /var/lib/postgresql/data/pgdata
+    State:          Terminated
+      Reason:       Completed
+--
+Containers:
+  postgres:
+    Container ID:   containerd://6e630e32f7dad6c920eebca397949b4e92139b83e797d9522d270209ee2827dc
+    Image:          postgres:17-alpine
+    Image ID:       docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    Port:           5432/TCP (postgres)
+    Host Port:      0/TCP (postgres)
+    State:          Running
+      Started:      Sun, 20 Dec 2026 21:57:13 +0200
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     1
+17.12

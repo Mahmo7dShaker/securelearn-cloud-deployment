@@ -1,21 +1,20 @@
 # Documentation Index
 
-## Project status
+## Current project status
 
-SecureLearn is a Flask and PostgreSQL learning management system for cybersecurity awareness. The application includes student learning flows, lesson and quiz progress tracking, and administrative content management.
+SecureLearn is a Flask and PostgreSQL learning management system for cybersecurity awareness. It includes student learning flows, lesson and quiz progress tracking, and administrative content management.
 
-The repository contains deployment configurations for Docker, VM, Kubernetes, and hybrid environments. The presence of deployment files does not by itself mean that each target has been deployed or accepted. Use the evidence directory and the stage documents for verified deployment status.
+The Stage 2 Docker deployment has a recorded acceptance. Stage 3 Kubernetes has been deployed and runtime-tested on Minikube; its final shared-repository review remains pending. Stage 1 VM and Stage 4 Hybrid are not marked accepted. Consult the dated stage evidence before making release claims.
 
 ## Recommended reading order
 
 1. [Project scope](project-scope.md)
 2. [Architecture](architecture.md)
-3. [Glossary](glossary.md)
-4. [Testing](testing.md)
-5. [Security and risk assessment](security-and-risk-assessment.md)
-6. [Deployment readiness](deployment-readiness-review.md)
-7. [Stage plans](stages/)
-8. [Architecture decisions](adr/)
+3. [Testing](testing.md)
+4. [Security and risk assessment](security-and-risk-assessment.md)
+5. [Deployment readiness](deployment-readiness-review.md)
+6. [Stage plans](stages/)
+7. [Architecture decisions](adr/)
 
 ## Document map
 
@@ -23,7 +22,7 @@ The repository contains deployment configurations for Docker, VM, Kubernetes, an
 - `architecture.md` — application structure and deployment architecture.
 - `testing.md` — test strategy and execution requirements.
 - `security-and-risk-assessment.md` — security controls and known risks.
-- `deployment-readiness-review.md` — deployment readiness and outstanding requirements.
+- `deployment-readiness-review.md` — current deployment readiness and outstanding requirements.
 - `measurements.md` — deployment comparison dimensions.
 - `glossary.md` — project terminology.
 - `awareness-content-sources.md` — content attribution and references.

@@ -1,0 +1,14 @@
+Evidence captured: 2026-12-20T21:04:01+02:00
+Command: minikube status -p minikube
+minikube
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+Command: kubectl config current-context
+minikube
+Command: kubectl get nodes -o wide
+NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION             CONTAINER-RUNTIME
+minikube   Ready    control-plane   21d   v1.37.0   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-38-generic (amd64)   containerd://2.3.4

@@ -1,0 +1,53 @@
+Evidence captured: 2026-12-20T21:04:05+02:00
+Command: curl -i http://192.168.49.2:30080/health
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Sun, 20 Dec 2026 19:04:05 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 44
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'self'
+Vary: Cookie
+
+{"application":"ok","database":"connected"}
+
+Latest quiz submission persisted in PostgreSQL:
+ id |             slug             | total_questions | saved_answers
+----+------------------------------+-----------------+---------------
+  1 | malware-ransomware-awareness |               3 |             3
+(1 row)
+
+Quiz workflow evidence captured: 2026-12-20T21:05:26+02:00
+GET /health: 200
+GET /: 200
+GET /login: 200
+ACCESS: guest restrictions enforced
+GET /my-learning: 200
+POST /submit and result: saved student attempt and answer review
+PERSISTENCE: signed-in attempt and 3 immutable answer snapshots saved
+SECURITY: invalid CSRF, tampered snapshots and unexpected fields rejected
+INTEGRATION_TESTS_PASSED
+Latest persisted attempt:
+ id |             slug             | total_questions | saved_answers
+----+------------------------------+-----------------+---------------
+  2 | malware-ransomware-awareness |               3 |             3
+(1 row)
+
+Final-manifest quiz workflow rerun: 2026-12-20T21:13:27+02:00
+GET /health: 200
+GET /: 200
+GET /login: 200
+ACCESS: guest restrictions enforced
+GET /my-learning: 200
+POST /submit and result: saved student attempt and answer review
+PERSISTENCE: signed-in attempt and 3 immutable answer snapshots saved
+SECURITY: invalid CSRF, tampered snapshots and unexpected fields rejected
+INTEGRATION_TESTS_PASSED
+Latest persisted attempt:
+ id |             slug             | total_questions | saved_answers
+----+------------------------------+-----------------+---------------
+  35 | malware-ransomware-awareness |               3 |             3
+(1 row)

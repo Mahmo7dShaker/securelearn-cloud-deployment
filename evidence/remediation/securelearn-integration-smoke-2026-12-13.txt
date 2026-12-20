@@ -1,0 +1,38 @@
+=== MIGRATION_RUNNER exit=0 ===
+applied  migration_dynamic_quiz.sql sha256=69a5aeeb5b834f6f4ecb899e741feb5446953b5e92668d313e76d47e103bde7a
+applied  migration_quizzes_backups.sql sha256=c55591fbaa75654fbc8b27e1f5d94ab5b38fd91c3c18d6c1a835c438ff7c2128
+applied  migration_question_bank.sql sha256=15ac079a6cfb9ae695786a3cdd3b8a0b290265d88a5edbc61a484a5334dfbde0
+applied  migration_users.sql sha256=a8f83c44c27d3243d958d77d536fdff772b2b907c2e59f7e2a52770cddd48e0a
+applied  migration_question_types.sql sha256=5f902ef7817d68818c410093d4e49f22cdd00708614c0957fe2d8f13622d38b6
+applied  migration_more_types.sql sha256=3e42cc9052ff98f8e46bfe15a71db7bfcbe692d138dfa1f6b06ebe0a71677f6e
+applied  migration_exam_modes.sql sha256=a6f289551da3403815253d5396650c78285020376000ff875ea1312cb95ba222
+applied  migration_activity_analytics.sql sha256=48639b4ec554903d54527bd9677e3f0ad60f4d9e3767fd2f59241f27a7f48553
+applied  migration_feedback.sql sha256=0ccc3ada9aa17f62536b80c427335d08e0f3cf0d59f939466d6f2ff37ddd2782
+applied  migration_version_history.sql sha256=88f1bcbf4d0648479ef1e1e35ef3d45de61ee985382688f1f225c717508251cb
+applied  migration_quiz_display_rules.sql sha256=7ad5dad2f93ec1f16318b2cde33b63180284be32b6e0f32509f032653e85009e
+applied  migration_attempt_lifecycle.sql sha256=1669bd31eaf2e90b7bfc849c7f372c713058941c97abaa81c50f0c326ea7f064
+applied  migration_lms_foundation.sql sha256=fb571034b188f058f944e04285a6d65bd4a84dd9cd7074ca207dabf1aa97e03b
+applied  migration_legacy_attempt_recovery.sql sha256=5873df021829b28d6510b8681d00c914d1655a6d4febe15aecaa1b75122aa6e1
+verified 14 migration(s) with SHA-256 checksums
+
+=== CONTENT_IMPORT exit=0 ===
+Verified 15 modules, 32 active questions, 10 categories, 14 scenario questions.
+
+=== INTEGRATION_SMOKE exit=0 ===
+GET /health: 200
+GET /: 200
+GET /login: 200
+ACCESS: guest restrictions enforced
+GET /my-learning: 200
+GET /courses/6: 200
+GET /academy/1: 200
+GET /history: 200
+POST /submit and result: saved student attempt and answer review
+PERSISTENCE: signed-in attempt and four immutable answer snapshots saved
+SECURITY: invalid CSRF, tampered snapshots and unexpected fields rejected
+INTEGRATION_TESTS_PASSED
+
+POSTGRES=PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+MIGRATIONS=14
+MAPPED_MODULES=15
+SCHEMA=smoke_00fc0df4e2

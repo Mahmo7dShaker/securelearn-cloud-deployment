@@ -1,0 +1,27 @@
+Repository review snapshot: 2026-12-20T22:09:23+02:00
+Branch:
+main
+HEAD:
+bf134d92214776977381fabbc7858f25b3071207
+Origin:
+https://github.com/Mahmo7dShaker/securelearn-cloud-deployment.git
+Kubernetes manifest files:
+configmap.yaml
+deployment.yaml
+namespace.yaml
+postgres.yaml
+service.yaml
+Tracked Kubernetes files:
+deployment/kubernetes/README.md
+deployment/kubernetes/configmap.yaml
+deployment/kubernetes/deployment.yaml
+deployment/kubernetes/namespace.yaml
+deployment/kubernetes/service.yaml
+Current Kubernetes working-tree status:
+ M deployment/kubernetes/README.md
+ M deployment/kubernetes/configmap.yaml
+ M deployment/kubernetes/deployment.yaml
+ M deployment/kubernetes/namespace.yaml
+ M deployment/kubernetes/service.yaml
+?? deployment/kubernetes/postgres.yaml
+No commit or push was performed. The new PostgreSQL manifest and current deployment updates remain local changes; K8S-09 is In Progress pending owner review and shared commit.

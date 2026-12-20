@@ -1,0 +1,178 @@
+=== UNIT TESTS exit=0 ===
+[2026-12-13 17:58:29,735] ERROR in activity: Activity could not be recorded.
+Traceback (most recent call last):
+  File "E:\Projects\SecureLearn-Cloud-Deployment-Merged\app\activity.py", line 13, in record
+    with get_db_connection() as conn, conn.cursor() as cur:
+         ~~~~~~~~~~~~~~~~~^^
+  File "E:\Projects\SecureLearn-Cloud-Deployment-Merged\app\db.py", line 10, in get_db_connection
+    raise RuntimeError("DATABASE_URL is not configured with valid credentials.")
+RuntimeError: DATABASE_URL is not configured with valid credentials.
+[2026-12-13 17:58:29,842] ERROR in activity: Activity could not be recorded.
+Traceback (most recent call last):
+  File "E:\Projects\SecureLearn-Cloud-Deployment-Merged\app\activity.py", line 13, in record
+    with get_db_connection() as conn, conn.cursor() as cur:
+         ~~~~~~~~~~~~~~~~~^^
+  File "E:\Projects\SecureLearn-Cloud-Deployment-Merged\app\db.py", line 10, in get_db_connection
+    raise RuntimeError("DATABASE_URL is not configured with valid credentials.")
+RuntimeError: DATABASE_URL is not configured with valid credentials.
+[2026-12-13 17:58:30,204] ERROR in main: Health check failed.
+Traceback (most recent call last):
+  File "E:\Projects\SecureLearn-Cloud-Deployment-Merged\app\routes\main.py", line 613, in health
+    with get_db_connection() as conn, conn.cursor() as cur:
+         ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\mahmo\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahmo\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahmo\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: database offline
+----------------------------------------------------------------------
+Ran 151 tests in 13.497s
+
+OK
+
+=== COMPILEALL exit=0 ===
+
+=== FULL RUFF exit=0 ===
+All checks passed!
+
+=== MIGRATION CHECK exit=0 ===
+PASS: legacy database survived 14 checksummed migrations, status verification and repeat run ({'categories': 19, 'questions': 44, 'quiz_results': 1})
+PASS: fresh database survived 14 checksummed migrations, status verification and repeat run ({'categories': 19, 'questions': 44, 'quiz_results': 0})
+PASS: migration runner refuses an empty schema without creating a ledger.
+PASS: legacy NULL-checksum ledger requires explicit adoption before remaining migrations.
+MIGRATION_CHECK_PASSED
+
+=== ADMIN INTEGRATION exit=0 ===
+SETUP: schema.sql + seed.sql + LMS migration applied in a disposable schema
+AUTH: anonymous redirect, wrong password rejected, seeded administrator signs in
+ROLE: a signed-in student is refused the admin area with 403
+SEED: 2 accounts exist (admin + student)
+GET /admin: dashboard renders live counts
+POST /admin/categories/new: category created (id 14)
+POST /admin/questions/new: question 13 stored
+POST /admin/questions/new: invalid form rejected with 400 and no write
+POST /admin/questions/new: difficulty/points/topic stored, tags ['Email', 'phishing', 'urgency']
+GET /admin/questions?difficulty=&tag=: filters narrow the bank
+POST /admin/questions/<id>/duplicate: copy created with its tags, original untouched
+POST /submit: 3 of 4 points scores 75%, so question points are weighted
+GET /admin/quizzes: migrated quizzes listed
+POST /admin/quizzes/new: quiz 10 created and published
+POST /admin/quizzes/<id>/questions/add: category questions joined the quiz
+GET /quiz?category=admin-test-quiz: the new quiz is live for students
+POST /admin/quizzes/<id>/edit: per-quiz settings saved
+POST /admin/quizzes/<id>/status: unpublish, publish, archive and restore all behave
+POST /admin/quizzes/<id>/duplicate: copy 11 created as a draft
+POST /admin/quizzes/<id>/delete: confirmation required, questions kept
+GET /admin/quizzes/<id>/export: single-quiz JSON in the reference question shape
+POST /admin/backups/new + download: backup #2 holds 16 questions and 10 quizzes
+POST /admin/backups/<id>/restore: shows the effect before applying
+POST /admin/backups/<id>/restore (confirmed): applied, safety backup taken, 16 questions after restore
+POST /admin/content/import: preview rendered, nothing written
+POST /admin/content/import/apply: 32 reference questions stored after a pre-import backup
+POST /admin/modules/new: module 1 created and rendered
+POST /admin/questions/<id>/delete: refused for a question used by a saved attempt
+POST /admin/questions/new: true/false 33 and multi-select 34 stored
+GET /quiz?category=types-quiz: a multi-select question renders checkboxes
+POST /submit: a partly correct multi-select scores zero, so 1 of 2 = 50%
+POST /submit: re-submitting the same attempt is refused, so no duplicate row
+POST /submit: both multi-select answers correct scores 100% and the set is stored
+POST /admin/questions/new: fill-in, short answer, matching and ordering stored ({'fill': 35, 'short': 36, 'match': 37, 'order': 38})
+POST /submit: text, matching and ordering answers grade correctly and store a readable review
+POST /admin/quizzes/<id>/edit: pass mark, attempt limit and time limit saved
+POST /submit: the pass mark is applied and the duration is recorded
+GET /quiz: the attempt limit stops a second attempt
+POST /submit: an attempt past its time limit is refused and not saved
+GET /quiz: a quiz outside its availability window says when it opens
+POST /admin/users/new: student account 3 created
+POST /admin/users/new: a duplicate username is refused
+POST /admin/users/new: a weak password is refused
+POST /admin/users/<id>/password: the new password signs in
+POST /submit: the attempt belongs to Integration Student (user 3)
+GET /results/<id>: the owner and an admin see it, another student gets 403
+ACCESS: guests are redirected to sign-in for courses, lessons and quizzes
+GET /history: a student sees only their own attempts
+POST /admin/users/<id>/status: a disabled account loses access immediately
+POST /admin/users/<id>/status: an administrator cannot disable their own account
+GET /admin/activity: content and account changes are listed, filters work
+GET /admin/analytics: leaderboard ranks real accounts only
+POST /feedback: report 1 stored and every administrator notified
+POST /feedback: a too-short report is refused
+POST /admin/feedback/<id>/resolve: the report is marked resolved
+GET /notifications: the administrator sees the notice and it is marked read
+POST /admin/questions/<id>/edit: previous state stored as version 1
+POST /admin/questions/<id>/history/<v>/restore: the earlier version is back and reversible
+GET /results/<id>: the quiz's review policy hides the answers from the learner but not the admin
+POST /admin/backups/new: the payload carries every question type and quiz setting
+POST /admin/backups/<id>/restore: text answers, pairs and quiz rules all come back
+POST /admin/content/import: a non-boolean setting is reported instead of coerced
+GET public and admin pages: all 200
+ADMIN_INTEGRATION_TESTS_PASSED
+
+=== SEED VALIDATION exit=0 ===
+PASS: additive migration preserved the pre-existing attempt and answer.
+PASS: legacy attempts retain valid score data and null snapshot columns.
+PASS: fresh schema and repeated schema/seed execution are idempotent.
+PASS: 8 categories and 12 active questions (9 MCQ / 3 scenarios).
+PASS: all categories populated and all correct-option indexes valid.
+
+=== CONTENT IMPORT CHECK exit=0 ===
+applied  migration_dynamic_quiz.sql sha256=69a5aeeb5b834f6f4ecb899e741feb5446953b5e92668d313e76d47e103bde7a
+applied  migration_quizzes_backups.sql sha256=c55591fbaa75654fbc8b27e1f5d94ab5b38fd91c3c18d6c1a835c438ff7c2128
+applied  migration_question_bank.sql sha256=15ac079a6cfb9ae695786a3cdd3b8a0b290265d88a5edbc61a484a5334dfbde0
+applied  migration_users.sql sha256=a8f83c44c27d3243d958d77d536fdff772b2b907c2e59f7e2a52770cddd48e0a
+applied  migration_question_types.sql sha256=5f902ef7817d68818c410093d4e49f22cdd00708614c0957fe2d8f13622d38b6
+applied  migration_more_types.sql sha256=3e42cc9052ff98f8e46bfe15a71db7bfcbe692d138dfa1f6b06ebe0a71677f6e
+applied  migration_exam_modes.sql sha256=a6f289551da3403815253d5396650c78285020376000ff875ea1312cb95ba222
+applied  migration_activity_analytics.sql sha256=48639b4ec554903d54527bd9677e3f0ad60f4d9e3767fd2f59241f27a7f48553
+applied  migration_feedback.sql sha256=0ccc3ada9aa17f62536b80c427335d08e0f3cf0d59f939466d6f2ff37ddd2782
+applied  migration_version_history.sql sha256=88f1bcbf4d0648479ef1e1e35ef3d45de61ee985382688f1f225c717508251cb
+applied  migration_quiz_display_rules.sql sha256=7ad5dad2f93ec1f16318b2cde33b63180284be32b6e0f32509f032653e85009e
+applied  migration_attempt_lifecycle.sql sha256=1669bd31eaf2e90b7bfc849c7f372c713058941c97abaa81c50f0c326ea7f064
+applied  migration_lms_foundation.sql sha256=fb571034b188f058f944e04285a6d65bd4a84dd9cd7074ca207dabf1aa97e03b
+applied  migration_legacy_attempt_recovery.sql sha256=5873df021829b28d6510b8681d00c914d1655a6d4febe15aecaa1b75122aa6e1
+verified 14 migration(s) with SHA-256 checksums
+Verified 15 modules, 32 active questions, 10 categories, 14 scenario questions.
+PASS: 14 published quizzes all serve active questions (phishing=4, passwords=3)
+Verified 15 modules, 32 active questions, 10 categories, 14 scenario questions.
+PASS: re-running the importer is idempotent (14 quizzes, 44 links, 15 mapped modules)
+CONTENT_IMPORT_CHECK_PASSED
+
+=== SMOKE MIGRATIONS exit=0 ===
+applied  migration_dynamic_quiz.sql sha256=69a5aeeb5b834f6f4ecb899e741feb5446953b5e92668d313e76d47e103bde7a
+applied  migration_quizzes_backups.sql sha256=c55591fbaa75654fbc8b27e1f5d94ab5b38fd91c3c18d6c1a835c438ff7c2128
+applied  migration_question_bank.sql sha256=15ac079a6cfb9ae695786a3cdd3b8a0b290265d88a5edbc61a484a5334dfbde0
+applied  migration_users.sql sha256=a8f83c44c27d3243d958d77d536fdff772b2b907c2e59f7e2a52770cddd48e0a
+applied  migration_question_types.sql sha256=5f902ef7817d68818c410093d4e49f22cdd00708614c0957fe2d8f13622d38b6
+applied  migration_more_types.sql sha256=3e42cc9052ff98f8e46bfe15a71db7bfcbe692d138dfa1f6b06ebe0a71677f6e
+applied  migration_exam_modes.sql sha256=a6f289551da3403815253d5396650c78285020376000ff875ea1312cb95ba222
+applied  migration_activity_analytics.sql sha256=48639b4ec554903d54527bd9677e3f0ad60f4d9e3767fd2f59241f27a7f48553
+applied  migration_feedback.sql sha256=0ccc3ada9aa17f62536b80c427335d08e0f3cf0d59f939466d6f2ff37ddd2782
+applied  migration_version_history.sql sha256=88f1bcbf4d0648479ef1e1e35ef3d45de61ee985382688f1f225c717508251cb
+applied  migration_quiz_display_rules.sql sha256=7ad5dad2f93ec1f16318b2cde33b63180284be32b6e0f32509f032653e85009e
+applied  migration_attempt_lifecycle.sql sha256=1669bd31eaf2e90b7bfc849c7f372c713058941c97abaa81c50f0c326ea7f064
+applied  migration_lms_foundation.sql sha256=fb571034b188f058f944e04285a6d65bd4a84dd9cd7074ca207dabf1aa97e03b
+applied  migration_legacy_attempt_recovery.sql sha256=5873df021829b28d6510b8681d00c914d1655a6d4febe15aecaa1b75122aa6e1
+verified 14 migration(s) with SHA-256 checksums
+
+=== SMOKE CONTENT IMPORT exit=0 ===
+Verified 15 modules, 32 active questions, 10 categories, 14 scenario questions.
+
+=== HTTP INTEGRATION SMOKE exit=0 ===
+GET /health: 200
+GET /: 200
+GET /login: 200
+ACCESS: guest restrictions enforced
+GET /my-learning: 200
+GET /courses/6: 200
+GET /academy/1: 200
+GET /history: 200
+POST /submit and result: saved student attempt and answer review
+PERSISTENCE: signed-in attempt and four immutable answer snapshots saved
+SECURITY: invalid CSRF, tampered snapshots and unexpected fields rejected
+INTEGRATION_TESTS_PASSED
+
+FINAL_SMOKE_DATABASE={'migrations': 14, 'modules': 15, 'unmapped_modules': 0, 'active_questions': 38, 'missing_correct_options': 0}

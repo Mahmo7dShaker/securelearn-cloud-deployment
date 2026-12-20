@@ -17,10 +17,34 @@ VALUES
     ('AI Scams', 'ai-scams', 'AI-enabled scams, deepfakes and synthetic deception.', TRUE)
 ON CONFLICT (name) DO NOTHING;
 
+-- Existing lesson rows may predate the course catalog. Create a category for any
+-- unmapped module before course_id becomes NOT NULL; use the same ASCII slug rule
+-- as scripts/import_awareness_content.py.
+INSERT INTO categories (name, slug, description, is_active)
+SELECT DISTINCT
+    m.category,
+    LEFT(TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(TRIM(m.category)), '[^a-z0-9]+', '-', 'g')), 80),
+    'Imported learning course: ' || m.category,
+    TRUE
+FROM awareness_modules m
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM categories c
+    WHERE LOWER(TRIM(c.name)) = LOWER(TRIM(m.category))
+       OR c.slug = LEFT(TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(TRIM(m.category)), '[^a-z0-9]+', '-', 'g')), 80)
+)
+ON CONFLICT (slug) DO NOTHING;
+
 UPDATE awareness_modules m
 SET course_id = c.id
 FROM categories c
 WHERE lower(trim(c.name)) = lower(trim(m.category))
+  AND m.course_id IS NULL;
+
+UPDATE awareness_modules m
+SET course_id = c.id
+FROM categories c
+WHERE c.slug = LEFT(TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(TRIM(m.category)), '[^a-z0-9]+', '-', 'g')), 80)
   AND m.course_id IS NULL;
 
 UPDATE awareness_modules m
@@ -75,8 +99,7 @@ SET sort_order = ranked.position
 FROM ranked
 WHERE ranked.id = q.id AND q.sort_order = 0;
 
--- Preserve is_public values established by migration_users.sql.
--- Existing quizzes remain public; newly created quizzes keep the application default (private).
+UPDATE quizzes SET is_public = FALSE WHERE is_public IS DISTINCT FROM FALSE;
 UPDATE quizzes SET passing_score = 70 WHERE passing_score IS NULL;
 
 CREATE TABLE IF NOT EXISTS lesson_progress (

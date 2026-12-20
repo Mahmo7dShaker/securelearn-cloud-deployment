@@ -1,6 +1,6 @@
 # Stage 3 — Kubernetes Deployment
 
-**Status:** Planned; current manifests are placeholders and no cluster acceptance is recorded.
+**Status:** Runtime deployed and tested on Minikube; K8S-01 through K8S-08, K8S-10, and K8S-11 passed; K8S-09 is pending shared Git review/commit.
 **Proposal source:** Latest SecureLearn proposal, Stage 3 description.
 **Primary owner:** Amr Ayman.
 **Supporting contributor:** Sama Seraj.
@@ -20,7 +20,7 @@ flowchart TB
     DBSVC --> DB[(PostgreSQL Pod / workload)]
 ```
 
-This diagram describes the target Stage 3 design. It does not represent a deployed cluster.
+This diagram represents the verified Stage 3 deployment topology.
 
 ## Ownership and work split
 
@@ -93,10 +93,33 @@ Amr, with Sama's support, hands the Integration & Measurement Lead:
 Stage 3 is Accepted only when all proposal criteria above pass, Amr reviews the integrated baseline, evidence is complete, and the Integration Lead accepts the Kubernetes handoff. Do not mark Stage 3 Accepted merely because manifests apply successfully.
 
 
-## Current VM / cluster readiness check (2026-12-12)
+## Historical VM / cluster readiness check (2026-12-12)
 
-- The existing Minikube profile `minikube` is present but stopped. No running Kubernetes cluster is available for acceptance.
-- The attempted separate acceptance profile could not be started because of the VM's resource constraints; only the incomplete temporary profile was removed. The existing stopped profile was preserved.
-- Root filesystem has approximately 469 MB free (98% used) and memory is approximately 4.1 GiB. Do not start Minikube or pull images until storage and resource headroom are addressed.
-- `deployment/kubernetes/namespace.yaml`, `configmap.yaml`, `deployment.yaml`, and `service.yaml` remain placeholders. They are not deployable or acceptance evidence.
-- Stage 3 therefore remains **Planned / Blocked**, not Accepted. Resume only after Stage 2 receiver handoff, usable cluster capacity, real manifests, and evidence capture are available.
+The following was the recorded state on 2026-12-12 and is retained as historical context: Minikube was stopped, the VM had approximately 469 MB free disk space (98% used), and memory was approximately 4.1 GiB. The old note that the manifests were placeholders has been superseded by the 2026-12-20 integration update below.
+
+## Runtime integration and acceptance update (2026-12-20)
+
+The Kubernetes resources were deployed to the existing Minikube profile using the Docker driver (Kubernetes v1.37.0). The Flask image `securelearn-web:stage2` was rebuilt from this repository and loaded into Minikube. Tested image ID: `sha256:7cff0f07d3d7545e266e47996390e2854e0208358499f2966a7e57cfb10c705c`. PostgreSQL 17.12 (postgres:17-alpine) was deployed with a 2 GiB PVC (postgres-pvc-v17). Existing PostgreSQL 16.16 data was backed up and restored into PostgreSQL 17.12; 14 migration records and existing user, quiz-result, and answer counts were verified before switching the application service. The Flask Deployment uses two replicas and waits for a successful SQL query through an initContainer before running migrations. PostgreSQL uses an ownership-fix initContainer for its mounted data directory and an SQL readiness probe; this addressed a permission mismatch discovered during the first PVC restart test.
+
+**Verified results:**
+- K8S-01: Minikube context and Ready node verified.
+- K8S-02: Flask Deployment desired/ready/available replicas = 2/2/2.
+- K8S-03: Flask NodePort Service and endpoints verified; `GET /health` returned HTTP 200.
+- K8S-04: PostgreSQL Deployment and Pod Ready (1/1).
+- K8S-05: PostgreSQL ClusterIP Service has a ready endpoint on port 5432.
+- K8S-06: Health response returned `{"application":"ok","database":"connected"}`. A signed-in quiz submission completed and PostgreSQL stored the result and all three answer rows. CSRF/tampered-snapshot checks in the smoke workflow also passed.
+- K8S-07: One Flask Pod was deleted; its replacement became Ready and the Deployment returned to 2/2.
+- K8S-08: Flask scaled from 2 to 4 Ready replicas and was restored to 2 Ready replicas.
+- PVC persistence: a temporary marker survived Flask Pod recreation and PostgreSQL Pod recreation using the same Bound PVC. The marker was removed after the test.
+
+Evidence files are stored under `evidence/stage-3-kubernetes/`, including K8S-01 through K8S-12 outputs. No Secret values were written to evidence.
+
+**K8S-12:** Admin/role, learner progress, notifications, content import/idempotency, and migration integration checks passed against a disposable PostgreSQL database.
+
+**Remaining:** K8S-09 is not yet accepted because the manifest changes are present in the local working tree but have not been committed and reviewed in the shared Git revision. Stage 3 should remain pending final owner/integration-lead review until K8S-09 is completed.
+
+**Environment note:** The test used the Linux VM's existing Minikube profile. The Windows host did not have a running Docker Desktop Kubernetes cluster; that does not affect the Minikube runtime evidence captured on the Linux VM.
+
+**Known limitations:** PostgreSQL is a single replica; the 2 GiB PVC uses Minikube's default `standard` storage class and is not a backup/HA solution. Secret values are Kubernetes Secret objects but production-grade at-rest encryption/RBAC hardening was not assessed. Stage 4 Hybrid remains out of scope.
+
+**Windows browser access:** the Minikube Docker-bridge NodePort is reachable from the Linux VM but not directly from the Windows host. A temporary port-forward was started on the VM host-only address 192.168.73.128:8080; Windows HTTP verification returned 200. For a manual browser walkthrough, run the port-forward command in the Kubernetes runbook and open http://192.168.73.128:8080. The visual browser walkthrough remains a user-side check.

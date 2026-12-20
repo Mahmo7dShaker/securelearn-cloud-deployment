@@ -1,0 +1,29 @@
+Final-manifest scaling rerun: 2026-12-20T21:13:48+02:00
+deployment.apps/flask-app scaled
+Waiting for deployment "flask-app" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "flask-app" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "flask-app" rollout to finish: 3 of 4 updated replicas are available...
+deployment "flask-app" successfully rolled out
+pod/flask-app-6564db6985-9wnbp condition met
+pod/flask-app-6564db6985-fwnd6 condition met
+pod/flask-app-6564db6985-jmdc7 condition met
+pod/flask-app-6564db6985-x2b7j condition met
+NAME                         READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+flask-app-6564db6985-9wnbp   1/1     Running   0          19s   10.244.0.28   minikube   <none>           <none>
+flask-app-6564db6985-fwnd6   1/1     Running   0          12s   10.244.0.29   minikube   <none>           <none>
+flask-app-6564db6985-jmdc7   1/1     Running   0          12s   10.244.0.30   minikube   <none>           <none>
+flask-app-6564db6985-x2b7j   1/1     Running   0          92s   10.244.0.26   minikube   <none>           <none>
+desired=4 ready=4 available=4 updated=4
+Restore baseline to two replicas:
+deployment.apps/flask-app scaled
+deployment "flask-app" successfully rolled out
+pod/flask-app-6564db6985-9wnbp condition met
+pod/flask-app-6564db6985-fwnd6 condition met
+pod/flask-app-6564db6985-jmdc7 condition met
+pod/flask-app-6564db6985-x2b7j condition met
+NAME                         READY   STATUS        RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+flask-app-6564db6985-9wnbp   1/1     Running       0          21s   10.244.0.28   minikube   <none>           <none>
+flask-app-6564db6985-fwnd6   1/1     Terminating   0          14s   10.244.0.29   minikube   <none>           <none>
+flask-app-6564db6985-jmdc7   1/1     Terminating   0          14s   10.244.0.30   minikube   <none>           <none>
+flask-app-6564db6985-x2b7j   1/1     Running       0          94s   10.244.0.26   minikube   <none>           <none>
+desired=2 ready=2 available=2 updated=2

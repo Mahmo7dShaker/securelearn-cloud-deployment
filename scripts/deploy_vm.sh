@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-APP_DIR="/home/mahmoudshaker/securelearn-pr7-validation"
+APP_DIR="/home/mahmoudshaker/SecureLearn"
 SOURCE_ENV="/home/mahmoudshaker/work/securelearn-pr2/.env"
 VENV="/home/mahmoudshaker/securelearn-cloud-deployment-stage2-check/.venv"
 APP_USER="mahmoudshaker"

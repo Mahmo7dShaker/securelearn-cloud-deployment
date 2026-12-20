@@ -1,0 +1,14 @@
+Final-manifest self-healing rerun: 2026-12-20T21:13:40+02:00
+NAME                         READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+flask-app-6564db6985-66jbx   1/1     Running   0          72s   10.244.0.25   minikube   <none>           <none>
+flask-app-6564db6985-x2b7j   1/1     Running   0          72s   10.244.0.26   minikube   <none>           <none>
+Delete one pod: flask-app-6564db6985-66jbx
+pod "flask-app-6564db6985-66jbx" deleted from securelearn namespace
+Waiting for deployment "flask-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "flask-app" successfully rolled out
+pod/flask-app-6564db6985-9wnbp condition met
+pod/flask-app-6564db6985-x2b7j condition met
+NAME                         READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+flask-app-6564db6985-9wnbp   1/1     Running   0          7s    10.244.0.28   minikube   <none>           <none>
+flask-app-6564db6985-x2b7j   1/1     Running   0          80s   10.244.0.26   minikube   <none>           <none>
+desired=2 ready=2 available=2 updated=2

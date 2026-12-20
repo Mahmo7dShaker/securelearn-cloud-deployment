@@ -45,3 +45,6 @@ Thumbs.db
 .coverage
 *.dump
 *.sql.gz
+
+# Local handoff archive
+/SecureLearn.zip

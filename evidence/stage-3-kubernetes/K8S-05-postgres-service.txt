@@ -1,0 +1,7 @@
+Final verification: 2026-12-20T21:14:17+02:00
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+postgres-service   ClusterIP   10.99.12.167   <none>        5432/TCP   18m   app=postgres
+NAME                     ADDRESSTYPE   PORTS   ENDPOINTS     AGE
+postgres-service-psxxr   IPv4          5432    10.244.0.27   18m
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+postgres-pvc   Bound    pvc-d2a912ac-d4c5-4769-8238-d71e0fd04696   2Gi        RWO            standard       <unset>                 18m   Filesystem

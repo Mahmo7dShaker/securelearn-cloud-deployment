@@ -1,0 +1,37 @@
+SecureLearn concurrent-browser / Gunicorn worker diagnosis and remediation
+Date: 2026-12-20
+
+Observed symptom
+- User reported that opening SecureLearn in Ubuntu and Windows at the same time resulted in an Internal Server Error / severe delay; closing the Ubuntu browser allowed Windows to work again.
+- This is not expected single-client behavior and does not indicate a deliberate one-device restriction.
+
+Root cause evidence
+- Both Flask Pods previously ran Gunicorn with its default sync worker configuration: one synchronous worker per Pod.
+- Gunicorn logs showed repeated WORKER TIMEOUT events and "Error handling request (no URI read)" on the original Flask Pod.
+- A synchronous worker can be occupied by a client connection that has connected but has not yet sent a complete HTTP request. With only one sync worker per Pod, concurrent browser connections / preconnects can consume available request handlers and make otherwise healthy requests wait or fail.
+- PostgreSQL logs showed normal checkpoints and no database errors in the examined interval.
+- Kubernetes node conditions showed no MemoryPressure, DiskPressure, or PIDPressure. The Flask Deployment had 2/2 replicas and both endpoints were ready.
+- The symptom is therefore consistent with insufficient Gunicorn request concurrency, not an application policy restricting access to one device.
+
+Applied Kubernetes runtime configuration
+GUNICORN_CMD_ARGS="--worker-class gthread --workers 2 --threads 4 --timeout 60 --graceful-timeout 30 --keep-alive 5"
+- Uses threaded Gunicorn workers instead of synchronous workers.
+- Provides 2 worker processes × 4 request threads per Pod, across 2 Pods.
+- Uses a 60-second worker timeout, 30-second graceful shutdown, and 5-second keep-alive.
+- Applied through the Kubernetes Deployment environment; no application Python code or container image was changed.
+- The deployment rollout completed successfully and both new Flask Pods became Ready.
+
+Verification after remediation
+- Gunicorn startup logs in both Pods confirm "Using worker: gthread" and two worker processes per Pod.
+- 20 concurrent HTTP requests from Ubuntu to /health, /login, /static/style.css, and / all returned HTTP 200; maximum observed request time was 0.289 seconds.
+- 20 concurrent HTTP requests from Windows to the same endpoints all returned HTTP 200; maximum observed request time was 0.346 seconds.
+- Both Flask Pods remained 1/1 Ready with zero container restarts.
+- No Gunicorn WORKER TIMEOUT, CRITICAL, ERROR, or Traceback entries were found in either new Pod's logs after the change.
+- /health returned HTTP 200 with application=ok and database=connected.
+- Kubernetes server-side dry-run validation passed for the updated manifest.
+- git diff --check passed on Linux.
+
+Notes
+- An initial concurrency run overlapped with the rolling deployment and port-forward restart; those requests failed during the transition and were not counted as post-rollout validation.
+- The successful 20+20 concurrent request test was performed after the rollout and port-forward had stabilized.
+- The change is applied to the Minikube runtime and the Linux project manifest. No commit or push was performed.

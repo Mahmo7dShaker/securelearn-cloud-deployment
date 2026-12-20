@@ -1,0 +1,8 @@
+Final verification: 2026-12-20T21:14:16+02:00
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                   SELECTOR
+flask-app   2/2     2            2           18m   flask-app    securelearn-web:stage2   app=flask-app
+desired=2 ready=2 available=2 updated=2
+NAME                         READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+flask-app-6564db6985-9wnbp   1/1     Running   0          36s    10.244.0.28   minikube   <none>           <none>
+flask-app-6564db6985-x2b7j   1/1     Running   0          109s   10.244.0.26   minikube   <none>           <none>
+Flask imageID: sha256:7cff0f07d3d7545e266e47996390e2854e0208358499f2966a7e57cfb10c705c
