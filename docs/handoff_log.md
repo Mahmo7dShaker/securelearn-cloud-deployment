@@ -134,3 +134,31 @@ Record every formal transfer between team members. A sender's completion note is
 - **Stage decision:** Stage 2 Docker runtime acceptance is **Accepted**. Stage 3 Kubernetes and Stage 4 Hybrid remain unaccepted.
 - **Date:** 2026-12-12.
 - **Next owner / action:** Amr — complete receiver-side image transfer and Stage 3 deployment validation, then record the actual Kubernetes image digest and receiver decision.
+
+
+## Stage 3 — final acceptance request (2026-12-20)
+
+- **Stage:** Stage 3 — Kubernetes deployment.
+- **Sender / role:** Team Lead / repair verification.
+- **Receiver / role:** Amr — Kubernetes Engineer; Integration & Measurement Lead.
+- **Revision:** Linux VM and Windows test checkout were aligned to `main` at the start of the repair session. New hybrid overlay and repair scripts are currently uncommitted local changes.
+- **Runtime evidence rechecked:** Minikube node Ready; Flask Deployment 2/2 Ready after measurement rollback; PostgreSQL Deployment 1/1 Ready; `/health` returned HTTP 200 with database connected. Scaling from 2 to 4 reached 4/4 Ready in 7.988 seconds and was restored to 2/2. Existing K8S-07/K8S-10/K8S-11/K8S-12 evidence remains the detailed self-healing, PVC persistence, database alignment and integration record.
+- **Receiver decision:** Pending — Amr must review the manifest/image/runtime handoff and record Accepted / Rejected / Accepted with issues.
+- **Integration decision:** Pending — Integration & Measurement Lead must verify the stage evidence and record the independent decision.
+- **Next action:** Review `evidence/stage-3-kubernetes/`, confirm the exact deployed image and runtime configuration, then record each receiver decision. No acceptance is assumed or fabricated.
+
+
+## Stage 4 — Hybrid current Linux deployment and verification (2026-12-20)
+
+- **Stage:** Stage 4 — Hybrid deployment.
+- **Sender / role:** Team Lead / integration verification.
+- **Receiver / role:** Integration & Measurement Lead and Kubernetes Engineer.
+- **Source implementation:** `C:\Users\mahmo\Downloads\New folder (4)`; source resource names and topology retained in `deployment/hybrid/`.
+- **Current Linux runtime:** VM PostgreSQL 18.6 at `192.168.73.128`; Minikube namespace `securelearn-hybrid`; Deployment `securelearn-web` 2/2 Ready using `securelearn-web:stage2`; Service `securelearn-web-svc` NodePort 31603.
+- **Security/configuration:** `securelearn-secrets` was created from the VM application's protected environment. Secret values are not in Git or evidence. Deployment explicitly constructs `DATABASE_URL` and starts Gunicorn directly because the VM's legacy migration ledger has 14 rows but no checksum column and is owned by `postgres`; the app role cannot run the image's startup `ALTER TABLE`.
+- **Tests:** TCP and authenticated SQL to VM PostgreSQL passed from both Pods; `/health` HTTP 200; `/` 200, `/login` 200, `/quiz` 302 as expected. Both Pods deleted and recreated; same existing quiz result ID 2 retrieved after replacement; DB row count remained 2. Scale 2→4 reached four Ready replicas in 12.527 seconds and returned to two. Stage 3 remains 2/2 Flask and 1/1 PostgreSQL.
+- **Evidence:** `evidence/stage-4-hybrid/HYB-06-current-linux-validation-2026-12-20.md`; original source evidence HYB-01 through HYB-05 remains unchanged.
+- **Open items:** No new quiz result was submitted in the current-Linux Pod recreation test. Receiver/owner acceptance remains pending. Windows project sync and repository publication are in progress.
+- **Receiver decision:** Pending.
+- **Date:** 2026-12-20.
+- **Next owner / action:** Integration & Measurement Lead to review HYB-06, run a new quiz submission and verify its result after Pod recreation, then record acceptance.

@@ -4,7 +4,7 @@
 
 SecureLearn is a Flask and PostgreSQL learning management system for cybersecurity awareness. It includes student learning flows, lesson and quiz progress tracking, and administrative content management.
 
-The Stage 2 Docker deployment has a recorded acceptance. Stage 3 Kubernetes has been deployed and runtime-tested on Minikube; its final shared-repository review remains pending. Stage 1 VM and Stage 4 Hybrid are not marked accepted. Consult the dated stage evidence before making release claims.
+As of 20 December 2026, the Linux VM is the authoritative runtime and Windows is used as a host-side test client. Stage 2 Docker has recorded acceptance and passed a repair-session recheck. Stage 3 Kubernetes passed runtime rechecks for two replicas, scale-out and recovery; owner and Integration Lead acceptance remain pending. Stage 1 VM passed host reachability and DB-backed integration rechecks, but the systemd virtualenv mismatch, restart/reboot evidence and VMware-versus-VirtualBox approval remain open. Stage 4 Hybrid is now deployed in namespace `securelearn-hybrid`: two Flask Pods use the Stage 2 image and authenticate to PostgreSQL on the VM; NodePort health, scale-out and Pod recreation persistence checks passed. A new quiz submission and owner/receiver acceptance remain outstanding.
 
 ## Recommended reading order
 

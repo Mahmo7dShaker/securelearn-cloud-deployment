@@ -1,0 +1,12 @@
+=== Date ===
+2026-12-18T20:38:42+02:00
+=== Minikube status ===
+minikube
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+=== VM TCP 5432 reachability ===
+OK

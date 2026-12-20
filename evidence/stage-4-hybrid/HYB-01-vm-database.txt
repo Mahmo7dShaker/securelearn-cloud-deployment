@@ -1,0 +1,13 @@
+=== Date ===
+2026-12-18T20:38:42+02:00
+=== pg_lsclusters ===
+Ver Cluster Port Status Owner    Data directory              Log file
+18  main    5432 online postgres /var/lib/postgresql/18/main /var/log/postgresql/postgresql-18-main.log
+=== Port 5432 ===
+LISTEN 0      200    192.168.65.128:5432       0.0.0.0:*
+LISTEN 0      200         127.0.0.1:5432       0.0.0.0:*
+=== Database check ===
+ current_database |  current_user   |                                                             version
+------------------+----------------+---------------------------------------------------------------------------------------------------------------------------------
+ securelearn_db   | securelearn_app | PostgreSQL 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+(1 row)

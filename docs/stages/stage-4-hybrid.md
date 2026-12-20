@@ -1,58 +1,48 @@
 # Stage 4 — Hybrid Deployment
 
-**Status:** Planned; no cross-environment integration or acceptance evidence is recorded.
-**Proposal source:** Updated SecureLearn proposal, Stage 4 description.
+**Source implementation:** `deployment/hybrid/` and original evidence under `evidence/stage-4-hybrid/`.
 
-## Objective and topology
+**Objective:** Run PostgreSQL on the Stage 1 Ubuntu VM. Run the Stage 2 containerized Flask application as a two-replica Deployment on the Stage 3 Minikube cluster and connect to PostgreSQL through the VM's reachable IP. Verify quiz data remains available after application Pods are deleted and recreated. Do not create a replacement database for this stage.
 
-Run PostgreSQL on the Ubuntu VM prepared in Stage 1. Run the containerized Flask application as a Deployment on the Stage 3 Kubernetes cluster and connect to PostgreSQL using the VM's reachable IP address. Verify stored quiz data remains available after application Pods are deleted.
+## Original source implementation
 
-```mermaid
-flowchart TB
-    User[Browser / test client] --> SVC[Kubernetes Flask Service]
-    SVC --> APP[Flask Deployment Pods]
-    APP -->|VM reachable IP / PostgreSQL| VMDB[(PostgreSQL on Stage 1 Ubuntu VM)]
-```
+- Namespace: `securelearn-hybrid`.
+- Deployment: `securelearn-web`, two replicas, image `securelearn-web:stage2`.
+- Service: `securelearn-web-svc`, NodePort, service port 80 to container port 5000.
+- ConfigMap: `securelearn-config` with production environment, `securelearn_app`, `securelearn_db`, and VM `DB_HOST`.
+- Secret reference: `securelearn-secrets`, containing `POSTGRES_PASSWORD` and `SECRET_KEY`. Secret values are not stored in this repository.
+- PostgreSQL remains on the VM; the Hybrid deployment does not include a PostgreSQL workload.
 
-Stage 4 uses the Stage 1 VM PostgreSQL service. It does not use the in-cluster PostgreSQL Service from Stage 3. Do not run a second database for the Hybrid target unless an approved project change revises the proposal.
+## Source acceptance criteria and original evidence
 
-## Preconditions and handoffs
+| ID | Criterion | Original evidence |
+|---|---|---|
+| HYB-01 | PostgreSQL runs on the Ubuntu VM prepared in Stage 1 | `evidence/stage-4-hybrid/HYB-01-vm-database.txt` |
+| HYB-02 | Flask runs as a Deployment on Kubernetes using the Stage 2 image | `evidence/stage-4-hybrid/HYB-02-flask-deployment.txt` |
+| HYB-03 | Flask uses the VM reachable IP for PostgreSQL | `HYB-03-network.txt` and `HYB-03-database-endpoint.txt` |
+| HYB-04 | Quiz data remains available after Flask Pod deletion/recreation | `HYB-04-pod-recreation-persistence.txt` |
+| HYB-05 | Measurements recorded for image/database size, VM memory and scaling | `HYB-05-measurements.txt` |
 
-- Stage 1 VM and PostgreSQL are deployed and their actual reachable IP and connectivity details are recorded.
-- Stage 2 Flask image is built and its exact tag/digest is known.
-- Stage 3 Kubernetes cluster, Flask Deployment, and Service are available.
-- Amr hands over the reviewed Stage 3 manifests and identifies the database environment-variable/Secret reference to change for Hybrid.
-- Integration Lead verifies the network path before changing the workload configuration.
-- Database credentials are supplied through an approved secure channel and stored in Kubernetes Secrets, never in YAML literals or Git.
+The original evidence was captured on 2026-12-18 and records VM IP `192.168.65.128`, PostgreSQL 18.7, two ready Pods, database-connected HTTP 200, and eight persisted quiz results after Pod recreation. Preserve those values as historical evidence; do not relabel them as measurements from the current Linux VM.
 
-## Proposal acceptance criteria and evidence
+## Current Linux integration status — 2026-12-20
 
-| ID | Proposal acceptance criterion | Verification | Required evidence |
-|---|---|---|---|
-| HYB-01 | PostgreSQL runs on the Ubuntu VM prepared in Stage 1 | Verify the Stage 1 PostgreSQL service and database identity | evidence/stage-4-hybrid/HYB-01-vm-database.txt |
-| HYB-02 | Containerized Flask application runs as a Deployment on the Stage 3 Kubernetes cluster | Inspect Deployment, exact image tag, Pod readiness, and Service | evidence/stage-4-hybrid/HYB-02-flask-deployment.txt |
-| HYB-03 | Flask connects to PostgreSQL using the VM's reachable IP address | Verify route/connectivity and confirm the Flask DB endpoint is the VM IP, not the Stage 3 internal DB Service | evidence/stage-4-hybrid/HYB-03-network.txt and HYB-03-database-endpoint.txt |
-| HYB-04 | Stored quiz data remains available after application Pods are deleted | Create a synthetic quiz result, record its result ID, delete the Flask Pods, wait for Deployment replacements, then retrieve the same result and verify it remains in the VM database | evidence/stage-4-hybrid/HYB-04-pod-recreation-persistence.txt |
+The authoritative Linux VM reports `192.168.73.128/24` and PostgreSQL 18.6. Stage 3 remains in namespace `securelearn`, with `flask-app` and an in-cluster `postgres` Deployment. Stage 4 is isolated under `securelearn-hybrid` and retains the source names `securelearn-web` and `securelearn-web-svc`. The Hybrid ConfigMap points to `192.168.73.128`.
 
-## Additional implementation and security records
+The Stage 4 namespace, ConfigMap, Deployment and Service are applied. The Deployment is running 2/2 Ready using `securelearn-web:stage2`. Authenticated SQL from both Stage 4 Pods to `securelearn_db` as `securelearn_app` on the VM passes. The NodePort health endpoint returns HTTP 200 with application and database connected. Stage 3 workloads remain unchanged.
 
-These records support safe/reproducible operation; they do not add separate proposal acceptance criteria:
-- Record the actual network route, Minikube driver, VM address, firewall rules, PostgreSQL listener and access policy.
-- Restrict database access to the minimum required source path and PostgreSQL port.
-- Record cluster context, namespace, image tag/digest, versions, and relevant resource configuration.
-- Redact passwords, Secret values, tokens, and private keys from all evidence.
-- Document any Minikube networking limitation or NAT/host routing workaround actually used.
+The Deployment explicitly maps ConfigMap and Secret keys into the application environment and constructs `DATABASE_URL`. It overrides the Stage 2 image's automatic migration startup command and starts Gunicorn directly. The VM's legacy `schema_migrations` table contains 14 rows but no `checksum` column and is owned by `postgres`; the image migration script attempts `ALTER TABLE` at startup, which fails for `securelearn_app`. The VM schema is already provisioned, so bypassing the automatic migration step avoids changing table ownership or mutating the legacy migration ledger.
 
-Store evidence under evidence/stage-4-hybrid/. Do not expose PostgreSQL broadly to the network.
+Both Stage 4 Pods were deleted together and replaced; the same pre-existing quiz result (`id=2`) was retrieved from the VM database before and after replacement, and the row count remained 2. This confirms persistence across replacement of both application Pods, but no new quiz result was inserted in this test. Scaling 2→4 reached four Ready replicas in 12.527 seconds; the deployment was restored to two. NodePort route checks returned `/` 200, `/login` 200, `/quiz` 302 (expected authentication redirect), and `/health` 200. Current Pod memory, VM memory, disk and database size are recorded in `evidence/stage-4-hybrid/HYB-06-current-linux-validation-2026-12-20.md`.
+
+## Safe deployment and operation
+
+1. Confirm the VM address and Minikube Pod egress source immediately before deployment.
+2. Keep PostgreSQL bound only to loopback and the current VM interface; restrict `pg_hba.conf` and firewall access to the measured source.
+3. Keep database credentials and signing key only in Kubernetes Secret `securelearn-hybrid/securelearn-secrets`.
+4. Validate manifests using `kubectl kustomize deployment/hybrid` and API server dry-run before applying.
+5. Verify authenticated SQL, `/health`, quiz persistence, Pod recreation and retrieval of the same result ID.
 
 ## Acceptance gate
 
-Stage 4 is Accepted only when all four proposal criteria pass, evidence is retained, known limitations are documented, and the receiver records acceptance. The decisive persistence test must show that the same quiz result remains retrievable after application Pod deletion/recreation while PostgreSQL continues running on the Stage 1 VM.
-
-
-## Current readiness check (2026-12-12)
-
-- The Stage 1 VM PostgreSQL foundation is now provisioned and locally verified: PostgreSQL 18.6, database `securelearn_db`, application role `securelearn_app`, and all 14 repository SQL migrations applied. See `evidence/stage-1-vm/01-database-migrations-and-validation.md`.
-- The VM guest address is `<vm-host-address>/24`, but PostgreSQL is not yet configured or proven reachable from the Kubernetes network. No broad network exposure has been enabled.
-- Stage 3 has no running accepted cluster; its Minikube profile is stopped and its manifests remain placeholders.
-- Stage 4 remains **Planned / Blocked** until Stage 1 network/security prerequisites and Stage 3 cluster deployment are accepted. Do not create a second database or expose PostgreSQL broadly to bypass these dependencies.
+Historical source evidence records eight quiz results after Pod recreation in its original environment. Current Linux evidence records successful DB authentication, service health, one-Pod replacement persistence, and scale-out. A newly submitted quiz result and retrieval after Pod replacement, controlled recreation of both Pods, fresh current image-size measurement, and owner/receiver acceptance remain outstanding. Do not mark Stage 4 finally Accepted until those checks and sign-offs are complete.

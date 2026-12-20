@@ -58,3 +58,12 @@ Stage 1 remains **In Progress** until all mandatory criteria pass, the host-brow
 - Production-mode Flask test-client checks pass: homepage HTTP 200 and `/health` HTTP 200 with PostgreSQL connected.
 - The persistent Gunicorn/systemd and Nginx deployment script is available at `scripts/deploy_vm.sh` and passed shell syntax validation. It has not yet been run with root privileges.
 - Stage 1 remains **In Progress** until Nginx/systemd deployment, Windows-host browser workflow, quiz-result persistence, restart/reboot evidence, and VMware equivalence approval are complete.
+
+
+## Runtime re-verification addendum — 2026-12-20
+
+The earlier statements above that Nginx was absent and the application service was not deployed are historical observations from 2026-12-12 and are superseded by this runtime check. On 2026-12-20, the Linux VM reported `securelearn`, `nginx` and `postgresql` active. From the Windows host, `/health`, `/`, `/login` and `/static/style.css` each returned HTTP 200. `/health` reported application `ok` and database `connected`. Database-backed Admin integration, LMS progress integration and content-import/idempotency checks passed against disposable schemas.
+
+The current service still uses Gunicorn from `/home/mahmoudshaker/securelearn-cloud-deployment-stage2-check/.venv` while its WorkingDirectory is `/home/mahmoudshaker/SecureLearn`. This environment mismatch is not accepted as final; `scripts/finalize_vm_service.sh` is prepared to align ExecStart with the current repository `.venv`. The script has not been run because this session has no sudo authorization.
+
+The VM is a VMware guest, not VirtualBox. Technical reachability and app checks do not resolve the course's hypervisor requirement; written course/TA equivalence approval remains required. The live host-browser quiz submission/result retrieval, service restart/reboot test and formal receiver acceptance remain open. Stage 1 is therefore not marked Accepted.

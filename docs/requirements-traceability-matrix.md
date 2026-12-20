@@ -93,3 +93,36 @@ Runtime verification on Minikube completed 2026-12-20: K8S-01 through K8S-08 pas
 ## Acceptance rule
 
 A row may move to Tested only after verification is executed and output retained. A stage may move to Accepted only when all mandatory proposal criteria for that stage pass, evidence is linked, limitations are documented, and the receiver/reviewer explicitly records acceptance. Proposed evidence paths are not evidence until files exist and are reviewed.
+
+
+## Repair-session status correction — 2026-12-20
+
+This addendum supersedes earlier current-runtime notes that described Nginx as absent or the VM service as returning HTTP 502. The Linux VM currently has `securelearn`, Nginx and PostgreSQL active; Windows-host requests to `/health`, `/`, `/login` and `/static/style.css` returned HTTP 200. The app health endpoint reported database connected. Database-backed Admin, LMS progress and content-import integration checks passed against disposable schemas.
+
+- **VM-02:** Host-to-VM reachability verified by Windows-host HTTP requests.
+- **VM-03:** Existing PostgreSQL 18.6 service is active on the VM.
+- **VM-04:** Current application health and database connectivity verified; systemd virtualenv mismatch remains open.
+- **VM-05:** Nginx serves the app to the Windows host; HTTP 200 verified.
+- **VM-06/VM-07:** Admin/LMS integration flows and persistence passed against disposable schemas. A full browser quiz submission against the deployed VM database and subsequent result retrieval still needs retained evidence.
+- **VM-01:** VMware guest is used; course/TA approval for equivalence to the specified VirtualBox platform remains pending.
+- **VM-08:** Setup scripts/runbooks exist; clean-VM reproduction remains unverified.
+- **VM-09:** Restart/reboot test remains pending administrator authorization.
+
+Stage 3 runtime was rechecked: 2/2 Flask Pods and 1/1 PostgreSQL Pod ready; scale 2→4 reached 4/4 in 7.988 seconds and was restored to 2/2; controlled scale-to-zero caused endpoint unavailability and recovery restored HTTP 200. Owner and Integration Lead acceptance remains pending.
+
+Stage 4 overlay is prepared and render-validated, but PostgreSQL still listens on loopback only. The Pod-to-VM database connection is refused. Do not mark Hybrid Tested or Accepted until the restricted network rule, authenticated SQL test, quiz persistence after Pod recreation and evidence capture pass.
+
+
+## Stage 4 current Linux verification — 2026-12-20
+
+The original HYB-01 through HYB-05 evidence from 2026-12-18 is retained unchanged as historical source evidence. The current Linux validation is separately recorded in `evidence/stage-4-hybrid/HYB-06-current-linux-validation-2026-12-20.md`.
+
+| ID | Current Linux verification | Status |
+|---|---|---|
+| HYB-01 | PostgreSQL 18.6 is active on the current Ubuntu VM at `192.168.73.128`; database `securelearn_db` | Tested |
+| HYB-02 | `securelearn-web` Deployment runs two Ready replicas using `securelearn-web:stage2` in `securelearn-hybrid` | Tested |
+| HYB-03 | Both Pods authenticate to PostgreSQL on the VM; NodePort `/health` returns HTTP 200 and DB connected | Tested |
+| HYB-04 | Both Pods were deleted and recreated; same existing quiz result ID 2 remained retrievable and row count stayed 2. No new quiz result was inserted in this test. | Partially Tested |
+| HYB-05 | Current image content size, DB size, Pod memory, VM memory/disk and 2→4 scale time recorded in HYB-06 | Tested with measurement caveats |
+
+The Deployment bypasses the image's automatic migration startup command because the current VM's legacy `schema_migrations` table has 14 rows but no checksum column and is owned by `postgres`. The application role cannot perform the image's automatic `ALTER TABLE`; the already-provisioned schema is used directly. A new quiz submission and verification after Pod recreation, plus owner/receiver acceptance, remain open. Stage 4 must not be marked finally Accepted yet.

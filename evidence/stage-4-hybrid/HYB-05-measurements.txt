@@ -1,0 +1,25 @@
+=== Date ===
+2026-12-18T21:43:09+02:00
+IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+securelearn-web:stage2   b0f704524307        209MB         50.9MB
+
+ db_size
+---------
+ 9214 kB
+(1 row)
+
+               total        used        free      shared  buff/cache   available
+Mem:           2.5Gi       1.6Gi       188Mi       2.4Mi       906Mi       923Mi
+Swap:          2.9Gi       1.3Gi        1.6Gi
+
+deployment.apps/securelearn-web scaled
+Waiting for deployment "securelearn-web" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "securelearn-web" rollout to finish: 3 of 4 updated replicas are available...
+deployment "securelearn-web" successfully rolled out
+NAME                               READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+securelearn-web-5789669df8-7qx8r   1/1     Running   0          13s   10.244.0.12   minikube   <none>           <none>
+securelearn-web-5789669df8-8829p   1/1     Running   0          18m   10.244.0.9    minikube   <none>           <none>
+securelearn-web-5789669df8-9d2lr   1/1     Running   0          13s   10.244.0.11   minikube   <none>           <none>
+securelearn-web-5789669df8-vsbmf   1/1     Running   0          18m   10.244.0.10   minikube   <none>           <none>
+deployment.apps/securelearn-web scaled
+deployment "securelearn-web" successfully rolled out

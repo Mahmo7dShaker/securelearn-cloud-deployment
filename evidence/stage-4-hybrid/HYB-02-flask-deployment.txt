@@ -1,0 +1,11 @@
+=== Date ===
+2026-12-18T20:48:57+02:00
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                   SELECTOR
+deployment.apps/securelearn-web   2/2     2            2           109s   web          securelearn-web:stage2   app=securelearn-web
+
+NAME                                   READY   STATUS    RESTARTS       AGE    IP           NODE       NOMINATED NODE   READINESS GATES
+pod/securelearn-web-5789669df8-c2l9p   1/1     Running   0              109s   10.244.0.6   minikube   <none>           <none>
+pod/securelearn-web-5789669df8-k8qfm   1/1     Running   1 (106s ago)   109s   10.244.0.5   minikube   <none>           <none>
+
+NAME                          TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE    SELECTOR
+service/securelearn-web-svc   NodePort    10.106.94.95   <none>        80:32410/TCP   109s   app=securelearn-web

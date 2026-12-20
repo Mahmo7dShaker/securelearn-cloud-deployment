@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: securelearn-config
+  namespace: securelearn-hybrid
+data:
+  APP_ENV: "production"
+  POSTGRES_USER: "securelearn_app"
+  POSTGRES_DB: "securelearn_db"
+  DB_HOST: "192.168.73.128"

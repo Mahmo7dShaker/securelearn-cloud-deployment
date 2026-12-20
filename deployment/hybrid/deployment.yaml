@@ -1,1 +1,117 @@
-# Stage 4 Deployment: Stage 2 application image + PostgreSQL endpoint on Stage 1 VM.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: securelearn-web
+  namespace: securelearn-hybrid
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: securelearn-web
+  template:
+    metadata:
+      labels:
+        app: securelearn-web
+    spec:
+      containers:
+        - name: web
+          image: securelearn-web:stage2
+          imagePullPolicy: IfNotPresent
+          # Stage 1 VM database already has its base schema and 14 legacy migrations.
+          # Bypass the image's automatic migration command: its legacy ledger lacks
+          # the checksum column and is owned by postgres, not securelearn_app.
+          command: ["gunicorn"]
+          args:
+            - "--bind"
+            - "0.0.0.0:5000"
+            - "--worker-class"
+            - "gthread"
+            - "--workers"
+            - "2"
+            - "--threads"
+            - "4"
+            - "--timeout"
+            - "60"
+            - "--graceful-timeout"
+            - "30"
+            - "--keep-alive"
+            - "5"
+            - "app:create_app()"
+          ports:
+            - name: http
+              containerPort: 5000
+              protocol: TCP
+          env:
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: securelearn-config
+                  key: APP_ENV
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: securelearn-config
+                  key: POSTGRES_USER
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: securelearn-config
+                  key: POSTGRES_DB
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: securelearn-config
+                  key: DB_HOST
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: securelearn-secrets
+                  key: POSTGRES_PASSWORD
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: securelearn-secrets
+                  key: SECRET_KEY
+            - name: DATABASE_URL
+              value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DB_HOST):5432/$(POSTGRES_DB)"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 4
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: securelearn-web-svc
+  namespace: securelearn-hybrid
+spec:
+  type: NodePort
+  selector:
+    app: securelearn-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

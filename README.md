@@ -6,7 +6,7 @@ SecureLearn is a Flask-based learning management system for cybersecurity awaren
 
 - Python 3.12+
 - Flask 3.1
-- PostgreSQL 17
+- PostgreSQL 17 in Docker and Stage 3 Kubernetes; PostgreSQL 18.6 on the Linux VM
 - psycopg 3
 - Jinja2, HTML, CSS, and vanilla JavaScript
 - Gunicorn
@@ -78,9 +78,21 @@ Database-backed integration tests require a disposable PostgreSQL database. See 
 - Failed attempts remain in the result history but do not complete the quiz.
 - Course progress is based on required published lessons and quizzes.
 
+## Linux VM deployment (primary environment)
+
+The authoritative deployment and integration environment is the Ubuntu Linux VM. Windows is used as a host-side browser and secondary test environment. The VM service is exposed through Nginx; the service environment is configured in `/etc/securelearn/securelearn.env` and must never be committed.
+
+See [VM repair and verification](docs/repair-execution-status-2026-12-20.md) and [Stage 4 Hybrid runbook](deployment/hybrid/README.md). The Hybrid overlay is prepared but must not be applied until restricted PostgreSQL access from Minikube has been verified.
+
 ## Documentation
 
 - [Documentation index](docs/index.md)
+- [Technical report draft](docs/submission/technical-report-draft.md)
+- [Presentation outline](docs/submission/presentation-outline.md)
+- [Backup video script](docs/submission/backup-video-script.md)
+- [Contribution statement template](docs/submission/contribution-statement-template.md)
+- [Repair execution status](docs/repair-execution-status-2026-12-20.md)
+- [Repair-session evidence](evidence/repair-session/)
 - [Architecture](docs/architecture.md)
 - [Project scope](docs/project-scope.md)
 - [Testing](docs/testing.md)

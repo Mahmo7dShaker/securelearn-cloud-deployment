@@ -1,0 +1,11 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-app
+  namespace: securelearn
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          $patch: delete
