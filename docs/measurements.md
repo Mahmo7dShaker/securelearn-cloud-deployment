@@ -6,7 +6,7 @@ For every observation, record deployment model, date/time, machine resources, re
 
 ## Current observations — 2026-12-20
 
-Environment: Stage 1 Linux VM, Ubuntu 26.04.1 LTS, kernel 7.0.0-38-generic, 4.1 GiB RAM, 2.0 GiB swap, 30 GiB root filesystem. PostgreSQL 18.6 and Nginx 1.28.3 are installed. The app directory is `/home/mahmoudshaker/SecureLearn`. Observations below describe the current VM only; they are not a cross-platform benchmark.
+Environment: Stage 1 Linux VM, Ubuntu 26.04.1 LTS, kernel 7.0.0-38-generic, 4.1 GiB RAM, 2.0 GiB swap, 30 GiB root filesystem. PostgreSQL 18.6 and Nginx 1.28.3 are installed. Observations below describe the current VM only; they are not a cross-platform benchmark.
 
 | ID | Dimension | Observation | Status / limitation |
 |---|---|---|---|

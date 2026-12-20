@@ -11,7 +11,7 @@ Stage 4 Hybrid requires PostgreSQL on an Ubuntu VM reachable from the Stage 3 Ku
 ## Verified foundation
 
 - Ubuntu 26.04.1 LTS guest on VMware Workstation.
-- Guest interface `ens33`, address `192.168.73.128/24`.
+- Guest interface `ens33`, address `<vm-host-address>/24`.
 - PostgreSQL 18.6 cluster `main`, port 5432, service active.
 - Existing database `securelearn_db` retained and upgraded with all 14 repository SQL migrations.
 - Application login role `securelearn_app` exists and has the required application-level table/sequence permissions.

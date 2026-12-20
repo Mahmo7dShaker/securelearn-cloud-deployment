@@ -1,8 +1,8 @@
 2026-12-06T10:37:45+02:00
 ============================= test session starts ==============================
-platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/mahmoudshaker/securelearn-cloud-deployment-stage2-check/.venv/bin/python
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- <test-virtual-environment>/bin/python
 cachedir: .pytest_cache
-rootdir: /home/mahmoudshaker/securelearn-cloud-deployment-stage2-check
+rootdir: <test-workspace>
 collecting ... collected 14 items
 
 tests/test_application_integrity.py::ApplicationIntegrityTests::test_dashboard_legacy_url_redirects_to_saved_results PASSED [  7%]

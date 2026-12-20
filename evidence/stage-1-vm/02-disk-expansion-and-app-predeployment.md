@@ -18,13 +18,13 @@ This resolves the earlier 98%-full root filesystem constraint. No database, tabl
 
 ## Application pre-deployment verification
 
-Using the existing repository and existing environment file at `/home/mahmoudshaker/work/securelearn-pr2/.env` (secret values were not displayed or copied into Git):
+Using the existing repository and existing environment file at `<private-environment-file>` (secret values were not displayed or copied into Git):
 
 - `APP_ENV=production` was used for a Flask test-client check.
 - `GET /health`: HTTP 200, JSON indicated application OK and database connected.
 - `GET /`: HTTP 200.
 - Direct psycopg connection confirmed database `securelearn_db`, role `securelearn_app`, PostgreSQL 18.6.
-- Existing Gunicorn 23.0.0 environment is available at `/home/mahmoudshaker/securelearn-cloud-deployment-stage2-check/.venv`.
+- Existing Gunicorn 23.0.0 environment is available at `<python-virtual-environment>`.
 
 These are pre-deployment application checks, not proof that a persistent systemd service or Nginx is running.
 
@@ -43,7 +43,7 @@ The script passed `bash -n` syntax validation. It has **not yet been run with ro
 ## Remaining acceptance
 
 - Run `sudo bash scripts/deploy_vm.sh` from the repository root in the Ubuntu terminal.
-- Verify the service and Nginx status, then access `http://192.168.73.128/` from the Windows host.
+- Verify the service and Nginx status, then access `http://<vm-host-address>/` from the Windows host.
 - Exercise a real login and quiz submission, then verify result persistence.
 - Verify restart and reboot behaviour.
 - Obtain explicit course approval for VMware as an alternative to the VirtualBox platform specified in the stage proposal.

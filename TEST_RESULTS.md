@@ -28,7 +28,7 @@
 
 - Confirm the rendered browser styling after a hard refresh. The stylesheet endpoint is healthy, but the earlier unstyled screenshot still needs visual confirmation.
 - Complete the final authenticated learner/admin walkthrough using the current account credentials.
-- K8S-09 remains pending until the Kubernetes changes are reviewed and committed in the shared Git revision.
+- K8S-09 passed: all required Kubernetes manifests are committed in the shared `main` revision. Final Stage 3 owner/integration-lead acceptance remains separate.
 - Stage 1 VM and Stage 4 Hybrid remain outside the verified deployment scope.
 - Full manual WCAG 2.2 AA and screen-reader acceptance, and independent penetration testing, are not claimed.
 

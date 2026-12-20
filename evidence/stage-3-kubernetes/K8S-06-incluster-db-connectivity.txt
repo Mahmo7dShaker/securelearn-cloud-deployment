@@ -1,5 +1,5 @@
 Evidence captured: 2026-12-20T21:04:05+02:00
-Command: curl -i http://192.168.49.2:30080/health
+Command: curl -i http://<minikube-node-address>:30080/health
 HTTP/1.1 200 OK
 Server: gunicorn
 Date: Sun, 20 Dec 2026 19:04:05 GMT

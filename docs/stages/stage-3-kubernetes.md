@@ -1,6 +1,6 @@
 # Stage 3 — Kubernetes Deployment
 
-**Status:** Runtime deployed and tested on Minikube; K8S-01 through K8S-08, K8S-10, and K8S-11 passed; K8S-09 is pending shared Git review/commit.
+**Status:** Runtime deployed and tested on Minikube; K8S-01 through K8S-08, K8S-10, and K8S-11 passed; K8S-09 passed: all manifests are committed in the shared `main` revision.
 **Proposal source:** Latest SecureLearn proposal, Stage 3 description.
 **Primary owner:** Amr Ayman.
 **Supporting contributor:** Sama Seraj.
@@ -116,10 +116,10 @@ Evidence files are stored under `evidence/stage-3-kubernetes/`, including K8S-01
 
 **K8S-12:** Admin/role, learner progress, notifications, content import/idempotency, and migration integration checks passed against a disposable PostgreSQL database.
 
-**Remaining:** K8S-09 is not yet accepted because the manifest changes are present in the local working tree but have not been committed and reviewed in the shared Git revision. Stage 3 should remain pending final owner/integration-lead review until K8S-09 is completed.
+**Remaining:** K8S-09 is Passed: all Kubernetes manifests are tracked in the shared `main` revision. Final Stage 3 owner/integration-lead acceptance remains a separate review decision.
 
 **Environment note:** The test used the Linux VM's existing Minikube profile. The Windows host did not have a running Docker Desktop Kubernetes cluster; that does not affect the Minikube runtime evidence captured on the Linux VM.
 
 **Known limitations:** PostgreSQL is a single replica; the 2 GiB PVC uses Minikube's default `standard` storage class and is not a backup/HA solution. Secret values are Kubernetes Secret objects but production-grade at-rest encryption/RBAC hardening was not assessed. Stage 4 Hybrid remains out of scope.
 
-**Windows browser access:** the Minikube Docker-bridge NodePort is reachable from the Linux VM but not directly from the Windows host. A temporary port-forward was started on the VM host-only address 192.168.73.128:8080; Windows HTTP verification returned 200. For a manual browser walkthrough, run the port-forward command in the Kubernetes runbook and open http://192.168.73.128:8080. The visual browser walkthrough remains a user-side check.
+**Windows browser access:** the Minikube Docker-bridge NodePort is reachable from the Linux VM but not directly from the Windows host. A temporary port-forward was started on the VM host-only address <vm-host-address>:8080; Windows HTTP verification returned 200. For a manual browser walkthrough, run the port-forward command in the Kubernetes runbook and open http://<vm-host-address>:8080. The visual browser walkthrough remains a user-side check.

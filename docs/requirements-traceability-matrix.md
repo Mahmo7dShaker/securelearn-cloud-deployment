@@ -25,20 +25,20 @@ The stage requirements below follow the latest two-page SecureLearn proposal. Ev
 
 | ID | Proposal criterion | Verification | Evidence | Status |
 |---|---|---|---|---|
-| VM-01 | Create Ubuntu Server VM using VirtualBox | Boot/reboot VM and inspect console/settings | evidence/stage-1-vm/VM-01-boot.png | In Progress |
-| VM-02 | VM reachable from host | Record VM IP and test host-to-VM reachability | evidence/stage-1-vm/VM-02-network.txt | Not Verified |
-| VM-03 | PostgreSQL runs on VM (same VM selected) | Service status, local SQL connection, version | evidence/stage-1-vm/VM-03-postgresql.txt | Not Verified |
-| VM-04 | Flask runs and connects to PostgreSQL | Service status, /health and DB-backed request | evidence/stage-1-vm/VM-04-app-health.txt | Not Verified |
-| VM-05 | Nginx serves application to host browser | nginx -t, listener inspection, host browser via VM IP | evidence/stage-1-vm/VM-05-nginx.txt and screenshot | Not Verified |
-| VM-06 | Quiz workflow works through Nginx | Submit quiz through host browser and inspect score/feedback | evidence/stage-1-vm/VM-06-quiz.png | Not Verified |
-| VM-07 | Result stored and retrievable | Verify /history and matching DB record | evidence/stage-1-vm/VM-07-persistence.txt | Not Verified |
-| VM-08 | Installation steps are repeatable | Another contributor reproduces from runbook | evidence/stage-1-vm/VM-08-reproduction.md | Not Verified |
-| VM-09 | Service and VM restart behaviour verified | Restart Flask/Nginx and reboot VM; repeat checks | evidence/stage-1-vm/VM-09-restart.txt | Not Verified |
-| VM-10 | Environment/resource baseline recorded | Capture VM allocation, OS and software versions | evidence/stage-1-vm/VM-10-environment.md | Not Verified |
+| VM-01 | Create Ubuntu Server VM using VirtualBox | Inspect guest and hypervisor; VMware is currently used, so equivalence approval is required | evidence/stage-1-vm/00-vm-environment-inspection.md | In Progress |
+| VM-02 | VM reachable from host | Inspect network mode and host reachability | evidence/stage-1-vm/00-vm-environment-inspection.md | Partially Verified |
+| VM-03 | PostgreSQL runs on VM (same VM selected) | Service status, local SQL connection, version and migrations | evidence/stage-1-vm/01-database-migrations-and-validation.md | Tested |
+| VM-04 | Flask runs and connects to PostgreSQL | Application test-client and DB connectivity checks; persistent service still requires verification | evidence/stage-1-vm/01-database-migrations-and-validation.md; evidence/stage-1-vm/02-disk-expansion-and-app-predeployment.md | Partially Verified |
+| VM-05 | Nginx serves application to host browser | Verify Nginx reverse proxy and host-browser response | No accepted evidence retained | Not Verified |
+| VM-06 | Quiz workflow works through Nginx | Submit quiz through host browser and inspect score/feedback | No accepted evidence retained | Not Verified |
+| VM-07 | Result stored and retrievable | Verify /history and matching DB record through VM deployment | No accepted evidence retained | Not Verified |
+| VM-08 | Installation steps are repeatable | Another contributor reproduces from runbook | deployment/vm/ubuntu-setup.md | In Progress |
+| VM-09 | Service and VM restart behaviour verified | Restart services and reboot VM; repeat checks | No accepted evidence retained | Not Verified |
+| VM-10 | Environment/resource baseline recorded | Capture VM allocation, OS and software versions | evidence/stage-1-vm/00-vm-environment-inspection.md | Partially Verified |
 
 ## Stage 1 — Current runtime note (2026-12-20)
 
-The VM is reachable from the Windows host and Nginx/PostgreSQL services are active. The installed `securelearn.service` still points to the missing `/home/mahmoudshaker/securelearn-pr7-validation` working directory. Gunicorn has no listener on port 5000 and `GET /health` through Nginx returns HTTP 502. The service unit correction and successful restart are therefore still pending administrator-level execution. Stage 1 is not accepted.
+The VM is reachable from the Windows host and Nginx/PostgreSQL services are active. The installed `securelearn.service` still points to the missing `<previous-project-directory>` working directory. Gunicorn has no listener on port 5000 and `GET /health` through Nginx returns HTTP 502. The service unit correction and successful restart are therefore still pending administrator-level execution. Stage 1 is not accepted.
 
 ## Stage 2 — Docker Containers
 
@@ -67,9 +67,9 @@ The VM is reachable from the Windows host and Nginx/PostgreSQL services are acti
 | K8S-06 | Flask communicates with in-cluster PostgreSQL | Verify app health and DB-backed quiz read/write using in-cluster DNS | evidence/stage-3-kubernetes/K8S-06-incluster-db-connectivity.txt | Passed |
 | K8S-07 | Demonstrate self-healing by deleting a Pod and observing its replacement | Delete one Flask Pod; observe replacement and restored replica readiness | evidence/stage-3-kubernetes/K8S-07-self-healing.txt | Passed |
 | K8S-08 | Scale Flask from two to four replicas with one command | Capture one kubectl scale command and verify four ready replicas | evidence/stage-3-kubernetes/K8S-08-scaling.txt | Passed |
-| K8S-09 | Keep Kubernetes YAML files in the shared repository | Verify tracked manifest paths and reviewed revision | evidence/stage-3-kubernetes/K8S-09-manifests-repository.txt and commit SHA | In Progress |
+| K8S-09 | Keep Kubernetes YAML files in the shared repository | Verify tracked manifest paths and shared revision | evidence/stage-3-kubernetes/K8S-09-manifests-repository.txt | Passed |
 
-Runtime verification on Minikube completed 2026-12-20: K8S-01 through K8S-08 passed. K8S-10 confirms persistence across Flask and PostgreSQL Pod recreation. K8S-11 records PostgreSQL 16.16 to 17.12 migration, restored data checks, and version alignment with Docker Compose. K8S-12 records authenticated admin/learner workflows, notifications, content import, and migration integration checks against a disposable database. K8S-09 remains In Progress because the updated manifests are not yet committed/reviewed in the shared revision.
+Runtime verification on Minikube completed 2026-12-20: K8S-01 through K8S-08 passed. K8S-10 confirms persistence across Flask and PostgreSQL Pod recreation. K8S-11 records PostgreSQL 16.16 to 17.12 migration, restored data checks, and version alignment with Docker Compose. K8S-12 records authenticated admin/learner workflows, notifications, content import, and migration integration checks against a disposable database. K8S-09 is Passed: all required Kubernetes manifests are committed in the shared `main` revision.
 
 ## Stage 4 — Hybrid
 

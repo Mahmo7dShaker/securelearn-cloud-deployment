@@ -53,6 +53,6 @@ Stage 4 is Accepted only when all four proposal criteria pass, evidence is retai
 ## Current readiness check (2026-12-12)
 
 - The Stage 1 VM PostgreSQL foundation is now provisioned and locally verified: PostgreSQL 18.6, database `securelearn_db`, application role `securelearn_app`, and all 14 repository SQL migrations applied. See `evidence/stage-1-vm/01-database-migrations-and-validation.md`.
-- The VM guest address is `192.168.73.128/24`, but PostgreSQL is not yet configured or proven reachable from the Kubernetes network. No broad network exposure has been enabled.
+- The VM guest address is `<vm-host-address>/24`, but PostgreSQL is not yet configured or proven reachable from the Kubernetes network. No broad network exposure has been enabled.
 - Stage 3 has no running accepted cluster; its Minikube profile is stopped and its manifests remain placeholders.
 - Stage 4 remains **Planned / Blocked** until Stage 1 network/security prerequisites and Stage 3 cluster deployment are accepted. Do not create a second database or expose PostgreSQL broadly to bypass these dependencies.

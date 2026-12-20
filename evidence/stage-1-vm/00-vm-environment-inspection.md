@@ -12,7 +12,7 @@
 | Virtualization platform | `systemd-detect-virt`: `vmware` | PASS — this Linux system is already a VM |
 | Guest identity | `VMware, Inc.` / `VMware Virtual Platform` (previous system inspection) | PASS |
 | Operating system | Ubuntu 26.04.1 LTS, x86_64 | Recorded |
-| Guest interface | `ens33`, `192.168.73.128/24` | Recorded |
+| Guest interface | `ens33`, `<vm-host-address>/24` | Recorded |
 | Root filesystem | 20 GB total, approximately 473 MB free (98% used) | Capacity risk |
 | Memory | Approximately 4.1 GiB total | Recorded |
 | PostgreSQL cluster | PostgreSQL 18, cluster `main`, port 5432, status `online` (`pg_lsclusters`) | PASS |

@@ -16,7 +16,7 @@ The selected implementation target keeps PostgreSQL on the same VM. Record actua
 
 ## Verified work
 
-- An existing Ubuntu 26.04.1 LTS VMware guest is running at `192.168.73.128`.
+- An existing Ubuntu 26.04.1 LTS VMware guest is running at `<vm-host-address>`.
 - PostgreSQL 18.6 is active and accepts local connections.
 - Existing `securelearn_db` was backed up, upgraded through all 14 repository SQL migrations, and verified without loss of existing questions, lessons, quiz results, or answers.
 - Application role permissions were checked and granted as required.

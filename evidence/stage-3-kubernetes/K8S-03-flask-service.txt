@@ -18,9 +18,9 @@ Vary: Cookie
 {"application":"ok","database":"connected"}
 
 Windows host access via temporary port-forward:
-Command on Linux VM: kubectl -n securelearn port-forward --address 192.168.73.128 svc/flask-service 8080:5000
+Command on Linux VM: kubectl -n securelearn port-forward --address <vm-host-address> svc/flask-service 8080:5000
 Windows host checks:
 / => HTTP 200
 /login => HTTP 200
 /health => HTTP 200
-Browser URL: http://192.168.73.128:8080
+Browser URL: http://<vm-host-address>:8080

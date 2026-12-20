@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-APP_DIR="/home/mahmoudshaker/SecureLearn"
-SOURCE_ENV="/home/mahmoudshaker/work/securelearn-pr2/.env"
-VENV="/home/mahmoudshaker/securelearn-cloud-deployment-stage2-check/.venv"
-APP_USER="mahmoudshaker"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+APP_DIR="${APP_DIR:-$(cd -- "$SCRIPT_DIR/.." && pwd)}"
+SOURCE_ENV="${SOURCE_ENV:-$APP_DIR/.env}"
+VENV="${VENV:-$APP_DIR/.venv}"
+APP_USER="${APP_USER:-$(stat -c '%U' "$APP_DIR")}"
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "Run with: sudo bash scripts/deploy_vm.sh" >&2
@@ -127,5 +128,5 @@ curl --fail --silent --output /dev/null --write-out 'homepage_http_status=%{http
 systemctl --no-pager --full status securelearn nginx postgresql | sed -n '1,100p'
 echo
 echo "VM deployment completed. Local HTTP endpoint: http://127.0.0.1/"
-echo "Check host access at: http://192.168.73.128/"
+echo "For host-browser access, use the VM address shown by: ip -brief address"
 echo "No database was created or replaced. Existing DB and credentials were reused."

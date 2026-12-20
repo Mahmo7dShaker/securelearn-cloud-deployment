@@ -1,6 +1,6 @@
 # Stage 3 — Kubernetes Deployment
 
-**Runtime verification:** Minikube deployment tested on 2026-12-20. See `../../evidence/stage-3-kubernetes/` for captured command outputs. K8S-01 through K8S-08, K8S-10, K8S-11, and K8S-12 passed in the tested Minikube cluster. K8S-09 remains pending until the manifest changes are reviewed and committed in the shared repository.
+**Runtime verification:** Minikube deployment tested on 2026-12-20. See `../../evidence/stage-3-kubernetes/` for captured command outputs. K8S-01 through K8S-08, K8S-10, K8S-11, and K8S-12 passed in the tested Minikube cluster. K8S-09 passed: the Kubernetes manifests are tracked in the shared `main` revision.
 
 ## Resources
 
@@ -86,12 +86,12 @@ systemctl --user status securelearn-port-forward.service
 journalctl --user -u securelearn-port-forward.service -f
 ```
 
-Then open `http://192.168.73.128:8080` on the Windows host. The unit stays active while the Ubuntu user session is running, including when VMware is minimized or the XFCE screen is locked. The direct Minikube NodePort address below is reachable from the Linux VM.
+Then open ``http://<VM_HOST_IP>:8080`` on the Windows host. The unit stays active while the Ubuntu user session is running, including when VMware is minimized or the XFCE screen is locked. The direct Minikube NodePort address below is reachable from the Linux VM.
 
 The tested Minikube NodePort was reachable at:
 
 ```bash
-curl -i http://192.168.49.2:30080/health
+curl -i `http://<MINIKUBE_NODE_IP>:30080/health`
 ```
 
 Expected HTTP status is 200 and JSON body:
@@ -112,7 +112,7 @@ Use the actual node IP reported by `kubectl get nodes -o wide` if it differs.
 6. **K8S-06 — Database workflow:** verify `/health` and complete a quiz submission; query `quiz_results` and `result_answers` to confirm persistence.
 7. **K8S-07 — Self-healing:** delete one Flask Pod, wait for the replacement, and verify two Ready replicas.
 8. **K8S-08 — Scaling:** scale to four, verify four Ready replicas, then restore two.
-9. **K8S-09 — Repository:** commit/review the manifests and record the exact revision. This remains pending until the shared revision contains the changes.
+9. **K8S-09 — Repository:** verify all five manifests are tracked in the shared `main` revision. Passed at `5e573b4484472b06a325ec63924d6c465ade4c30`.
 
 Evidence is stored under `evidence/stage-3-kubernetes/`, including K8S-11 PostgreSQL version alignment and K8S-12 application integration checks. Redact Secret values; never record the Secret contents.
 
@@ -127,7 +127,7 @@ Evidence is stored under `evidence/stage-3-kubernetes/`, including K8S-11 Postgr
 
 ### Persistent Windows-host access through the Ubuntu VM
 
-The Linux VM runs `securelearn-port-forward.service` as a user systemd unit. It starts with the user's default session target and automatically restarts `kubectl` if the port-forward process exits. The service is bound only to `192.168.73.128:8080`.
+The Linux VM runs `securelearn-port-forward.service` as a user systemd unit. It starts with the user's default session target and automatically restarts `kubectl` if the port-forward process exits. The service is bound only to `<VM_HOST_IP>:8080`.
 
 Useful commands inside Ubuntu:
 
@@ -137,7 +137,7 @@ systemctl --user restart securelearn-port-forward.service
 journalctl --user -u securelearn-port-forward.service -f
 ```
 
-The unit remains active while the Ubuntu user session is running, including when VMware is minimized or the desktop is locked. It is not configured to survive a full user logout. The XFCE screen lock remains enabled; its idle activation is set to 30 minutes. Evidence: `evidence/stage-3-kubernetes/HOST-02-ubuntu-lock-and-port-forward-service.txt`.
+The unit remains active while the Ubuntu user session is running, including when VMware is minimized or the desktop is locked. It is not configured to survive a full user logout. The XFCE screen lock remains enabled; its idle activation is set to 30 minutes. This access method is an environment-specific convenience, not a course acceptance criterion.
 ### Concurrent browser handling
 
-The Flask Deployment configures Gunicorn with the threaded worker class, two worker processes and four threads per process in each Pod. This prevents a single idle or incomplete browser connection from occupying the only synchronous worker. The tested runtime returned HTTP 200 for 20 concurrent requests from Ubuntu and 20 concurrent requests from Windows after rollout. Evidence: `evidence/stage-3-kubernetes/HOST-03-concurrent-browser-gunicorn.txt`.
+The Flask Deployment configures Gunicorn with the threaded worker class, two worker processes and four threads per process in each Pod. This prevents a single idle or incomplete browser connection from occupying the only synchronous worker. The tested runtime returned HTTP 200 for 20 concurrent requests from Ubuntu and 20 concurrent requests from Windows after rollout. The threaded worker settings are versioned in `deployment/kubernetes/deployment.yaml`.

@@ -1,7 +1,7 @@
 Migration verification: 2026-12-20T21:58:12+02:00
 Previous PostgreSQL 16.16 logical backup:
-d6b61f0ed6553ee3269cb278d0d2db1897b0994a933fcd96aaa5c000cc06f698  /tmp/securelearn-postgres16-preupgrade.dump
--rw-rw-r-- 1 mahmoudshaker mahmoudshaker 66K Dec 20 21:50 /tmp/securelearn-postgres16-preupgrade.dump
+d6b61f0ed6553ee3269cb278d0d2db1897b0994a933fcd96aaa5c000cc06f698  <temporary-backup-file>
+-rw-rw-r-- 1 <redacted-user> <redacted-group> 66K Dec 20 21:50 <temporary-backup-file>
 Restored PostgreSQL 17.12 database verification:
 17.12
 migration_rows=14

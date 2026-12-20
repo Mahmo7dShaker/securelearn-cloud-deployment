@@ -51,14 +51,14 @@ Executed using the existing project virtual environment:
 - LMS progress integration tests: **passed**. These created and removed an isolated temporary schema.
 - Content import/idempotency check: **passed** (15 modules, 32 active questions, 10 categories, 14 scenario questions; 14 published quizzes).
 - Python compile check: **passed**.
-- Migration check: **SKIPPED** because the optional original handoff schema directory `/home/mahmoudshaker/orig/database` is absent.
+- Migration check: **SKIPPED** because the optional original handoff schema directory `<legacy-database-fixture-directory>` is absent.
 
 The live database row counts were checked again after tests and remained unchanged. No temporary test schemas remained.
 
 ## Security and deployment limitations
 
 - The seeded `admin` and `student` accounts still exist. A strong replacement administrator password was **not** generated or applied in this validation run. Rotate the seeded credentials before exposing the service.
-- The existing application environment file is outside this repository at `/home/mahmoudshaker/work/securelearn-pr2/.env`; it was used for validation only. No secret values were copied into Git.
+- The existing application environment file is outside this repository at `<private-environment-file>`; it was used for validation only. No secret values were copied into Git.
 - PostgreSQL is active and accepts local connections. Nginx is not installed; the `securelearn` systemd unit is absent. Gunicorn was not found on the system PATH (the existing venv was used for tests).
 - The VM disk is 20 GB with approximately 469 MB free (98% used). Do not install deployment packages or start Minikube until disk capacity is safely addressed.
 - The guest is VMware, while the Stage 1 proposal explicitly specifies VirtualBox. Course acceptance of VMware as an equivalent remains to be confirmed.

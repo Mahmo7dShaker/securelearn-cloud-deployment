@@ -14,12 +14,12 @@ services:
         target: /var/lib/postgresql/data
         volume: {}
       - type: bind
-        source: D:\cloud\securelearn-container-engineer-handoff\database\schema.sql
+        source: <compose-project-directory>\database\schema.sql
         target: /docker-entrypoint-initdb.d/01-schema.sql
         read_only: true
         bind: {}
       - type: bind
-        source: D:\cloud\securelearn-container-engineer-handoff\database\seed.sql
+        source: <compose-project-directory>\database\seed.sql
         target: /docker-entrypoint-initdb.d/02-seed.sql
         read_only: true
         bind: {}
@@ -39,7 +39,7 @@ services:
     networks:
       securelearn-net: null
     build:
-      context: D:\cloud\securelearn-container-engineer-handoff
+      context: <compose-project-directory>
       dockerfile: deployment/docker/Dockerfile
     depends_on:
       db:
