@@ -1,6 +1,6 @@
-# SecureLearn — CET322 Technical Report (Draft)
+# SecureLearn — CET322 Technical Report (Superseded Draft)
 
-> **Submission status:** Draft for completion. All four deployment models have runtime evidence, including a new-quiz persistence test after both Hybrid Pods were recreated. The comparison measurements are still partial and not fully controlled; complete the benchmark and add the final evidence before submission.
+> **Status:** Superseded by `technical-report-final.md` and `SecureLearn-CET322-Technical-Report-Final.pdf` (six pages, generated 2026-12-21). Retained as an audit trail; do not submit this draft. Measurement limitations and the remaining screenshot/platform-approval gaps are documented in `evidence-measurement-audit.md`.
 
 ## 1. Problem and users
 

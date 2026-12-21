@@ -94,3 +94,17 @@ The current read-only snapshot and its limitations are recorded in evidence/meas
 6. Record the exact environment and keep Stage 3/4 database state unchanged.
 
 No missing values are estimated. The benchmark remains **partially measured**, not complete. A temporary Docker Compose run brought four app replicas to healthy in 25.735 seconds; all four independently returned application ok and database connected. The temporary stack and database volume were removed. VM four-copy execution remains unmeasured because the service environment is protected and non-interactive sudo is unavailable. The 2026-12-21 controlled follow-up measured Stage 3 scale 2→4 at 19.283 s, Hybrid scale 2→4 at 13.005 s, and Hybrid application recovery 0→2 at 12.812 s. The Hybrid stop check returned HTTP 000 while replicas were zero, then HTTP 200 with database connected after recovery. PostgreSQL remained running; result ID 3 remained submitted.
+
+## Read-only runtime refresh — 2026-12-21 08:28 EET
+
+A further read-only snapshot is recorded in `evidence/measurements/MEAS-2026-12-21-0828-read-only-snapshot.md`.
+
+- VM services `securelearn`, `nginx`, `postgresql`: active.
+- VM service cgroup memory: 18,382,848 bytes (17.53 MiB).
+- VM root filesystem: 31,524,319,232 bytes total; 24,041,811,968 bytes used; 5,962,747,904 bytes available (81%).
+- Repository working tree: 76,216,896 bytes (72.68 MiB).
+- Stage 3 Flask: 2/2 Ready; PostgreSQL: 1/1 Ready. Flask Pod memory: 95.41 and 83.47 MiB.
+- Stage 4 Hybrid Flask: 2/2 Ready. Pod memory: 84.07 and 83.07 MiB.
+- VM health request: HTTP 200 in 0.071180 s; Hybrid health request: HTTP 200 in 0.052990 s. These are request latencies, not startup times.
+
+The snapshot is read-only and does not replace prior historical measurements. It is a single observation, not a normalized benchmark. See `docs/submission/evidence-measurement-audit.md` and `docs/submission/table-7-audited.md` for the final measurement interpretation and comparison.
