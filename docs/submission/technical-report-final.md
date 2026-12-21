@@ -51,7 +51,7 @@ The same SecureLearn application is reused in all four models. The web tier is F
 
 The service runs on an Ubuntu 26.04.1 LTS guest under VMware Workstation. Nginx proxies host-browser requests to Gunicorn/Flask; PostgreSQL 18.6 runs on the VM. The 20 December recheck recorded the services active and host-side requests to `/`, `/login`, `/static/style.css` and `/health` returning HTTP 200. The health endpoint reported application `ok` and database `connected`. On 21 December at 08:28 EET, all three services remained active; the application service cgroup used 18,382,848 bytes (17.53 MiB).
 
-**Platform deviation:** the course brief names VirtualBox, while the available guest is VMware. Equivalence approval from the teaching assistant is not present in the retained evidence. A controlled systemd stop/restart and full VM reboot test were not measured. The service is operational, but those tests must not be claimed.
+**Platform confirmation:** the project owner confirmed VMware Workstation as the intended VM platform. The course brief names VirtualBox, so this is recorded as an owner-confirmed platform choice; teaching-assistant acceptance is not independently evidenced. A controlled systemd stop/restart and full VM reboot test were not measured. The service is operational, but those tests must not be claimed.
 
 ### Stage 2 — Containers
 
@@ -120,4 +120,4 @@ AI assistance was used to support code/configuration review, troubleshooting, ev
 6. Nginx documentation, https://nginx.org/en/docs/ (accessed 21 Dec 2026).
 7. Flask documentation, https://flask.palletsprojects.com/ (accessed 21 Dec 2026).
 
-**Submission note:** The course requires a screenshot for each deployment stage. The retained repository currently has screenshot files for the Docker stage, while VM, Kubernetes and Hybrid are supported primarily by dated text evidence and the Hybrid application screenshot referenced in HYB-07. Add or capture the missing stage screenshots before final submission; do not represent text logs as screenshots.
+**Screenshot evidence:** Browser screenshots for the live VM, Kubernetes and Hybrid application deployments were captured on 21 December 2026 and added under each stage's `screenshots/` directory. Existing Docker screenshots remain under `evidence/stage-2-docker/سكرينات/`. The screenshots complement, and do not replace, the dated text evidence and health/database checks.
