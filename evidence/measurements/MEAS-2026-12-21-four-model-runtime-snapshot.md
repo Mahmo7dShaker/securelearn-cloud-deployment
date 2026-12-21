@@ -14,7 +14,7 @@
 | Services | securelearn, nginx, postgresql active | systemctl is-active |
 | Health request | HTTP 200, app ok, DB connected, 0.819162 s | Request latency, not startup time |
 
-VM start/stop timing and full reboot test remain unmeasured.
+The read-only snapshot itself did not measure VM start/stop timing. A later controlled follow-up is recorded in MEAS-2026-12-21-vm-controlled-follow-up.md: one four-worker time-to-first-health observation (0.066 s) and one systemd Stop/Start-to-healthy observation (0.860 s). A full VM reboot test remains unmeasured.
 
 ## Containers
 
@@ -58,14 +58,14 @@ Historical app-container stop/recovery passed. A new Compose start was not run i
 - Docker's 24.926 s includes a cold image build and DB readiness. Kubernetes 7.988 s and Hybrid 12.527 s are scale 2→4 timings. These are different operations and must not be ranked as equivalent startup times.
 - VM root filesystem, repository size, Docker image metadata, and PostgreSQL logical DB size are different storage boundaries.
 - Memory observations are from different dates and different cgroup/container boundaries; idle periods were not fully normalized.
-- Docker and Kubernetes have historical controlled app-stop/recovery tests. Hybrid has a successful Pod-recreation persistence test, not a stop/recovery timing. VM systemd stop/restart remains unmeasured.
+- Docker and Kubernetes have historical controlled app-stop/recovery tests. Hybrid has a successful Pod-recreation persistence test and a separate app-tier recovery timing. VM systemd Stop/Start-to-healthy was measured once at 0.860 s in the later controlled follow-up; a full VM reboot remains unmeasured.
 - Existing scale timings do not measure human effort to run four copies. VM and Compose do not yet have a documented comparable four-copy procedure.
 
 ## Required controlled follow-up
 
 Use the same app revision, host resources, readiness criterion, and at least three repetitions per operation. Record start and ready timestamps separately. Measure memory after the same idle interval and use a defined disk boundary. For stop/recovery, stop only the app tier, poll the same health URL, and verify data. For four-copy effort, define four independent app instances, record every operator action and elapsed operator time, and verify all four ready. Do not stop VM PostgreSQL or modify Stage 3/4 data.
 
-**Result:** Current snapshot captured. The four models are deployed and runtime states verified, but a complete apples-to-apples benchmark is not yet complete. Unmeasured cells remain pending.
+**Result:** Current snapshot captured. The later VM follow-up adds one successful systemd Stop/Start-to-healthy observation (0.860 s) and one temporary four-worker time-to-first-health observation (0.066 s). The four models are deployed and runtime states verified, but a complete apples-to-apples benchmark is not yet complete. Unmeasured cells remain pending.
 
 
 ## Controlled scale and stop/recovery tests — 2026-12-21
@@ -94,6 +94,10 @@ A temporary Compose project was created outside the repository using the existin
 - The temporary Compose project, containers, network, and database volume were removed. The generated environment file was removed. Cleanup completed successfully.
 
 This is a command-to-ready timing for four Compose app replicas with an already-present image and a fresh temporary database. It is not equivalent to Kubernetes scale 2→4, because DB initialization and migrations were included. It is useful as an operational procedure observation, not a controlled performance ranking.
+
+## VM controlled follow-up — 2026-12-21
+
+See MEAS-2026-12-21-vm-controlled-follow-up.md for the full procedure, PIDs, cleanup and limitations. In brief: a transient systemd unit loaded the protected service environment and started one Gunicorn master with four workers on port 5001; the first successful health response arrived 0.066 s after the timer start, with HTTP 200 and database connected. A separate persistent-service Stop/Start check returned the first healthy response in 0.860 s. The VM service was active afterward and port 5001 was free. These are single observations, not repeated benchmark results. Four Gunicorn workers are not four independent application deployments; the VM four-independent-copy/operator-effort requirement remains unmeasured. A full VM reboot test remains unmeasured.
 
 ## Docker image-size metric discrepancy
 

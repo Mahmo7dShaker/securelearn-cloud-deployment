@@ -51,7 +51,7 @@ The same SecureLearn application is reused in all four models. The web tier is F
 
 The service runs on an Ubuntu 26.04.1 LTS guest under VMware Workstation. Nginx proxies host-browser requests to Gunicorn/Flask; PostgreSQL 18.6 runs on the VM. The 20 December recheck recorded the services active and host-side requests to `/`, `/login`, `/static/style.css` and `/health` returning HTTP 200. The health endpoint reported application `ok` and database `connected`. On 21 December at 08:28 EET, all three services remained active; the application service cgroup used 18,382,848 bytes (17.53 MiB).
 
-**Platform confirmation:** the project owner confirmed VMware Workstation as the intended VM platform. The course brief names VirtualBox, so this is recorded as an owner-confirmed platform choice; teaching-assistant acceptance is not independently evidenced. A controlled systemd stop/restart and full VM reboot test were not measured. The service is operational, but those tests must not be claimed.
+**Platform confirmation:** the project owner confirmed VMware Workstation as the intended VM platform. The course brief names VirtualBox, so this is recorded as an owner-confirmed platform choice; teaching-assistant acceptance is not independently evidenced. A controlled systemd Stop/Start-to-healthy check subsequently passed once in **0.860 s**, returning HTTP 200 with database connected. A temporary four-worker Gunicorn launch reached its first healthy response in **0.066 s** using the protected service environment. These are single observations; a full VM reboot test and repeated benchmark remain outstanding. See evidence/measurements/MEAS-2026-12-21-vm-controlled-follow-up.md.
 
 ### Stage 2 — Containers
 
@@ -83,11 +83,11 @@ The Stage 2 image `securelearn-web:stage2` runs as a two-replica Kubernetes Depl
 
 | Measure | VM | Containers | Kubernetes | Hybrid |
 |---|---|---|---|---|
-| **Time to start service** | Not measured | 24.926 s cold build + DB + readiness; not start-only | Not measured; 19.283 s is scale 2→4 | Not measured; 13.005 s is scale 2→4 |
+| **Time to start service** | One temporary four-worker Gunicorn launch: 0.066 s to first healthy response; single run, not cold VM boot | 24.926 s cold build + DB + readiness; not start-only | Not measured; 19.283 s is scale 2→4 | Not measured; 13.005 s is scale 2→4 |
 | **Disk space used** | Root FS 30 GiB total, 22.39 GiB used (81%); repository 72.68 MiB | Docker CLI image-list: app 210 MB; PostgreSQL 439 MB | Shared Minikube node storage; per-model allocation not isolated | Shared Minikube app image; PostgreSQL logical DB 10 MB |
 | **Idle memory** | Service cgroup 17.53 MiB | App containers 48.36–50.68 MiB each; DB 32.73 MiB | Flask Pods 95.41 and 83.47 MiB | Flask Pods 84.07 and 83.07 MiB |
-| **Application stopped** | Controlled app-only stop/recovery not measured | Stop → HTTP 000; start → HTTP 200 | Scale 2→0 → HTTP 000; restore → HTTP 200 | Scale 2→0 → HTTP 000; restore in 12.812 s, HTTP 200; result ID 3 retained |
-| **Effort to run four copies** | Not measured | One Compose operation; 4 healthy in 25.735 s with DB initialization and migrations | One scale command; 4/4 Ready in 19.283 s from 2 | One scale command; 4/4 Ready in 13.005 s from 2 |
+| **Application stopped** | Systemd Stop/Start-to-healthy: 0.860 s (one run), HTTP 200 and DB connected; full VM reboot not tested | Stop → HTTP 000; start → HTTP 200 | Scale 2→0 → HTTP 000; restore → HTTP 200 | Scale 2→0 → HTTP 000; restore in 12.812 s, HTTP 200; result ID 3 retained |
+| **Effort to run four copies** | Four Gunicorn workers in one application instance; not four independent app deployments. Independent-copy/operator effort not measured | One Compose operation; 4 healthy in 25.735 s with DB initialization and migrations | One scale command; 4/4 Ready in 19.283 s from 2 | One scale command; 4/4 Ready in 13.005 s from 2 |
 
 **Measurement interpretation.** The values are observations from different dates and procedures, not a controlled benchmark. The Docker 24.926 s includes a cold image build and database initialization; Kubernetes 19.283 s and Hybrid 13.005 s are scale 2→4 operations. They cannot be ranked as service start-up times. The four-copy timings also differ in initial state and database work, so they describe operational procedures rather than a standardized human-effort score. Disk measurements use different boundaries and cannot support a four-way ranking. Memory values are single snapshots without a fully normalized idle interval. Missing values remain explicitly unmeasured.
 
@@ -97,7 +97,7 @@ The Stage 2 image `securelearn-web:stage2` runs as a two-replica Kubernetes Depl
 
 ### Problems encountered and resolutions
 
-- **VM service configuration:** the systemd unit initially referenced an older virtual environment. It was corrected and verified active; the current service, Nginx and PostgreSQL were active in the latest snapshot. A controlled restart/reboot measurement remains pending.
+- **VM service configuration:** the systemd unit initially referenced an older virtual environment. It was corrected and verified active; the current service, Nginx and PostgreSQL were active in the latest snapshot. A controlled Stop/Start-to-healthy check passed once in 0.860 s; a full VM reboot test and repeated timing runs remain pending.
 - **Hybrid database reachability:** PostgreSQL initially listened only on loopback. The VM database was configured for the restricted Minikube source, and authenticated SQL plus health checks from both Hybrid Pods passed. Secrets were kept out of Git.
 - **Kubernetes memory metrics:** the Metrics API was unavailable. Pod memory was sampled directly from cgroup `memory.current` and labelled as a point-in-time snapshot.
 - **Measurement comparability:** historical timings used different operations and storage metrics. They are retained with explicit boundaries rather than presented as a ranking.

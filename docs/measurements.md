@@ -77,7 +77,7 @@ The current read-only snapshot and its limitations are recorded in evidence/meas
 
 | Model | Current app memory | Disk observation | Start/scale observation | Stop/recovery |
 |---|---:|---|---|---|
-| VM | systemd service cgroup 18,718,720 bytes (~17.9 MiB) | VM root 31,524,319,232 bytes total; repository 76,140,652 bytes | Service active; startup timing not measured; health request 0.819162 s is not startup time | Controlled systemd stop/restart not measured |
+| VM | systemd service cgroup 18,718,720 bytes (~17.9 MiB) | VM root 31,524,319,232 bytes total; repository 76,140,652 bytes | One temporary four-worker Gunicorn launch: 0.066 s to first healthy response; not a cold VM boot or independent-copy benchmark | One systemd Stop/Start-to-healthy observation: 0.860 s; full VM reboot not measured |
 | Containers | Four app replicas 49.26, 48.51, 50.68, 48.36 MiB; temporary DB 32.73 MiB | Docker image-list display: app 210 MB; PostgreSQL 439 MB. Inspect metadata differs; see evidence caveat. | Historical cold build + DB + readiness 24.926 s; not warm startup | Historical app stop/recovery passed; no current Compose app stack was running during 2026-12-21 snapshot |
 | Kubernetes | 95.0 MiB and 83.6 MiB across two Flask Pods | Shared Minikube image securelearn-web:stage2; node storage not apportioned per model | Latest scale 2→4: 19.283 s (2026-12-21); prior 7.988 s retained as historical | Historical scale-to-zero and recovery passed |
 | Hybrid | 88.7 MiB and 85.2 MiB across two Flask Pods | Same shared Minikube image; VM DB logical size 10 MB | Latest scale 2→4: 13.005 s (2026-12-21); prior 12.527 s retained as historical | Both-Pod recreation and new quiz persistence passed; 2→0 stopped app and returned HTTP 000, 0→2 recovered in 12.812 s with HTTP 200 and DB connected |
@@ -86,14 +86,14 @@ The current read-only snapshot and its limitations are recorded in evidence/meas
 
 ### Remaining measurement work
 
-1. Run at least three repetitions of a common service start-to-HTTP-200 test for each model, without mixing cold build time with warm start time.
-2. Capture a controlled VM application stop/restart test. Do not stop PostgreSQL.
+1. Repeat VM service startup and Stop/Start-to-healthy measurements at least three times; separately record a full VM reboot test if required. Current VM values are single observations.
+2. Run at least three repetitions of a common service start-to-HTTP-200 test for each model, without mixing cold build time with warm start time.
 3. Define and measure a comparable disk boundary for each model.
 4. Repeat idle memory after the same stabilisation interval and record the same process/container boundary.
-5. Define four independent app instances for each model and record exact operator actions and elapsed operator time. Kubernetes/Hybrid scale timings and the Compose command-to-ready time are operational elapsed times, not a complete measure of human effort.
+5. Define four independent app instances for each model and record exact operator actions and elapsed operator time. Four Gunicorn workers in one VM application process are not four independent application deployments. Kubernetes/Hybrid scale timings and the Compose command-to-ready time are operational elapsed times, not a complete measure of human effort.
 6. Record the exact environment and keep Stage 3/4 database state unchanged.
 
-No missing values are estimated. The benchmark remains **partially measured**, not complete. A temporary Docker Compose run brought four app replicas to healthy in 25.735 seconds; all four independently returned application ok and database connected. The temporary stack and database volume were removed. VM four-copy execution remains unmeasured because the service environment is protected and non-interactive sudo is unavailable. The 2026-12-21 controlled follow-up measured Stage 3 scale 2→4 at 19.283 s, Hybrid scale 2→4 at 13.005 s, and Hybrid application recovery 0→2 at 12.812 s. The Hybrid stop check returned HTTP 000 while replicas were zero, then HTTP 200 with database connected after recovery. PostgreSQL remained running; result ID 3 remained submitted.
+No missing values are estimated. The benchmark remains **partially measured**, not complete. The later VM controlled follow-up measured one temporary four-worker Gunicorn launch at 0.066 s to first successful health response and one persistent systemd Stop/Start recovery at 0.860 s. Both returned HTTP 200 with database connected. These single-run observations do not complete a repeated startup benchmark, full VM reboot test, or four-independent-copy operator-effort measurement. A temporary Docker Compose run brought four app replicas to healthy in 25.735 seconds; all four independently returned application ok and database connected. The temporary stack and database volume were removed. Four independent VM application copies and standardized operator effort remain unmeasured; the later four-worker Gunicorn test used the protected service environment but did not create four independent deployments. The 2026-12-21 controlled follow-up measured Stage 3 scale 2→4 at 19.283 s, Hybrid scale 2→4 at 13.005 s, and Hybrid application recovery 0→2 at 12.812 s. The Hybrid stop check returned HTTP 000 while replicas were zero, then HTTP 200 with database connected after recovery. PostgreSQL remained running; result ID 3 remained submitted.
 
 ## Read-only runtime refresh — 2026-12-21 08:28 EET
 

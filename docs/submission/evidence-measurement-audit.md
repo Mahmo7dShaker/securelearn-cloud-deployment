@@ -12,9 +12,9 @@ The four models have current runtime evidence. The available evidence does **not
 |---|---|---|---|
 | VM — app idle memory | 18,382,848 bytes = 17.53 MiB | 2026-12-21 08:28 EET; systemd service cgroup `MemoryCurrent` | Current snapshot; not normalized against other models |
 | VM — disk | Root FS: 31,524,319,232 B total; 24,041,811,968 B used; 5,962,747,904 B available (81%). Repo: 76,216,896 B (72.68 MiB) | 2026-12-21 08:28 EET; `df -B1 /`, `du -sb .` | Valid, but host filesystem and repository are different boundaries |
-| VM — start time | Not measured | No controlled systemd restart-to-HTTP-200 run | Missing; requires privileged service restart |
-| VM — stop/recovery | Not measured | No controlled app-only systemd stop/start experiment | Missing; PostgreSQL must remain running |
-| VM — four copies | Not measured | No approved four-instance VM procedure or timing | Missing |
+| VM — startup observation | 0.066 s to first healthy response for temporary four-worker Gunicorn launch | Transient systemd unit loaded protected service environment; one run | Measured once; not cold VM boot or repeated persistent-service startup |
+| VM — stop/recovery | 0.860 s from systemd Stop/Start sequence to first HTTP 200 health response | Controlled service test; PostgreSQL remained running; database connected | Measured once; full VM reboot not tested |
+| VM — four copies | Four Gunicorn workers started in one app instance; 0.066 s to first healthy response | Transient systemd unit; one master and four workers | Does not represent four independent app deployments or operator effort; that criterion remains unmeasured |
 | Containers — image footprint | Docker CLI image-list: app 210 MB; PostgreSQL 439 MB. Image-inspect content metadata: app 51,172,330 B; PostgreSQL 120,156,161 B | 2026-12-21 evidence snapshot; Docker CLI and inspect expose different size metrics | Report CLI displayed values only with method; do not mix with inspect metadata |
 | Containers — app idle memory | 48.36–50.68 MiB (four app containers); DB 32.73 MiB | 2026-12-21 isolated Compose four-copy run; `docker stats` | Four-replica snapshot; not same date/idle protocol as other models |
 | Containers — startup | 24.926 s | 2026-12-20 isolated Compose first build + DB startup + app readiness | Cold build-inclusive; **not** service start-only |
@@ -36,8 +36,8 @@ The four models have current runtime evidence. The available evidence does **not
 1. **Startup:** 24.926 s is cold build + database startup + readiness. Kubernetes 19.283 s and Hybrid 13.005 s are scale 2→4. They are different operations and must never be ranked as startup values.
 2. **Disk:** VM root filesystem, repository working tree, Docker CLI image footprint, Minikube shared image layers and PostgreSQL logical database size are different boundaries. A four-way disk ranking is not defensible from current evidence.
 3. **Memory:** The latest VM and Pod values are point-in-time cgroup/service readings. Docker four-copy values came from a separate isolated run. Dates, replica counts and idle stabilization were not normalized. Show the values with boundaries; do not calculate a winner.
-4. **Failure:** Docker and Kubernetes app-tier stop/recovery tests passed. Hybrid app-tier recovery and data persistence passed. VM app-only stop/recovery remains unmeasured. None of these is a VM power-loss or database-server recovery test.
-5. **Four copies:** Docker has a four-container command-to-ready observation (25.735 s); Kubernetes and Hybrid have 2→4 scale timings (19.283 s and 13.005 s). These workloads differ. VM four-copy execution is unmeasured. The values are operational observations, not a standardized human-effort metric.
+4. **Failure:** Docker and Kubernetes app-tier stop/recovery tests passed. Hybrid app-tier recovery and data persistence passed. VM systemd Stop/Start-to-healthy passed once in 0.860 s. None of these is a VM power-loss or database-server recovery test.
+5. **Four copies:** Docker has a four-container command-to-ready observation (25.735 s); Kubernetes and Hybrid have 2→4 scale timings (19.283 s and 13.005 s). VM has a four-worker Gunicorn observation (0.066 s) in one application instance, not four independent app deployments. These workloads differ and do not form a standardized human-effort metric.
 
 ## 4. New read-only snapshot — 2026-12-21 08:28 EET
 - VM services `securelearn`, `nginx`, `postgresql`: all active.
@@ -52,7 +52,7 @@ The four models have current runtime evidence. The available evidence does **not
 - Snapshot commands were read-only; no workloads, replicas, services or database records were modified.
 
 ## 5. Safe follow-up and blocked measurements
-- Do not restart/stop the VM systemd service until an approved maintenance window and interactive authorization are available. Current session cannot safely perform privileged restart operations.
+- The VM systemd Stop/Start check has now been performed with interactive administrator authorization and passed once. Repeat runs and a full VM reboot test remain outstanding. Current session cannot safely perform privileged restart operations.
 - Do not stop PostgreSQL to simulate failure; that would invalidate the Hybrid database and persistence baseline.
 - A comparable four-model benchmark still requires a shared protocol: same app revision, resource allocation, idle interval, readiness probe, start definition, disk boundary, and at least three repetitions per timing. Record raw runs separately.
 - Do not use Windows as the runtime measurement host in this session: Docker Engine did not report a usable server (0 CPUs / 0 memory), and Minikube is not installed on the Windows host. Linux VM remains the authoritative runtime environment.

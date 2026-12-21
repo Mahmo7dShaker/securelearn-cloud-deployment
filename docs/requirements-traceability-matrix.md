@@ -33,7 +33,7 @@ The stage requirements below follow the SecureLearn project proposal. Evidence r
 | VM-06 | Quiz workflow works through Nginx | Submit quiz through host browser and inspect score/feedback | No accepted evidence retained | Not Verified |
 | VM-07 | Result stored and retrievable | Verify /history and matching DB record through VM deployment | No accepted evidence retained | Not Verified |
 | VM-08 | Installation steps are repeatable | Another contributor reproduces from runbook | deployment/vm/ubuntu-setup.md | In Progress |
-| VM-09 | Service and VM restart behaviour verified | Restart services and reboot VM; repeat checks | No accepted evidence retained | Not Verified |
+| VM-09 | Service and VM restart behaviour verified | Restart service and reboot VM; repeat checks | evidence/measurements/MEAS-2026-12-21-vm-controlled-follow-up.md | Partially Verified — service Stop/Start passed once; full VM reboot not tested |
 | VM-10 | Environment/resource baseline recorded | Capture VM allocation, OS and software versions | evidence/stage-1-vm/00-vm-environment-inspection.md | Partially Verified |
 
 ## Stage 1 — Current runtime note (2026-12-20)
@@ -84,10 +84,10 @@ Runtime verification on Minikube completed 2026-12-20: K8S-01 through K8S-08 pas
 
 | ID | Proposal-defined dimension | Verification method | Evidence | Status |
 |---|---|---|---|---|
-| MEAS-01 | Service start-up time | Time documented start action to successful readiness; repeat and retain raw timings | evidence/measurements/startup-times.csv | Not measured |
+| MEAS-01 | Service start-up time | Time documented start action to successful readiness; repeat and retain raw timings | evidence/measurements/MEAS-2026-12-21-vm-controlled-follow-up.md | Partially measured — one VM four-worker launch reached first healthy response in 0.066 s; comparable repeated results remain open |
 | MEAS-02 | Disk space used | Measure used disk space and state boundary for VM, Docker, and Kubernetes | evidence/measurements/disk-usage.csv | Not measured |
 | MEAS-03 | Idle memory consumption | Measure after consistent idle stabilization; state host/guest/container/Pod boundary | evidence/measurements/idle-memory.csv | Not measured |
-| MEAS-04 | Behaviour when application is stopped | Stop application workload and record endpoint, health, data state, and recovery | evidence/measurements/stop-behaviour.md | Not measured |
+| MEAS-04 | Behaviour when application is stopped | Stop application workload and record endpoint, health, data state, and recovery | evidence/measurements/MEAS-2026-12-21-vm-controlled-follow-up.md and model-specific evidence | Partially measured — VM systemd Stop/Start-to-healthy passed once; full cross-model protocol remains open |
 | MEAS-05 | Effort required to run four copies of application | Record commands, manual steps, elapsed operator time, copy unit, and constraints | evidence/measurements/four-copies-effort.csv | Not measured |
 
 ## Acceptance rule
@@ -106,7 +106,7 @@ This addendum supersedes earlier current-runtime notes that described Nginx as a
 - **VM-06/VM-07:** Admin/LMS integration flows and persistence passed against disposable schemas. A full browser quiz submission against the deployed VM database and subsequent result retrieval still needs retained evidence.
 - **VM-01:** Current Ubuntu VM environment and operation are documented; no separate hypervisor-approval task is tracked in the project execution plan.
 - **VM-08:** Setup scripts/runbooks exist; clean-VM reproduction remains unverified.
-- **VM-09:** The service restart and application health check passed after the systemd repair. A full VM reboot test has not been recorded.
+- **VM-09:** The service Stop/Start-to-healthy check passed once in 0.860 s with HTTP 200 and database connected (see evidence/measurements/MEAS-2026-12-21-vm-controlled-follow-up.md). A full VM reboot test has not been recorded.
 
 Stage 3 runtime was rechecked: 2/2 Flask Pods and 1/1 PostgreSQL Pod ready; scale 2→4 reached 4/4 in 7.988 seconds and was restored to 2/2; controlled scale-to-zero caused endpoint unavailability and recovery restored HTTP 200. Owner and Integration Lead acceptance remains pending.
 

@@ -36,13 +36,13 @@ See the evidence files above for commands, scope, counts, and limitations.
 | VM-06 | Quiz workflow through Nginx | **OPEN**. |
 | VM-07 | Result stored and retrievable through deployed app | Existing data preserved; deployed workflow not evidenced. |
 | VM-08 | Setup is repeatable | Runbooks exist; clean-VM reproduction not demonstrated. |
-| VM-09 | Restart/reboot behaviour verified | **OPEN**. |
+| VM-09 | Restart/reboot behaviour verified | **PARTIALLY VERIFIED** — one controlled systemd Stop/Start-to-healthy check passed in 0.860 s; full VM reboot test remains open. |
 | VM-10 | Environment/resources recorded | **PARTIAL** — OS, IP, memory, disk and PostgreSQL recorded; VM allocation/version evidence incomplete. |
 
 ## Remaining operational and acceptance work
 
 - Capture a fresh browser-based quiz submission and result retrieval through the Stage 1 VM deployment if this evidence is required separately from the Stage 4 test.
-- A full VM reboot test and clean-VM reproduction of the setup runbook have not yet been recorded.
+- A full VM reboot test and clean-VM reproduction of the setup runbook have not yet been recorded. One systemd Stop/Start-to-healthy check passed in 0.860 s; see evidence/measurements/MEAS-2026-12-21-vm-controlled-follow-up.md.
 - Rotate seeded administrator and student credentials before any public exposure.
 - Never commit environment files, passwords, tokens, or database credentials.
 
@@ -63,4 +63,4 @@ Stage 1 technical runtime is **Tested**. Final reviewer acceptance and the remai
 
 The earlier statements above that Nginx was absent and the application service was not deployed are historical observations from 2026-12-12 and are superseded by this runtime check. On 2026-12-20, the Linux VM reported `securelearn`, `nginx` and `postgresql` active. From the Windows host, `/health`, `/`, `/login` and `/static/style.css` each returned HTTP 200. `/health` reported application `ok` and database `connected`. Database-backed Admin integration, LMS progress integration and content-import/idempotency checks passed against disposable schemas.
 
-The service correction was subsequently executed with administrator authorization on 2026-12-20. The systemd unit now uses `/home/mahmoudshaker/SecureLearn/.venv/bin/gunicorn` and the correct repository working directory. The service, Nginx and PostgreSQL reported active; the application health response returned application `ok` and database `connected`. A full VM reboot test and clean-VM runbook reproduction remain unrecorded. No additional VM is required for the current design.
+The service correction was subsequently executed with administrator authorization on 2026-12-20. The systemd unit now uses `/home/mahmoudshaker/SecureLearn/.venv/bin/gunicorn` and the correct repository working directory. The service, Nginx and PostgreSQL reported active; the application health response returned application `ok` and database `connected`. A full VM reboot test and clean-VM runbook reproduction remain unrecorded. A controlled systemd Stop/Start-to-healthy check subsequently passed in 0.860 s; the full procedure and limitations are in evidence/measurements/MEAS-2026-12-21-vm-controlled-follow-up.md. No additional VM is required for the current design.

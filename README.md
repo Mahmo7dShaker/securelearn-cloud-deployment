@@ -82,7 +82,7 @@ Database-backed integration tests require a disposable PostgreSQL database. See 
 
 The authoritative deployment and integration environment is the Ubuntu Linux VM. Windows is used as a host-side browser and secondary test environment. The VM service is exposed through Nginx; the service environment is configured in `/etc/securelearn/securelearn.env` and must never be committed.
 
-See [VM repair and verification](docs/repair-execution-status-2026-12-20.md) and [Stage 4 Hybrid runbook](deployment/hybrid/README.md). Four-model measurement evidence is in [MEAS-2026-12-21](evidence/measurements/MEAS-2026-12-21-four-model-runtime-snapshot.md). The Hybrid overlay is deployed in namespace securelearn-hybrid; both application replicas connect to PostgreSQL on the VM, and new-quiz persistence after recreation of both Pods is verified in HYB-07.
+See [VM repair and verification](docs/repair-execution-status-2026-12-20.md) and [Stage 4 Hybrid runbook](deployment/hybrid/README.md). Four-model measurement evidence is in [MEAS-2026-12-21](evidence/measurements/MEAS-2026-12-21-four-model-runtime-snapshot.md), with the [controlled VM follow-up](evidence/measurements/MEAS-2026-12-21-vm-controlled-follow-up.md) documenting the 0.066 s four-worker time-to-first-health and 0.860 s service Stop/Start recovery observations. The Hybrid overlay is deployed in namespace securelearn-hybrid; both application replicas connect to PostgreSQL on the VM, and new-quiz persistence after recreation of both Pods is verified in HYB-07.
 
 ## Documentation
 
