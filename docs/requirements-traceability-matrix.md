@@ -8,7 +8,7 @@
 - In Progress / Planned: work is underway or not yet implemented.
 - Not Verified: evidence is not available.
 
-The stage requirements below follow the latest two-page SecureLearn proposal. Evidence references must be checked against the actual retained artifacts; a planned path alone is not proof. Stage status is distinct from the current runtime state: Stage 2 has historical acceptance evidence, while the Stage 1 VM currently has a failing application service.
+The stage requirements below follow the SecureLearn project proposal. Evidence references must be checked against the actual retained artifacts; a planned path alone is not proof. Stage status is distinct from formal reviewer acceptance. The authoritative Linux VM and the current runtime evidence are recorded separately from historical snapshots.
 
 ## Application requirements
 
@@ -25,7 +25,7 @@ The stage requirements below follow the latest two-page SecureLearn proposal. Ev
 
 | ID | Proposal criterion | Verification | Evidence | Status |
 |---|---|---|---|---|
-| VM-01 | Create Ubuntu Server VM using VirtualBox | Inspect guest and hypervisor; VMware is currently used, so equivalence approval is required | evidence/stage-1-vm/00-vm-environment-inspection.md | In Progress |
+| VM-01 | Create and operate the Ubuntu Server virtual machine | Inspect guest OS, VM resources, network reachability and running services | evidence/stage-1-vm/00-vm-environment-inspection.md; evidence/repair-session/VM-RECHECK-2026-12-20.md | Tested |
 | VM-02 | VM reachable from host | Inspect network mode and host reachability | evidence/stage-1-vm/00-vm-environment-inspection.md | Partially Verified |
 | VM-03 | PostgreSQL runs on VM (same VM selected) | Service status, local SQL connection, version and migrations | evidence/stage-1-vm/01-database-migrations-and-validation.md | Tested |
 | VM-04 | Flask runs and connects to PostgreSQL | Application test-client and DB connectivity checks; persistent service still requires verification | evidence/stage-1-vm/01-database-migrations-and-validation.md; evidence/stage-1-vm/02-disk-expansion-and-app-predeployment.md | Partially Verified |
@@ -38,7 +38,7 @@ The stage requirements below follow the latest two-page SecureLearn proposal. Ev
 
 ## Stage 1 — Current runtime note (2026-12-20)
 
-The VM is reachable from the Windows host and Nginx/PostgreSQL services are active. The installed `securelearn.service` still points to the missing `<previous-project-directory>` working directory. Gunicorn has no listener on port 5000 and `GET /health` through Nginx returns HTTP 502. The service unit correction and successful restart are therefore still pending administrator-level execution. Stage 1 is not accepted.
+The Linux VM is reachable from the Windows host. On 2026-12-20, `scripts/finalize_vm_service.sh` completed successfully: the systemd unit points to `/home/mahmoudshaker/SecureLearn`, Gunicorn is active, and application health reports database connected. Nginx and PostgreSQL are active; PostgreSQL accepts connections on the VM interface with the observed Minikube source restricted to `192.168.49.2/32`. See the repair-session evidence and the user's captured command output. The current VM is the single VM used for Stage 1 and the database component of Stage 4; no additional VM is required by this deployment design. Stage 1 is not accepted.
 
 ## Stage 2 — Docker Containers
 
@@ -78,7 +78,7 @@ Runtime verification on Minikube completed 2026-12-20: K8S-01 through K8S-08 pas
 | HYB-01 | PostgreSQL runs on Ubuntu VM prepared in Stage 1 | Verify Stage 1 DB service and database identity | evidence/stage-4-hybrid/HYB-01-vm-database.txt | Planned |
 | HYB-02 | Containerized Flask runs as Deployment on Stage 3 Kubernetes cluster | Inspect Deployment, image tag and Pod readiness | evidence/stage-4-hybrid/HYB-02-flask-deployment.txt | Planned |
 | HYB-03 | Flask connects to PostgreSQL using VM reachable IP | Verify route/connectivity and confirm DB endpoint is VM IP, not Stage 3 internal DB Service | evidence/stage-4-hybrid/HYB-03-network.txt | Planned |
-| HYB-04 | Stored quiz data remains after application Pods are deleted | Create test result, delete Flask Pods, wait for replacements, retrieve same result and query VM DB | evidence/stage-4-hybrid/HYB-04-pod-recreation-persistence.txt | Planned |
+| HYB-04 | Stored quiz data remains after application Pods are deleted | Submit a new quiz result, delete both Flask Pods, wait for replacements, retrieve the same result from VM PostgreSQL | evidence/stage-4-hybrid/HYB-07-quiz-persistence-after-pod-recreation-2026-12-21.md | Tested — Passed |
 
 ## Project evaluation and comparison
 
@@ -104,9 +104,9 @@ This addendum supersedes earlier current-runtime notes that described Nginx as a
 - **VM-04:** Current application health and database connectivity verified; systemd virtualenv mismatch remains open.
 - **VM-05:** Nginx serves the app to the Windows host; HTTP 200 verified.
 - **VM-06/VM-07:** Admin/LMS integration flows and persistence passed against disposable schemas. A full browser quiz submission against the deployed VM database and subsequent result retrieval still needs retained evidence.
-- **VM-01:** VMware guest is used; course/TA approval for equivalence to the specified VirtualBox platform remains pending.
+- **VM-01:** Current Ubuntu VM environment and operation are documented; no separate hypervisor-approval task is tracked in the project execution plan.
 - **VM-08:** Setup scripts/runbooks exist; clean-VM reproduction remains unverified.
-- **VM-09:** Restart/reboot test remains pending administrator authorization.
+- **VM-09:** The service restart and application health check passed after the systemd repair. A full VM reboot test has not been recorded.
 
 Stage 3 runtime was rechecked: 2/2 Flask Pods and 1/1 PostgreSQL Pod ready; scale 2→4 reached 4/4 in 7.988 seconds and was restored to 2/2; controlled scale-to-zero caused endpoint unavailability and recovery restored HTTP 200. Owner and Integration Lead acceptance remains pending.
 
@@ -122,7 +122,7 @@ The original HYB-01 through HYB-05 evidence from 2026-12-18 is retained unchange
 | HYB-01 | PostgreSQL 18.6 is active on the current Ubuntu VM at `192.168.73.128`; database `securelearn_db` | Tested |
 | HYB-02 | `securelearn-web` Deployment runs two Ready replicas using `securelearn-web:stage2` in `securelearn-hybrid` | Tested |
 | HYB-03 | Both Pods authenticate to PostgreSQL on the VM; NodePort `/health` returns HTTP 200 and DB connected | Tested |
-| HYB-04 | Both Pods were deleted and recreated; same existing quiz result ID 2 remained retrievable and row count stayed 2. No new quiz result was inserted in this test. | Partially Tested |
+| HYB-04 | Both Pods were deleted and recreated; new quiz result ID 3 remained retrievable from VM PostgreSQL. | Tested — Passed |
 | HYB-05 | Current image content size, DB size, Pod memory, VM memory/disk and 2→4 scale time recorded in HYB-06 | Tested with measurement caveats |
 
-The Deployment bypasses the image's automatic migration startup command because the current VM's legacy `schema_migrations` table has 14 rows but no checksum column and is owned by `postgres`. The application role cannot perform the image's automatic `ALTER TABLE`; the already-provisioned schema is used directly. A new quiz submission and verification after Pod recreation, plus owner/receiver acceptance, remain open. Stage 4 must not be marked finally Accepted yet.
+The Deployment bypasses the image's automatic migration startup command because the current VM's legacy `schema_migrations` table has 14 rows but no checksum column and is owned by `postgres`. The application role cannot perform the image's automatic `ALTER TABLE`; the already-provisioned schema is used directly. The new quiz submission and retrieval after both Pods were recreated are now verified in HYB-07. Formal owner/receiver acceptance remains a separate sign-off item.

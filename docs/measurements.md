@@ -4,7 +4,7 @@ The Integration & Measurement Lead records measurements under controlled and doc
 
 For every observation, record deployment model, date/time, machine resources, request/test scenario, number of repetitions, measured value, units and relevant notes. Compare only equivalent application operations and test conditions across VM, Containers, Kubernetes and Hybrid. Preserve raw observations and explain limitations; do not fabricate or infer measurements.
 
-## Current observations — 2026-12-20
+## Historical observations — 2026-12-20 (superseded where noted below)
 
 Environment: Stage 1 Linux VM, Ubuntu 26.04.1 LTS, kernel 7.0.0-38-generic, 4.1 GiB RAM, 2.0 GiB swap, 30 GiB root filesystem. PostgreSQL 18.6 and Nginx 1.28.3 are installed. Observations below describe the current VM only; they are not a cross-platform benchmark.
 
@@ -14,9 +14,9 @@ Environment: Stage 1 Linux VM, Ubuntu 26.04.1 LTS, kernel 7.0.0-38-generic, 4.1 
 | MEAS-02 | Disk space used | SecureLearn project directory: 81 MiB. VM root filesystem: 30 GiB total, 20 GiB used, 8.9 GiB available (69% used). | Measured once on the VM; `du -sh` project directory and `df -h /`; not a Docker/Kubernetes comparison. |
 | MEAS-03 | Idle memory consumption | Whole-VM snapshot: 4.1 GiB total, 1.5 GiB used, 167 MiB free, 2.6 GiB buff/cache, 2.5 GiB available; swap 116 KiB used of 2.0 GiB. | Measured once using `free -h`; not an app-only RSS measurement and the service was not healthy/idle. |
 | MEAS-04 | Behaviour when application is stopped | No controlled stop test was run. At inspection time Gunicorn was not listening on 127.0.0.1:5000 and Nginx returned HTTP 502 for `/health`. | Observed failure state, not a stop/recovery experiment. Do not treat this as a measured stop-behaviour result. |
-| MEAS-05 | Effort required to run four copies of application | Not measurable in the current delivered state. Stage 3 Kubernetes and Stage 4 Hybrid are not implemented; no four-copy deployment procedure exists to time. | Deferred until all four deployment models are available. |
+| MEAS-05 | Effort required to run four copies of application | Deployment exists in all four models; controlled operator-effort measurements remain to be captured. Kubernetes and Hybrid have recorded 2→4 scale times, but those elapsed times alone do not quantify operator effort. | Not yet measured consistently; record exact commands, manual steps, constraints and elapsed operator time for all four models. |
 
-## Measurement controls and follow-up
+## Measurement controls and follow-up (historical notes)
 
 - MEAS-01 requires a successful systemd restart and repeated timing from restart command to HTTP 200 readiness. Record each run separately.
 - MEAS-02 should be repeated with clearly defined boundaries for VM, Docker image/containers/volumes, and Kubernetes resources.
@@ -53,7 +53,7 @@ Do not compare the 24.926-second Docker first-build value directly with a Kubern
 The Docker and Kubernetes tests are controlled stop/recovery checks, not host/VM power-loss tests. No VM reboot test is claimed.
 
 
-## Stage 4 Hybrid current Linux measurements — 2026-12-20
+## Stage 4 Hybrid Linux measurements — 2026-12-20 (supplemented by 2026-12-21)
 
 These values are from the current Linux VM and current Minikube cluster. The earlier HYB-05 source evidence dated 2026-12-18 remains unchanged and is historical.
 
@@ -66,6 +66,31 @@ These values are from the current Linux VM and current Minikube cluster. The ear
 | VM root filesystem | 30 GiB total, 23 GiB used, 5.7 GiB available (80%) | `df -h /`. |
 | Hybrid scale 2→4 | 12.527 s | Time from `kubectl scale` to Deployment reporting four Ready replicas; returned to two afterward. |
 | NodePort routes | `/` 200, `/login` 200, `/quiz` 302, `/health` 200 | `/quiz` 302 is expected authentication redirect; health reports DB connected. |
-| Pod recreation persistence | Same pre-existing result ID 2 retrieved after deleting both Stage 4 Pods; DB row count remained 2 | This verifies persistence of existing data. No new quiz result was inserted in this test. |
+| Pod recreation persistence | New result ID 3 retrieved after deleting and recreating both Stage 4 Pods | New Mobile Security attempt (#3, 33/100) was submitted on 2026-12-21 and retrieved from VM PostgreSQL after replacement; see HYB-07. |
 
 The source HYB-05 record reports 209 MB disk usage and 50.9 MB content size on 2026-12-18. The current 51.2 MB containerd content-size observation is not the same metric as Docker's image disk-usage field. Do not treat these as a direct trend without matching the measurement method.
+
+
+## Four-model runtime snapshot — 2026-12-21
+
+The current read-only snapshot and its limitations are recorded in evidence/measurements/MEAS-2026-12-21-four-model-runtime-snapshot.md.
+
+| Model | Current app memory | Disk observation | Start/scale observation | Stop/recovery |
+|---|---:|---|---|---|
+| VM | systemd service cgroup 18,718,720 bytes (~17.9 MiB) | VM root 31,524,319,232 bytes total; repository 76,140,652 bytes | Service active; startup timing not measured; health request 0.819162 s is not startup time | Controlled systemd stop/restart not measured |
+| Containers | Four app replicas 49.26, 48.51, 50.68, 48.36 MiB; temporary DB 32.73 MiB | Docker image-list display: app 210 MB; PostgreSQL 439 MB. Inspect metadata differs; see evidence caveat. | Historical cold build + DB + readiness 24.926 s; not warm startup | Historical app stop/recovery passed; no current Compose app stack was running during 2026-12-21 snapshot |
+| Kubernetes | 95.0 MiB and 83.6 MiB across two Flask Pods | Shared Minikube image securelearn-web:stage2; node storage not apportioned per model | Latest scale 2→4: 19.283 s (2026-12-21); prior 7.988 s retained as historical | Historical scale-to-zero and recovery passed |
+| Hybrid | 88.7 MiB and 85.2 MiB across two Flask Pods | Same shared Minikube image; VM DB logical size 10 MB | Latest scale 2→4: 13.005 s (2026-12-21); prior 12.527 s retained as historical | Both-Pod recreation and new quiz persistence passed; 2→0 stopped app and returned HTTP 000, 0→2 recovered in 12.812 s with HTTP 200 and DB connected |
+
+**Important:** The startup observations are not equivalent: Docker includes a cold build, while Kubernetes and Hybrid values are scale 2→4 timings. Disk boundaries also differ. Do not rank or combine these as a controlled benchmark.
+
+### Remaining measurement work
+
+1. Run at least three repetitions of a common service start-to-HTTP-200 test for each model, without mixing cold build time with warm start time.
+2. Capture a controlled VM application stop/restart test. Do not stop PostgreSQL.
+3. Define and measure a comparable disk boundary for each model.
+4. Repeat idle memory after the same stabilisation interval and record the same process/container boundary.
+5. Define four independent app instances for each model and record exact operator actions and elapsed operator time. Kubernetes/Hybrid scale timings and the Compose command-to-ready time are operational elapsed times, not a complete measure of human effort.
+6. Record the exact environment and keep Stage 3/4 database state unchanged.
+
+No missing values are estimated. The benchmark remains **partially measured**, not complete. A temporary Docker Compose run brought four app replicas to healthy in 25.735 seconds; all four independently returned application ok and database connected. The temporary stack and database volume were removed. VM four-copy execution remains unmeasured because the service environment is protected and non-interactive sudo is unavailable. The 2026-12-21 controlled follow-up measured Stage 3 scale 2→4 at 19.283 s, Hybrid scale 2→4 at 13.005 s, and Hybrid application recovery 0→2 at 12.812 s. The Hybrid stop check returned HTTP 000 while replicas were zero, then HTTP 200 with database connected after recovery. PostgreSQL remained running; result ID 3 remained submitted.

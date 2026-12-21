@@ -41,18 +41,18 @@ This document records observed application controls and deployment risks. It is 
 |---|---|---|---|
 | Shared anonymous history and result URLs | Attempts are not private per user | Keep disclosure visible; do not collect sensitive data; do not describe result IDs as access control | Known design limitation |
 | Secret leakage through .env, logs, screenshots, or Git | Unauthorized access | Keep secrets outside Git; use .env.example; redact evidence; run secret scanning before release | Ongoing hygiene |
-| PostgreSQL exposed beyond required network | Database compromise | Bind to loopback for Stage 1; for Hybrid restrict source IPs and traffic to the required node/network | Deployment verification pending |
+| PostgreSQL exposed beyond required network | Database compromise | Stage 4 binds to the VM interface for the required path and restricts the observed Minikube source to 192.168.49.2/32; preserve the narrow allowlist | Current connectivity and authenticated SQL tested; revalidate if node/network changes |
 | Missing TLS at public entry point | Traffic interception | Configure HTTPS and secure session cookies before public deployment | Not verified |
 | Container runs with excessive privileges or mutable images | Container compromise | Use least privilege, pinned images, minimal base, non-root user where compatible, and image scanning | Planned |
 | Kubernetes RBAC/Secrets/network policies incomplete | Cluster compromise or secret exposure | Define least-privilege RBAC, Secret handling, network restrictions, and workload security context | Planned |
-| Cross-environment Hybrid connectivity | Expanded attack surface | Document route, firewall, database listener, allowed source, and encrypted transport; test only the required path | Planned |
+| Cross-environment Hybrid connectivity | Expanded attack surface | Document route, PostgreSQL listener, allowed source and transport; test only the required path | Route and authenticated DB connectivity tested; transport encryption and broader policy review remain open |
 | No independent penetration test | Unknown vulnerabilities remain | Schedule scoped security testing before production use | Not performed |
 
 ## Residual limitations
 
 - No independent penetration test has been performed.
 - No production TLS deployment has been accepted.
-- Docker, Kubernetes, and Hybrid security configurations are not implemented/verified.
+- Docker, Kubernetes, and Hybrid security controls are only partially verified. Stage 4 Secret references and restricted VM PostgreSQL source access are implemented and runtime-tested; RBAC, NetworkPolicy, transport encryption, and independent security testing are not claimed.
 - Full manual accessibility and assistive-technology acceptance remain open; see TEST_RESULTS.md.
 - Authentication is implemented for registered accounts through `/login`, password verification, signed-in sessions, and role-based administrator protection (`auth.login_required` / `auth.admin_required`). Administrator routes require the admin role. This is application-level evidence, not an independent authentication security audit.
 - Quiz participation and result history still include anonymous/shared flows; anonymous result identifiers are not an access-control mechanism. Do not treat public result URLs as private user records.

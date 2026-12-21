@@ -123,3 +123,8 @@ Evidence files are stored under `evidence/stage-3-kubernetes/`, including K8S-01
 **Known limitations:** PostgreSQL is a single replica; the 2 GiB PVC uses Minikube's default `standard` storage class and is not a backup/HA solution. Secret values are Kubernetes Secret objects but production-grade at-rest encryption/RBAC hardening was not assessed. Stage 4 Hybrid remains out of scope.
 
 **Windows browser access:** the Minikube Docker-bridge NodePort is reachable from the Linux VM but not directly from the Windows host. A temporary port-forward was started on the VM host-only address <vm-host-address>:8080; Windows HTTP verification returned 200. For a manual browser walkthrough, run the port-forward command in the Kubernetes runbook and open http://<vm-host-address>:8080. The visual browser walkthrough remains a user-side check.
+
+
+## Scale re-verification — 2026-12-21
+
+The Stage 3 Flask Deployment was scaled from two to four replicas. Four replicas reached Ready in 19.283 seconds; the Deployment was then restored to two Ready replicas. This is an elapsed scale-operation measurement, not a cold application startup time or a measure of human operator effort. The NodePort health endpoint was checked after restoration as part of the combined Stage 3/Stage 4 measurement run.

@@ -33,7 +33,7 @@ The Stage 4 namespace, ConfigMap, Deployment and Service are applied. The Deploy
 
 The Deployment explicitly maps ConfigMap and Secret keys into the application environment and constructs `DATABASE_URL`. It overrides the Stage 2 image's automatic migration startup command and starts Gunicorn directly. The VM's legacy `schema_migrations` table contains 14 rows but no `checksum` column and is owned by `postgres`; the image migration script attempts `ALTER TABLE` at startup, which fails for `securelearn_app`. The VM schema is already provisioned, so bypassing the automatic migration step avoids changing table ownership or mutating the legacy migration ledger.
 
-Both Stage 4 Pods were deleted together and replaced; the same pre-existing quiz result (`id=2`) was retrieved from the VM database before and after replacement, and the row count remained 2. This confirms persistence across replacement of both application Pods, but no new quiz result was inserted in this test. Scaling 2→4 reached four Ready replicas in 12.527 seconds; the deployment was restored to two. NodePort route checks returned `/` 200, `/login` 200, `/quiz` 302 (expected authentication redirect), and `/health` 200. Current Pod memory, VM memory, disk and database size are recorded in `evidence/stage-4-hybrid/HYB-06-current-linux-validation-2026-12-20.md`.
+Both Stage 4 Pods were deleted together and replaced; the new quiz result (`id=3`) was retrieved from the VM-hosted PostgreSQL database after replacement. The application screenshot shows Mobile Security attempt #3 with score 33/100, submitted at 2026-12-21 00:22:48.837079. The replacement Deployment returned to two Ready Pods. The same database result remained present after both Pods were recreated. See `evidence/stage-4-hybrid/HYB-07-quiz-persistence-after-pod-recreation-2026-12-21.md`. Scaling 2→4 reached four Ready replicas in 12.527 seconds; the deployment was restored to two. NodePort route checks returned `/` 200, `/login` 200, `/quiz` 302 (expected authentication redirect), and `/health` 200. Current Pod memory, VM memory, disk and database size are recorded in `evidence/stage-4-hybrid/HYB-06-current-linux-validation-2026-12-20.md`.
 
 ## Safe deployment and operation
 
@@ -43,6 +43,10 @@ Both Stage 4 Pods were deleted together and replaced; the same pre-existing quiz
 4. Validate manifests using `kubectl kustomize deployment/hybrid` and API server dry-run before applying.
 5. Verify authenticated SQL, `/health`, quiz persistence, Pod recreation and retrieval of the same result ID.
 
-## Acceptance gate
+## Acceptance status
 
-Historical source evidence records eight quiz results after Pod recreation in its original environment. Current Linux evidence records successful DB authentication, service health, one-Pod replacement persistence, and scale-out. A newly submitted quiz result and retrieval after Pod replacement, controlled recreation of both Pods, fresh current image-size measurement, and owner/receiver acceptance remain outstanding. Do not mark Stage 4 finally Accepted until those checks and sign-offs are complete.
+The new-quiz persistence test is now **Tested — Passed**. A new Mobile Security attempt was submitted, stored as PostgreSQL result ID 3, and retrieved after both Stage 4 application Pods were deleted and recreated. Both replacement Pods reached `1/1 Running`; the final NodePort health check was confirmed successful. Full details and redacted evidence are in `evidence/stage-4-hybrid/HYB-07-quiz-persistence-after-pod-recreation-2026-12-21.md`.
+
+A further controlled app-tier stop/recovery test was completed on 2026-12-21: scaling Stage 4 to zero removed both Pods and the NodePort returned HTTP 000; scaling back to two restored two Ready Pods in 12.812 seconds. The health endpoint returned HTTP 200 with database connected, and result ID 3 remained present. PostgreSQL on the VM was not stopped. Current 2→4 scale test took 13.005 seconds. Details are recorded in evidence/measurements/MEAS-2026-12-21-four-model-runtime-snapshot.md.
+
+Technical Stage 4 checks recorded in this repository are complete. Formal owner/receiver or teaching-assistant acceptance is a separate sign-off and must not be claimed until it is actually given.

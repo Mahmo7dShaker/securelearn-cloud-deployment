@@ -1,6 +1,6 @@
 # SecureLearn — Backup Video Script (about 3 minutes)
 
-> Record only after Hybrid works. Current Hybrid segment is a required re-record gate.
+> Record only after checking the live deployment state. Hybrid persistence has passed in HYB-07; the video must show the current environment and avoid exposing credentials.
 
 **0:00–0:25 — Introduction**
 
@@ -20,11 +20,11 @@ Show the Minikube cluster and two Flask replicas. Scale from two to four replica
 
 **2:05–2:40 — Hybrid**
 
-Show the two Flask Pods in Kubernetes and PostgreSQL running on the Ubuntu VM. Submit a quiz, capture its result identifier, delete an application Pod, and retrieve the same result after the replacement Pod becomes Ready.
+Show the two Flask Pods in Kubernetes and PostgreSQL running on the Ubuntu VM. Submit a quiz, capture its result identifier, delete both application Pods, wait for replacement Pods to become Ready, and retrieve the same result.
 
 **2:40–3:00 — Conclusion**
 
-Show the final measurement comparison and state the main observed trade-offs. Do not quote provisional or non-comparable measurements as a fair benchmark.
+Show the current measurement table and state the main observed trade-offs. Clearly label non-comparable timings and unmeasured values; do not present provisional observations as a controlled benchmark.
 
 ## Recording checklist
 

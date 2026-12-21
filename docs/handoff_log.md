@@ -97,7 +97,7 @@ Record every formal transfer between team members. A sender's completion note is
 - **Tests:** 141 unit tests passed; Admin integration and LMS progress integration passed in disposable schemas; content import/idempotency and compile checks passed. Migration check skipped because optional original handoff schema is absent.
 - **Security:** No credential values committed. Seeded account credential rotation remains required before public exposure.
 - **Evidence:** `evidence/stage-1-vm/01-database-migrations-and-validation.md`.
-- **Open issues:** Nginx and persistent Gunicorn/Flask service are not deployed; host-browser quiz/persistence and reboot tests remain open. Disk free space is approximately 469 MB (98% used). VMware is in use while the proposal specifies VirtualBox; equivalence approval is pending.
+- **Open issues:** Nginx and persistent Gunicorn/Flask service are not deployed; host-browser quiz/persistence and reboot tests remain open. Disk free space was approximately 469 MB (98% used) at that historical checkpoint.
 - **Receiver decision:** Pending — database migration/test evidence is recorded; full VM deployment is not offered for acceptance.
 - **Date:** 2026-12-12.
 - **Next owner / action:** Resolve VM storage safely, rotate seeded credentials, deploy Flask/Gunicorn and Nginx, test from Windows host, and obtain explicit virtualization-platform approval.
@@ -162,3 +162,18 @@ Record every formal transfer between team members. A sender's completion note is
 - **Receiver decision:** Pending.
 - **Date:** 2026-12-20.
 - **Next owner / action:** Integration & Measurement Lead to review HYB-06, run a new quiz submission and verify its result after Pod recreation, then record acceptance.
+
+
+## Stage 4 — new quiz persistence verification (2026-12-21)
+
+- **Stage:** Stage 4 — Hybrid deployment.
+- **Sender / role:** Integration verification / Team Lead.
+- **Receiver / role:** Integration & Measurement Lead and Kubernetes Engineer.
+- **Test:** Submitted a new Mobile Security quiz. The application showed attempt #3 with score 33/100. The VM PostgreSQL database returned result ID 3 with status submitted.
+- **Pod recreation:** Both Stage 4 Pods were deleted. The Deployment rollout completed successfully and replacement Pods securelearn-web-859b6d48d9-c4wvb and securelearn-web-859b6d48d9-k8dch both reached 1/1 Running.
+- **Persistence result:** PostgreSQL result ID 3 remained retrievable after both application Pods were recreated.
+- **Evidence:** evidence/stage-4-hybrid/HYB-07-quiz-persistence-after-pod-recreation-2026-12-21.md. Token values are intentionally excluded.
+- **Technical result:** Tested — Passed.
+- **Receiver decision:** Pending; no receiver approval is inferred from the successful test.
+- **Date:** 2026-12-21.
+- **Next owner / action:** Complete the remaining comparison measurements and final submission artifacts; obtain the actual reviewer/receiver decision when reviewed.

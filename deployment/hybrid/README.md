@@ -29,7 +29,7 @@ The Deployment overrides the Stage 2 image's migration startup command and start
 - Authenticated SQL from both Stage 4 Pods to `securelearn_db` as `securelearn_app`: passed.
 - `/health` from both Pods and the NodePort endpoint: HTTP 200, application and database connected.
 - Deleted one Stage 4 Pod; Kubernetes recreated it and returned the Deployment to 2/2 Ready.
-- The same pre-existing quiz result was retrieved from the VM database before and after Pod recreation. This confirms database persistence across application Pod replacement; no new quiz result was inserted in this check.
+- A new Mobile Security quiz was submitted (attempt #3, 33/100; PostgreSQL result ID 3). Both Stage 4 application Pods were then deleted and recreated; the same result ID 3 remained retrievable from VM PostgreSQL. See evidence/stage-4-hybrid/HYB-07-quiz-persistence-after-pod-recreation-2026-12-21.md.
 - Scale 2→4 reached four Ready replicas in 12.527 seconds; restored to two replicas.
 - Current Pod memory, VM memory, disk and database size are recorded in `evidence/stage-4-hybrid/HYB-06-current-linux-validation-2026-12-20.md`.
 
@@ -37,6 +37,6 @@ The Deployment overrides the Stage 2 image's migration startup command and start
 
 The original HYB-01 through HYB-05 records dated 2026-12-18 are retained unchanged. They document the original VM address/version, the two-Pod deployment, HTTP 200/database-connected health, eight quiz results after Pod recreation, and the source measurement set. They are not relabelled as current Linux measurements.
 
-## Remaining acceptance work
+## Current status
 
-A newly submitted quiz result and retrieval after Pod replacement, controlled recreation of both Pods, final receiver/owner acceptance, and a fresh current image-size measurement remain outstanding. Do not claim final Stage 4 acceptance until those checks and sign-offs are complete.
+The new-quiz persistence test after recreation of both application Pods is **Tested — Passed** (HYB-07). Both replacement Pods returned to 1/1 Running, and the result remained present in the VM database. The current Stage 4 technical checks are complete. Formal receiver/owner sign-off is recorded separately and must not be assumed.

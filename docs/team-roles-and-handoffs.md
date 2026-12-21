@@ -20,3 +20,17 @@ Prepares test matrix and measurement sheet early; verifies Minikube-to-VM reacha
 
 ## Handoff principle
 Every transfer must identify repository path, commit/tag, configuration, commands, test evidence, open issues and receiver decision. Never commit real credentials.
+
+
+## Proposal roster — CET322 SecureLearn
+
+The submitted proposal lists these six team members:
+
+- Mahmoud Wajih
+- Amr
+- Mohamed Essam Mohamed
+- Yousif Alaa
+- Mahmoud Ahmed Abohany
+- Mohamed Mahmoud Ramzy
+
+The proposal lists six role descriptions: Team Lead, Application Developer, VM Engineer, Container Engineer, Kubernetes Engineer, and Integration & Measurement Lead. It does not explicitly pair each name with a role. Existing handoff records identify Amr as Kubernetes Engineer and Yousif Alaa as Container Engineer. Do not infer the remaining individual role assignments from list order; confirm them with the team before finalizing the contribution statement.

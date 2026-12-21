@@ -31,9 +31,18 @@ The current authoritative Linux VM was observed on 2026-12-20 at `192.168.73.128
 - Scale 2→4 reached four Ready replicas in 12.527 seconds and was restored to two.
 - Current Pod memory, VM memory/disk, DB size and image content size are recorded in `evidence/stage-4-hybrid/HYB-06-current-linux-validation-2026-12-20.md`.
 
+## Follow-up verification — 2026-12-21
+
+- Submitted a new Mobile Security quiz through the Stage 4 application. The UI showed attempt #3 and score 33/100.
+- PostgreSQL result ID 3 was returned by the database query with status submitted.
+- Deleted both Stage 4 application Pods and waited for the Deployment rollout. Two replacement Pods reached 1/1 Running.
+- Queried PostgreSQL again and confirmed that result ID 3 remained present after both Pods were recreated.
+- The user confirmed the final health check succeeded. Detailed redacted evidence is recorded in evidence/stage-4-hybrid/HYB-07-quiz-persistence-after-pod-recreation-2026-12-21.md.
+
 ## Remaining work
 
-- Run a new quiz submission through the Stage 4 application and verify the new result remains retrievable after Pod recreation.
-- Obtain Stage 4 owner/receiver acceptance.
-- Sync the Stage 4 files and evidence to the Windows project checkout, run the Windows test suite and confirm the final working trees.
-- Commit/push the final verified changes to GitHub.
+- Complete the controlled four-model measurements and update Table 7.
+- Update the final technical report, presentation and backup video using verified results.
+- Complete the team contribution statement and confidential peer evaluations using the approved proposal roster.
+- Obtain any required receiver/reviewer sign-offs; do not invent approvals.
+- Run final repository checks and synchronize the Windows checkout before the user authorizes GitHub publication.
